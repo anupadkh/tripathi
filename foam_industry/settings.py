@@ -39,7 +39,7 @@ INSTALLED_APPS = [
     # 'django_ajax',
     # 'cruds_adminlte',
     'material',
-    'material.admin',
+    'foam_industry.admin_site.TripathiAdminConfig',
     # 'jazzmin',
 
     # 'material.admin.default',

@@ -1,5 +1,11 @@
-from django.shortcuts import render
+from html import unescape
+
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.html import strip_tags
+from django.views.decorators.http import require_safe
 import nepali_datetime
 from .models import *
 from .serializer import *
@@ -17,6 +23,10 @@ def sanitize_floats(x):
         return float(x)
     else:
         return x
+
+
+def has_invoice_notes(notes):
+    return unescape(strip_tags(notes or '')).strip() not in ('', '1.')
 
 
 def index(request, id=None, cs_id=None):
@@ -72,6 +82,7 @@ def index(request, id=None, cs_id=None):
         "items": items,
         "customer" : customer,
         "unsaved": True,
+        "has_invoice_notes": has_invoice_notes(invoice.notes),
         "due" : due
         }
     if request.method == "POST":
@@ -119,27 +130,79 @@ def index(request, id=None, cs_id=None):
             set(already_saved_ids) - set(saved_items_id)
         )
         Items.objects.filter(id__in = to_delete).delete()
-        items = Items.objects.filter(invoice=invoice)
-        context = {
-        "id" : id,
-        "invoice": invoice,
-        "user": user,
-        "owner": owner,
-        "items": items,
-        "customer" : customer,
-        "unsaved": False,
-        "due" : due,
-        "inv_no": invoice_no.num ,
-        }
-        bill_date = invoice.date or timezone.localdate()
-        context['bill_date_ad'] = bill_date.isoformat()
-        context['bill_date_bs'] = NepDate.date.from_datetime_date(bill_date).isoformat()
-        return render(request, 'invoice/index.html', context)
+        return redirect(reverse('invoices:grouped_bill', args=[invoice.pk]) + '?print=1')
 
     bill_date = invoice.date or timezone.localdate()
     context['bill_date_ad'] = bill_date.isoformat()
     context['bill_date_bs'] = NepDate.date.from_datetime_date(bill_date).isoformat()
     return render(request, 'invoice/index.html', context)
+
+
+def grouped_bill_lines(items):
+    groups = {}
+    for position, item in enumerate(items):
+        density = (item.density or '').strip().upper()
+        if density and item.rate:
+            key = (density, item.rate, item.taxable, item.taxable and item.tax_include)
+        else:
+            key = position
+        groups.setdefault(key, []).append(item)
+
+    for entries in groups.values():
+        qty = sum(item.qty or 0 for item in entries)
+        # Keep individual lines if their net quantity cannot express the charge.
+        if len(entries) == 1 or (qty == 0 and any(item.price for item in entries)):
+            for item in entries:
+                price = item.price or 0
+                yield {
+                    'density': item.density,
+                    'base_rate': item.rate or None,
+                    'description': item.description,
+                    'item': item,
+                    'qty': item.qty,
+                    'rate': price / item.qty if item.qty else item.calculated_rate,
+                    'price': price,
+                    'taxable': item.taxable,
+                }
+        else:
+            first = entries[0]
+            price = sum(item.price or 0 for item in entries)
+            rate = price / qty if qty else 0
+            yield {
+                'density': first.density.strip().upper(),
+                'base_rate': first.rate,
+                'qty': qty,
+                'mm': sum((item.mm or 0) * (item.qty or 0) for item in entries),
+                'details': entries,
+                'rate': rate,
+                'price': price,
+                'taxable': first.taxable,
+            }
+
+
+@login_required(login_url='admin:login')
+@require_safe
+def grouped_bill(request, id):
+    invoice = get_object_or_404(Invoice.objects.select_related('issued_for'), pk=id)
+    owner = Owner.objects.filter(usersystem__user_id=invoice.issued_by_id or request.user.pk).first()
+    invoice_number = InvNum.objects.filter(invoice=invoice).values_list('num', flat=True).first()
+    lines = list(grouped_bill_lines(invoice.items_set.order_by('pk')))
+    taxable_amount = (
+        invoice.tax / 0.13 if invoice.tax is not None
+        else sum(line['price'] for line in lines if line['taxable']) - (invoice.discount or 0)
+    )
+    return render(request, 'invoice/grouped/index.html', {
+        'invoice': invoice,
+        'invoice_number': invoice_number if invoice_number is not None else invoice.pk,
+        'customer': invoice.issued_for,
+        'owner': owner,
+        'bill_date_bs': NepDate.date.from_datetime_date(invoice.date).isoformat() if invoice.date else '',
+        'lines': lines,
+        'subtotal': sum(line['price'] for line in lines),
+        'taxable_amount': taxable_amount,
+        'has_invoice_notes': has_invoice_notes(invoice.notes),
+        'auto_print': request.GET.get('print') == '1',
+    })
 
 
 def customer_details(request,id, vat=False):
@@ -191,8 +254,8 @@ def monthly_details(request, id, term, vat=False):
 
         year_calendar = all_calendar.loc[current_year]
         titles.append('%s:%s' % (current_year, year_calendar.index[current_month-1]))
-        month_days = int(year_calendar[current_month-1])
-        prev_month_days = int(year_calendar[prev_month-1])
+        month_days = int(year_calendar.iloc[current_month - 1])
+        prev_month_days = int(all_calendar.loc[prev_year].iloc[prev_month - 1])
 
         start_day = NepDate.date(prev_year, prev_month, prev_month_days).to_datetime_date()
         end_day = NepDate.date(current_year, current_month, month_days).to_datetime_date()
@@ -260,18 +323,9 @@ def term_monthly_details(request, term, vat=False):
     cash_payments = []
 
     while (i):
-        if current_month == 1:
-            prev_month = 12
-            prev_year = current_year - 1
-        else:
-            prev_month = current_month - 1
-            prev_year = current_year
-
-
         year_calendar = all_calendar.loc[current_year]
         titles.append('%s:%s' % (current_year, year_calendar.index[current_month-1]))
-        month_days = int(year_calendar[current_month-1])
-        prev_month_days = int(year_calendar[prev_month-1])
+        month_days = int(year_calendar.iloc[current_month - 1])
 
         start_day = NepDate.date(current_year, current_month, 1).to_datetime_date()
         end_day = NepDate.date(current_year, current_month, month_days).to_datetime_date()

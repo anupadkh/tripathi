@@ -1,0 +1,104 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Print bill {{ invoice_number }}</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="stylesheet" href="{% static 'invoice/grouped/style.css' %}">
+</head>
+<body>
+    <main>
+        <nav class="actions" aria-label="Bill actions">
+            {% if customer %}<a href="{% url 'invoices:index_id' invoice.pk %}">Back to bill details</a>{% endif %}
+            <button type="button" onclick="window.print()">Print grouped bill</button>
+        </nav>
+        <header>
+            <h1>{% if invoice.vat_bill_no %}VAT Invoice Copy{% else %}Estimate{% endif %}</h1>
+            {% if owner %}
+                <address>
+                    <p>{{ owner.name }}</p>
+                    <p>{{ owner.address|default_if_none:"" }}{% if owner.phone %}, Contact No. {{ owner.phone }}{% endif %}{% if owner.email %}, Email {{ owner.email }}{% endif %}</p>
+                    {% if owner.pan %}<p>PAN {{ owner.pan }}</p>{% endif %}
+                </address>
+            {% endif %}
+        </header>
+        <article class="grouped-invoice">
+            <div class="bill-meta">
+                {% if customer %}
+                    <address aria-label="Bill recipient">
+                        <p>{{ customer.name }}</p>
+                        {% if customer.contact_person %}<p>c/o {{ customer.contact_person.name }}</p>{% endif %}
+                        <p>{{ customer.address|default_if_none:"" }}{% if customer.phone %}, Contact No. {{ customer.phone }}{% endif %}</p>
+                        {% if customer.pan %}<p>PAN {{ customer.pan }}</p>{% endif %}
+                    </address>
+                {% endif %}
+                <table class="meta" aria-label="Invoice details">
+                    <tr><th scope="row">Invoice #</th><td>{{ invoice_number }}</td></tr>
+                    {% if bill_date_bs %}<tr><th scope="row">Date (BS)</th><td>{{ bill_date_bs }}</td></tr>{% endif %}
+                    {% if invoice.date %}<tr><th scope="row">Date (AD)</th><td>{{ invoice.date|date:"Y-m-d" }}</td></tr>{% endif %}
+                    <tr><th scope="row">VAT Bill No.</th><td>{{ invoice.vat_bill_no|default:"—" }}</td></tr>
+                </table>
+            </div>
+            <table class="inventory grouped-items" aria-label="Grouped bill items">
+                <thead>
+                    <tr>
+                        <th scope="col">D</th><th scope="col">R</th><th scope="col">Description</th>
+                        <th scope="col">QTY</th><th scope="col">Rate</th><th scope="col">Price</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for line in lines %}
+                        <tr>
+                            <td>{{ line.density|default_if_none:"" }}</td>
+                            <td>{{ line.base_rate|floatformat:"-2" }}</td>
+                            <td>
+                                {% if line.details %}
+                                    <strong>Total {{ line.mm|floatformat:2 }} mm</strong>
+                                    <ul class="line-details">
+                                        {% for item in line.details %}
+                                            <li>
+                                                {% include 'invoice/grouped/dimensions.html' %}
+                                                QTY {{ item.qty|default_if_none:0|floatformat:"-6" }}
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                {% else %}
+                                    <div class="line-description">{{ line.description|default_if_none:"" }}</div>
+                                    {% if line.item.length or line.item.breadth or line.item.height or line.item.mm %}
+                                        <div>{% include 'invoice/grouped/dimensions.html' with item=line.item only %}</div>
+                                    {% endif %}
+                                {% endif %}
+                            </td>
+                            <td>{{ line.qty|floatformat:"-6" }}</td>
+                            <td>{{ line.rate|floatformat:"-2" }}</td>
+                            <td>{{ line.price|floatformat:2 }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6">No saved items.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <table class="balance" aria-label="Bill totals">
+                <tr><th scope="row">Sub-Total</th><td>रु {{ subtotal|floatformat:2 }}</td></tr>
+                <tr><th scope="row">Discount</th><td>रु {{ invoice.discount|default_if_none:0|floatformat:2 }}</td></tr>
+                <tr><th scope="row">Taxable Amount</th><td>रु {{ taxable_amount|floatformat:2 }}</td></tr>
+                <tr><th scope="row">TAX 13%</th><td>रु {{ invoice.tax|default_if_none:0|floatformat:2 }}</td></tr>
+                <tr class="key-total"><th scope="row">Grand Total</th><td>रु {{ invoice.total|default_if_none:0|floatformat:2 }}</td></tr>
+                <tr><th scope="row">Paid in Cash</th><td>रु {{ invoice.paid_amount|default_if_none:0|floatformat:2 }}</td></tr>
+                <tr class="key-total"><th scope="row">Balance Due</th><td>रु {{ invoice.to_pay|default_if_none:0|floatformat:2 }}</td></tr>
+            </table>
+        </article>
+        {% if has_invoice_notes %}
+            <aside class="notes">
+                <h1>Additional Notes</h1>
+                {{ invoice.notes|striptags|linebreaksbr }}
+            </aside>
+        {% endif %}
+    </main>
+    {% if auto_print %}
+        <script>window.addEventListener('load', () => window.print());</script>
+    {% endif %}
+</body>
+</html>

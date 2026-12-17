@@ -35,10 +35,6 @@
 				{% if unsaved %}
 				document.getElementById('nepali-datepicker').NepaliDatePicker({onSelect: convert});
 				{% endif %}
-				{% if unsaved == False %} if (window.print()){
-					location.replace("{% url 'invoices:index_id' id=invoice.id %}");
-				};
-				{% endif %}
 			}
 			function beforeSubmit(){
 				if (!convert()) return false;
@@ -178,7 +174,7 @@
 		<aside>
 			<h1><span contenteditable>Additional Notes</span></h1>
 			<div contenteditable id="notes">
-				{% if invoice.notes %} {{invoice.notes | safe}} {% else %}1.{% endif %}
+				{% if has_invoice_notes %}{{ invoice.notes|safe }}{% endif %}
 			</div>
 		</aside>
 

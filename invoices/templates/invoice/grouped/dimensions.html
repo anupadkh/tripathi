@@ -1,0 +1,4 @@
+{% if item.length %}L {{ item.length|floatformat:"-6" }}{% endif %}
+{% if item.breadth %}B {{ item.breadth|floatformat:"-6" }}{% endif %}
+{% if item.height %}H {{ item.height|floatformat:"-6" }}{% endif %}
+{% if item.mm %}({{ item.mm|floatformat:2 }} mm per piece){% endif %}
