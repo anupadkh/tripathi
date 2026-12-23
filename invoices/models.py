@@ -31,6 +31,9 @@ class CustomerMeta(models.Model):
 
 class Customer(CustomerMeta):
 
+    def posted_invoices(self):
+        return self.invoice_set.filter(status='posted')
+
     def addInvoice(self):
         return "<a class=\"button\" href=\"%s\" target='_blank'>Add Invoice</a>" % reverse('invoices:index_id_csid', kwargs={"id": 0, "cs_id":self.pk})
 
@@ -38,14 +41,14 @@ class Customer(CustomerMeta):
     def remaining_pay(self):
         try:
             return round(
-                sum(self.invoice_set.all().values_list("to_pay", flat=True)) - \
+                sum(self.posted_invoices().values_list("to_pay", flat=True)) - \
                 sum(self.payment_set.all().values_list('amount', flat=True)) + \
                 self.openingbalance_set.all().prefetch_related('term').order_by('term__start_date')[0].amount,
             2)
                 # sum(self.openingbalance_set.all().values_list('amount', flat=True))
         except:
             return round(
-                sum(self.invoice_set.all().values_list("to_pay", flat=True)) - \
+                sum(self.posted_invoices().values_list("to_pay", flat=True)) - \
                 sum(self.payment_set.all().values_list('amount', flat=True)),
             2)
 
@@ -64,7 +67,7 @@ class Customer(CustomerMeta):
             else:
                 exp = Q(date__gte=open_bal.term.start_date)
             return round(
-                sum(self.invoice_set.filter(exp).values_list("to_pay", flat=True)) - \
+                sum(self.posted_invoices().filter(exp).values_list("to_pay", flat=True)) - \
                 sum(self.payment_set.filter(exp).filter(
                 Q(term__isnull=True) | Q(term = open_bal.term.id)
                 ).values_list('amount', flat=True)) + \
@@ -76,7 +79,7 @@ class Customer(CustomerMeta):
             else:
                 exp = Q()
             return round(
-                sum(self.invoice_set.filter(exp).values_list("to_pay", flat=True)) - \
+                sum(self.posted_invoices().filter(exp).values_list("to_pay", flat=True)) - \
                 sum(self.payment_set.filter(exp).values_list('amount', flat=True)),
             2)
 
@@ -221,7 +224,7 @@ class OpeningBalance(models.Model):
         return self.term.end_date
 
     def invoices(self):
-        return self.customer.invoice_set.filter(
+        return self.customer.posted_invoices().filter(
                 date__range=[self.term.start_date, self.term.end_date]
             )
 
@@ -234,9 +237,7 @@ class OpeningBalance(models.Model):
 
     @property
     def closing_due(self):
-        return sum(self.customer.invoice_set.filter(
-                date__range=[self.term.start_date, self.term.end_date]
-            ).values_list("to_pay", flat=True)) - \
+        return sum(self.invoices().values_list("to_pay", flat=True)) - \
             sum(self.customer.payment_set.filter(
                 (Q(date__range=[self.term.start_date, self.term.end_date]) & Q(term__isnull = True)) | Q(term = self.term)
             ).values_list('amount', flat=True)) + \
@@ -244,15 +245,11 @@ class OpeningBalance(models.Model):
 
     @property
     def total_sales(self):
-        return sum(self.customer.invoice_set.filter(
-                date__range=[self.term.start_date, self.term.end_date]
-            ).filter(is_vat=False).values_list("to_pay", flat=True))
+        return sum(self.invoices().filter(is_vat=False).values_list("to_pay", flat=True))
 
     @property
     def total_vat_sales(self):
-        return sum(self.customer.invoice_set.filter(
-                date__range=[self.term.start_date, self.term.end_date]
-            ).filter(is_vat=True).values_list("to_pay", flat=True))
+        return sum(self.invoices().filter(is_vat=True).values_list("to_pay", flat=True))
 
     @property
     def total_pay(self):
@@ -266,7 +263,7 @@ class OpeningBalance(models.Model):
         ).values_list('amount', flat=True)
 
     def sales_until(self, end_date):
-        return self.customer.invoice_set.filter(
+        return self.customer.posted_invoices().filter(
                 date__range=[self.term.start_date, end_date]
             ).values_list("to_pay", flat=True)
 

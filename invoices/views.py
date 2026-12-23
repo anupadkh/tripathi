@@ -48,11 +48,12 @@ def index(request, id=None, cs_id=None):
         return HttpResponseBadRequest('Choose a customer or an invoice from the admin.')
     if invoice.source == 'api':
         return HttpResponseForbidden('Use the desktop/API to view this invoice; the legacy form uses different quantity calculations.')
+    write_permission = 'invoices.change_invoice' if invoice.pk else 'invoices.add_invoice'
+    can_write = request.user.has_perm(write_permission)
     user_system = UserSystem.objects.filter(user=request.user).first()
     year = invoice.fiscal_year or (user_system.billing_term if user_system else None)
     if request.method == 'POST':
-        permission = 'invoices.change_invoice' if invoice.pk else 'invoices.add_invoice'
-        if not request.user.has_perm(permission):
+        if not can_write:
             return HttpResponseForbidden('Invoice write permission is required.')
         try:
             invoice = save_legacy_invoice(invoice, year, request.user, json.loads(request.POST['items']), json.loads(request.POST['invoice']))
@@ -62,7 +63,7 @@ def index(request, id=None, cs_id=None):
             return redirect(reverse('invoices:grouped_bill', args=[invoice.pk]) + '?print=1')
     invnum = InvNum.objects.filter(invoice=invoice).first() if invoice.pk else None
     owner = Owner.objects.filter(usersystem__user=request.user).first()
-    context = {'inv_no': invnum.num if invnum else 'Draft', 'id': invoice.pk or 0, 'invoice': invoice, 'user': request.user, 'owner': owner, 'items': invoice.items_set.all() if invoice.pk else [], 'customer': customer, 'unsaved': not invoice.is_posted, 'has_invoice_notes': has_invoice_notes(invoice.notes), 'due': customer.arthik_remaining_pay(end_date=invoice.date)}
+    context = {'inv_no': invnum.num if invnum else 'Draft', 'id': invoice.pk or 0, 'invoice': invoice, 'user': request.user, 'owner': owner, 'items': invoice.items_set.all() if invoice.pk else [], 'customer': customer, 'unsaved': can_write and not invoice.is_posted, 'has_invoice_notes': has_invoice_notes(invoice.notes), 'due': customer.arthik_remaining_pay(end_date=invoice.date)}
     bill_date = invoice.date or timezone.localdate()
     context['bill_date_ad'] = bill_date.isoformat()
     context['bill_date_bs'] = NepDate.date.from_datetime_date(bill_date).isoformat()

@@ -5,6 +5,31 @@ from .models import Invoice, Items, InvoiceCounter, InvNum, Term
 from operations.services import audit, money
 
 
+def can_unpost_legacy_invoice(invoice):
+    return (
+        invoice.source == "legacy"
+        and invoice.status == "posted"
+        and invoice.is_posted
+        and not invoice.paid_amount
+        and not invoice.allocations.filter(reversed=False).exists()
+    )
+
+
+@transaction.atomic
+def unpost_legacy_invoice(invoice_id, user, reason):
+    invoice = Invoice.objects.select_for_update().get(pk=invoice_id)
+    if not can_unpost_legacy_invoice(invoice):
+        raise serializers.ValidationError(
+            "Only posted legacy bills without payments or active allocations can be unposted."
+        )
+    invoice.is_posted = False
+    invoice.status = "draft"
+    invoice.revision += 1
+    invoice.save(update_fields=["is_posted", "status", "revision"])
+    audit(user, invoice, "legacy_unpost", {"reason": reason})
+    return invoice
+
+
 class LegacyLineSerializer(serializers.Serializer):
     id = serializers.CharField(required=False, allow_blank=True)
     density = serializers.CharField(

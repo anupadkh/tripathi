@@ -1,0 +1,15 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+<p>{% blocktranslate with bill=invoice.invnum.num|default:invoice.pk customer=invoice.issued_for %}Return bill {{ bill }} for {{ customer }} to draft?{% endblocktranslate %}</p>
+<p>{% translate "The bill keeps its number and line items. It is removed from the customer balance until it is posted again." %}</p>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="submit-row">
+        <input type="submit" value="{% translate 'Unpost bill' %}" class="default">
+        <a href="{{ customer_url }}">{% translate "Cancel" %}</a>
+    </div>
+</form>
+{% endblock %}

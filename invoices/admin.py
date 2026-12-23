@@ -1,13 +1,21 @@
 from django.apps import apps
-from django.contrib import admin
+from django import forms
+from django.contrib import admin, messages
 from django.utils.html import format_html
-from django.urls import reverse, resolve
+from django.urls import path, reverse, resolve
 from django.conf import settings
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin, GroupAdmin as BaseGroupAdmin
 from django.contrib.auth.models import User, Group
-from django.shortcuts import redirect
+from django.core.exceptions import PermissionDenied
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect
+from django.template.response import TemplateResponse
+from django.utils.decorators import method_decorator
 from django.utils.translation import gettext_lazy as _
 from django.utils.safestring import mark_safe
+from django.views.decorators.http import require_http_methods
+from rest_framework.exceptions import ValidationError
+from .services import can_unpost_legacy_invoice, unpost_legacy_invoice
 # from nepali_date.date import NepaliDate
 import nepali_datetime as NepDate
 
@@ -19,11 +27,33 @@ allowed_list = [
 class PaymentInline(admin.TabularInline):
     model = apps.get_model('invoices', model_name='Payment')
     extra = 1
-    show_change_link = True
+    can_delete = False
     ordering = ('-date',)
     classes = ["tab-payment-inline", "collapse"]
     fields = ['nepali_date', 'amount', 'payment_mode', 'nep_date', 'date', 'term']
-    readonly_fields = ['nep_date',]
+    readonly_fields = ['nep_date', 'edit_payment', 'delete_payment']
+
+    def get_fields(self, request, obj=None):
+        fields = list(super().get_fields(request, obj))
+        if request.user.has_perm('invoices.change_payment'):
+            fields.append('edit_payment')
+        if request.user.has_perm('invoices.delete_payment'):
+            fields.append('delete_payment')
+        return fields
+
+    @admin.display(description=_('Edit payment'), empty_value='')
+    def edit_payment(self, obj):
+        if obj.pk:
+            url = reverse('admin:invoices_payment_change', args=[obj.pk])
+            return format_html('<a class="button" href="{}">{}</a>', url, _('Edit'))
+        return ''
+
+    @admin.display(description=_('Delete payment'), empty_value='')
+    def delete_payment(self, obj):
+        if obj.pk:
+            url = reverse('admin:invoices_payment_delete', args=[obj.pk])
+            return format_html('<a class="button" href="{}">{}</a>', url, _('Delete'))
+        return ''
 
     def nep_date(self, obj):
         try:
@@ -40,7 +70,6 @@ class PaymentInline(admin.TabularInline):
         profile = UserMode.objects.filter(user=request.user).first()
         if profile is None or profile.default_term == 1:
             return qs
-
         a,b, object_id = resolve(request.path)
         op_bal = apps.get_model('invoices', model_name='OpeningBalance')
         try:
@@ -49,24 +78,71 @@ class PaymentInline(admin.TabularInline):
         except:
             return qs
 
+
+@admin.register(apps.get_model('invoices', model_name='Payment'))
+class PaymentAdmin(admin.ModelAdmin):
+    fields = ('customer', 'nepali_date', 'date', 'amount', 'payment_mode', 'term')
+    readonly_fields = ('customer',)
+
+    def get_model_perms(self, request):
+        return {}
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).filter(receipt__isnull=True)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return obj is not None and super().has_delete_permission(request, obj)
+
+    def response_change(self, request, obj):
+        response = super().response_change(request, obj)
+        if '_save' in request.POST and request.user.has_perm('invoices.view_customer'):
+            return redirect('admin:invoices_customer_change', obj.customer_id)
+        return response
+
+    def delete_model(self, request, obj):
+        payment = self.model.objects.select_for_update().filter(pk=obj.pk).first()
+        if payment is None or hasattr(payment, 'receipt'):
+            raise PermissionDenied
+        request.deleted_payment_customer_id = payment.customer_id
+        super().delete_model(request, payment)
+
+    def response_delete(self, request, obj_display, obj_id):
+        response = super().response_delete(request, obj_display, obj_id)
+        if request.user.has_perm('invoices.view_customer'):
+            return redirect('admin:invoices_customer_change', request.deleted_payment_customer_id)
+        return response
+
+def is_legacy_invoice_draft(invoice):
+    return invoice.source == 'legacy' and invoice.status == 'draft' and not invoice.is_posted
+
+
 class InvoiceInline(admin.TabularInline):
     model = apps.get_model('invoices', model_name='Invoice')
+    can_delete = False
     fields = ('Invoice','nep_date','is_posted', 'to_pay', 'total',)
     extra = 0
     show_change_link = True
     inline_actions = ['view']
-    readonly_fields = ['Invoice', 'nep_date', 'is_posted', 'to_pay', 'total']
+    readonly_fields = ['Invoice', 'nep_date', 'is_posted', 'to_pay', 'total', 'edit_bill', 'delete_bill']
     ordering = ('-date',)
     classes = ["tab-invoice-inline","collapse"]
 
     def has_change_permission(self, request, obj=None):
         return False
 
-    def has_delete_permission(self, request, obj=None):
-        return False
-
     def has_add_permission(self, request, obj=None):
         return False
+
+    def get_fields(self, request, obj=None):
+        fields = list(super().get_fields(request, obj))
+        if request.user.has_perms(('invoices.view_invoice', 'invoices.change_invoice')):
+            fields.append('edit_bill')
+        if request.user.has_perm('invoices.delete_invoice'):
+            fields.append('delete_bill')
+        return fields
 
     def url(self,obj):
         if obj.source == 'api':
@@ -78,6 +154,28 @@ class InvoiceInline(admin.TabularInline):
 
     def Invoice(self, obj):
         return mark_safe("<a href=\"%s\"> View </a>" % self.url(obj) )
+
+    @admin.display(description=_('Edit bill'), empty_value='')
+    def edit_bill(self, obj):
+        if not obj.pk:
+            return ''
+        if is_legacy_invoice_draft(obj):
+            return format_html('<a class="button" href="{}">{}</a>', self.url(obj), _('Edit'))
+        if obj.source == 'api':
+            return _('Desktop invoice')
+        if obj.is_posted:
+            if can_unpost_legacy_invoice(obj):
+                url = reverse('admin:invoices_invoice_unpost', args=[obj.pk])
+                return format_html('<a class="button" href="{}">{}</a>', url, _('Unpost'))
+            return _('Posted bill')
+        return obj.get_status_display().capitalize()
+
+    @admin.display(description=_('Delete bill'), empty_value='')
+    def delete_bill(self, obj):
+        if obj.pk and is_legacy_invoice_draft(obj):
+            url = reverse('admin:invoices_invoice_delete', args=[obj.pk])
+            return format_html('<a class="button" href="{}">{}</a>', url, _('Delete'))
+        return ''
 
     def get_form(self, request, obj=None, **kwargs):
         form = super(InvoiceInline, self).get_form(request, obj, **kwargs)
@@ -162,12 +260,60 @@ class InvoiceNumInline(admin.TabularInline):
     extra = 0
     show_change_link = False
 
+
+class UnpostInvoiceForm(forms.Form):
+    reason = forms.CharField(label=_('Reason'), max_length=500, widget=forms.Textarea(attrs={'rows': 3}))
+
+
 @admin.register(apps.get_model('invoices', model_name='Invoice'))
 class MyInvoiceAdmin(admin.ModelAdmin):
     model = apps.get_model('invoices', model_name='Invoice')
     list_display = ('date','issued_for','is_posted', 'to_pay', 'total',)
     readonly_fields = ( 'Bill',)
     inlines=[InvoiceNumInline,]
+
+    def get_urls(self):
+        return [
+            path(
+                '<int:object_id>/unpost/',
+                self.admin_site.admin_view(self.unpost_view),
+                name='invoices_invoice_unpost',
+            ),
+        ] + super().get_urls()
+
+    @method_decorator(require_http_methods(['GET', 'POST']))
+    def unpost_view(self, request, object_id):
+        if not request.user.has_perms((
+            'invoices.view_invoice', 'invoices.change_invoice',
+        )):
+            raise PermissionDenied
+        invoice = get_object_or_404(self.get_queryset(request), pk=object_id)
+        customer_url = (
+            reverse('admin:invoices_customer_change', args=[invoice.issued_for_id])
+            if invoice.issued_for_id
+            else reverse('admin:invoices_invoice_changelist')
+        )
+        if not can_unpost_legacy_invoice(invoice):
+            self.message_user(request, _('This bill cannot be unposted.'), messages.ERROR)
+            return redirect(customer_url)
+        form = UnpostInvoiceForm(request.POST if request.method == 'POST' else None)
+        if request.method == 'POST' and form.is_valid():
+            try:
+                unpost_legacy_invoice(invoice.pk, request.user, form.cleaned_data['reason'])
+            except self.model.DoesNotExist as error:
+                raise Http404 from error
+            except ValidationError as error:
+                form.add_error(None, error.detail[0])
+            else:
+                self.message_user(request, _('Bill returned to draft.'), messages.SUCCESS)
+                return redirect(customer_url)
+        return TemplateResponse(request, 'admin/invoices/invoice/unpost.html', {
+            **self.admin_site.each_context(request),
+            'title': _('Unpost bill'),
+            'invoice': invoice,
+            'form': form,
+            'customer_url': customer_url,
+        })
 
     def has_add_permission(self, request, obj=None):
         return False
@@ -178,7 +324,25 @@ class MyInvoiceAdmin(admin.ModelAdmin):
         return super().has_change_permission(request, obj)
 
     def has_delete_permission(self, request, obj=None):
-        return False
+        return (
+            obj is not None
+            and is_legacy_invoice_draft(obj)
+            and super().has_delete_permission(request, obj)
+        )
+
+    def delete_model(self, request, obj):
+        invoice = self.get_queryset(request).select_for_update().filter(pk=obj.pk).first()
+        if invoice is None or not self.has_delete_permission(request, invoice):
+            raise PermissionDenied
+        request.deleted_invoice_customer_id = invoice.issued_for_id
+        super().delete_model(request, invoice)
+
+    def response_delete(self, request, obj_display, obj_id):
+        response = super().response_delete(request, obj_display, obj_id)
+        customer_id = request.deleted_invoice_customer_id
+        if customer_id and request.user.has_perm('invoices.view_customer'):
+            return redirect('admin:invoices_customer_change', customer_id)
+        return response
 
     def Bill(self, obj):
         return mark_safe("<a href=\"%s\"> View </a>" % self.url(obj) )
