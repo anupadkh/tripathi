@@ -15,4 +15,5 @@ invoices/__pycache__/admin.cpython-38.pyc
 # remove cached files
 # git rm -r --cached .
 
-.desktop-smoke-*/
+/desktop/node_modules/
+.desktop-*

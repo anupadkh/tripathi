@@ -765,8 +765,9 @@ class OperationsApiTests(APITestCase):
             ),
         }
         response = self.client.post(f"/invoice/invoice/0/{self.customer.pk}", data)
-        self.assertEqual(response.status_code, 200, response.content[:200])
+        self.assertEqual(response.status_code, 302, response.content[:200])
         invoice = Invoice.objects.get()
+        self.assertRedirects(response, f"/invoice/invoice/{invoice.pk}/grouped?print=1")
         self.assertEqual(invoice.total, 226)
         self.assertEqual(invoice.tax, 26)
         response = self.client.post(f"/invoice/invoice/{invoice.pk}", data)

@@ -5,12 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Monthly Details : {{page_title}}</title>
     <link href="{% static 'dist/css/tabulator.min.css' %}" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/luxon@3.4.4/build/global/luxon.min.js"></script>
+
     <script type="text/javascript" src="{% static 'dist/js/tabulator.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'dist/js/moment-with-locales.js' %}"></script>
+    <link href="{% static 'dist/css/tabulator_semanticui.min.css' %}" rel="stylesheet">
     <script src="{% static 'nepali.datepicker.v5.0.6.min.js' %}" type="text/javascript"></script>
     <script type="text/javascript" src="{% static 'js/xlsx.full.min.js' %}"></script>
 
-    <link href="{% static '/dist/css/semantic-ui/tabulator_semantic-ui.min.css' %}" rel="stylesheet">
     <style>
     .buttonGroup{
         display:block;
@@ -29,13 +30,13 @@
     }
 
         @media print {
-    body{
+    {% comment %} body{
         width: 21cm;
         height: 29.7cm;
         margin: 10mm 10mm 10mm 10mm;
         /* change the margins as you want them to be. */
-   }
-   #print-table{
+   } {% endcomment %}
+   .buttonGroup{
     display:none;
    }
    .buttonGroup{
@@ -56,10 +57,10 @@
         {% for  id in ids%}
         <div>
             {% comment %} <h2 style="text-align: center;">{{title}}</h2> {% endcomment %}
-            <table id="example-table{{id}}" style="width:1100px">
+            <table id="example-table{{id}}" style="width:1100px"></table>
         </div>
         {% endfor %}
-    </table>
+
     </div>
     
     
@@ -182,9 +183,9 @@ const table{{id}} = new Tabulator("#example-table{{id}}", {
                     cell.getRow().toggleSelect();
                 }
             },
-            { title: "(मिति इ.स.)" , field:"date_eng", formatter:        'datetime',  formatterParams:{
-                inputFormat:"YYYY-MM-DD",
-                outputFormat:"DD/MM/YYYY",
+            { title: "(मिति इ.स.)" , field:"date_eng", formatter:'datetime',  formatterParams:{
+                inputFormat:"yyyy-MM-dd",
+                outputFormat:"dd/LL/yyyy",
                 invalidPlaceholder:"(invalid date)",
             }, hozAlign:"center"
             },
@@ -198,13 +199,14 @@ const table{{id}} = new Tabulator("#example-table{{id}}", {
         }
     ],
 });
-table{{id}}.setData(tabledata{{id}});
+table{{id}}.on("tableBuilt", function() {
+    table{{id}}.setData(tabledata{{id}}).then(() => update_balance(table{{id}}));
+});
+
+{% comment %} table{{id}}.setData(tabledata{{id}}); {% endcomment %}
 
 {% endfor %}
 
-{% for id in ids %}
-update_balance(table{{id}});
-{% endfor %}
 
 
 

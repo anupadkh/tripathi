@@ -35,10 +35,6 @@
 				{% if unsaved %}
 				document.getElementById('nepali-datepicker').NepaliDatePicker({onSelect: convert});
 				{% endif %}
-				{% if unsaved == False %} if (window.print()){
-					location.replace("{% url 'invoices:index_id' id=invoice.id %}");
-				};
-				{% endif %}
 			}
 			function beforeSubmit(){
 				if (!convert()) return false;
@@ -56,7 +52,7 @@
 			}
 		</script>
 		<header>
-			<h1><a href="{% url 'admin:invoices_customer_change' object_id=customer.id %}">{% if invoice.vat_bill_no %}VAT Invoice COPY {% else %} Copy Bill {% endif %}</a></h1>
+			<h1><a href="{% url 'admin:invoices_customer_change' object_id=customer.id %}">{% if invoice.vat_bill_no %}VAT Invoice COPY {% else %} Estimate {% endif %}</a></h1>
 			<address contenteditable>
 				<p>{{owner.name | default_if_none:''}}</p>
 				<p>{{owner.address | default_if_none:''}}, Contact No.:{{owner.phone | default_if_none:''}}, Email: {{owner.email | default_if_none:''}}</p>
@@ -70,6 +66,9 @@
 				<input type="hidden" name="invoice" id="invoice" />
 				{% csrf_token %}
 				{% if unsaved %} <button style="color:red; background-color: black; padding: 5px;" onclick="beforeSubmit();" type="button">Save & Print</button> <span>Max Items in Bill: 20</span> {% endif %}
+				{% if not unsaved and perms.invoices.view_invoice %}
+					<a href="{% url 'invoices:grouped_bill' id=id %}">Print grouped bill</a>
+				{% endif %}
 			</form>
 			<!-- <span><img alt="" src="http://www.jonathantneal.com/examples/invoice/logo.png"><input type="file" accept="image/*"></span> -->
 		</header>
@@ -178,7 +177,7 @@
 		<aside>
 			<h1><span contenteditable>Additional Notes</span></h1>
 			<div contenteditable id="notes">
-				{% if invoice.notes %} {{invoice.notes | safe}} {% else %}1.{% endif %}
+				{% if has_invoice_notes %}{{ invoice.notes|safe }}{% endif %}
 			</div>
 		</aside>
 

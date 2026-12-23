@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>All Details:{{title}}</title>
     <link href="{% static 'dist/css/tabulator.min.css' %}" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/luxon@3.4.4/build/global/luxon.min.js"></script>
     <script type="text/javascript" src="{% static 'dist/js/tabulator.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'dist/js/moment-with-locales.js' %}"></script>
     <script src="{% static 'nepali.datepicker.v5.0.6.min.js' %}" type="text/javascript"></script>
-    <link href="{% static '/dist/css/semantic-ui/tabulator_semantic-ui.min.css' %}" rel="stylesheet">
-    <script src="{% static '/js/xlsx.full.min.js' %}"></script>
+    <link href="{% static 'dist/css/tabulator_semanticui.min.css' %}" rel="stylesheet">
+    <script src="{% static 'js/xlsx.full.min.js' %}"></script>
     <style>
     .buttonGroup{
         display:block;
@@ -31,12 +31,12 @@
         }
         
         @media print {
-    body{
+    {% comment %} body{
         width: 21cm;
         height: 29.7cm;
         margin: 10mm 10mm 10mm 10mm;
         /* change the margins as you want them to be. */
-   }
+   } {% endcomment %}
    #printWindowScript {
         display: none;
     }
@@ -190,19 +190,19 @@ var table = new Tabulator("#example-table", {
                 cell.getRow().toggleSelect();
             }
         },
-        { title: "(मिति इ.स.)" , field:"date_eng", formatter:        'datetime',  formatterParams:{
-            inputFormat:"YYYY-MM-DD",
-            outputFormat:"DD/MM/YYYY",
+        { title: "(मिति इ.स.)" , field:"date_eng", formatter:'datetime',  formatterParams:{
+            inputFormat:"yyyy-MM-dd",
+                outputFormat:"dd/LL/yyyy",
             invalidPlaceholder:"(invalid date)",
          }, hozAlign:"center"
         },
         { title: "(मिति)" , field:"date_nep", hozAlign:"center"},
         { title: "Description(विवरण)", field: "description", widthGrow:2, bottomCalc:total },
-        {% if vat %},
+        {% if vat %}
             { title: "Total With Tax", field: "debit", hozAlign:"right",formatter:"money", formatterParams:currencyparams, bottomCalc:"sum", bottomCalcFormatterParams:currencyparams, bottomCalcFormatter:"money"},
             { title: "VAT", field:"credit", hozAlign:"right", formatter:"money", formatterParams:currencyparams, bottomCalc:"sum", bottomCalcFormatterParams:currencyparams, bottomCalcFormatter:"money"},
             { title: "Taxable", field:"balance" , hozAlign:"right", widthGrow:1.2, formatter:"money", formatterParams:currencyparams, bottomCalc:final, bottomCalcFormatterParams:currencyparams, bottomCalcFormatter:"money"},
-            {% else %},
+            {% else %}
             { title: "Debit (लिनु रकम)", field: "debit", hozAlign:"right",formatter:"money", formatterParams:currencyparams, bottomCalc:"sum", bottomCalcFormatterParams:currencyparams, bottomCalcFormatter:"money"},
             { title: "Credit(दिनु रकम)", field:"credit", hozAlign:"right", formatter:"money", formatterParams:currencyparams, bottomCalc:"sum", bottomCalcFormatterParams:currencyparams, bottomCalcFormatter:"money"},
             { title: "Balance(बाँकी रकम)", field:"balance" , hozAlign:"right", widthGrow:1.2, formatter:"money", formatterParams:currencyparams, bottomCalc:final, bottomCalcFormatterParams:currencyparams, bottomCalcFormatter:"money"},
@@ -210,8 +210,11 @@ var table = new Tabulator("#example-table", {
         
     ],
 });
-table.setData(tabledata);
+{% comment %} table.setData(tabledata); {% endcomment %}
 
+table.on("tableBuilt", function() {
+    table.setData(tabledata).then(() => update_balance(table));
+});
 
 function update_balance(table_obj){
     all_data = table_obj.getData();
@@ -235,7 +238,6 @@ for (let index = 0; index < all_data.length; index++) {
 
 }
 }
-update_balance(table);
 
 function getSelectedIds(){
     rows = table.getSelectedRows();
