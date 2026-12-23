@@ -1,0 +1,310 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=19mm,headheight=15pt]{geometry}
+\usepackage{longtable,tabularx,booktabs,xcolor,hyperref}
+\definecolor{navy}{HTML}{173750}
+\definecolor{sea}{HTML}{11695F}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=navy}
+\renewcommand{\familydefault}{\sfdefault}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\tabcolsep}{4pt}
+\setcounter{tocdepth}{1}
+
+\pagestyle{myheadings}
+\raggedright
+\newcommand{\entry}[1]{\rule[-3mm]{0pt}{11mm}#1}
+\newcommand{\band}[1]{\par\medskip{\large\bfseries\color{sea}#1}\par}
+\newcommand{\titleline}[1]{{\huge\bfseries\color{navy}#1}\par}
+\newcommand{\db}[1]{\texttt{\detokenize{#1}}}
+\begin{document}
+\markright{\small\color{sea}Paper records \quad / \quad Manufacturing operations}
+\clearpage\titleline{P01  /  Parties}
+\textbf{Sales desk}\hfill Original / Page ........\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{} & \textbf{Plant} & \entry{}\\\hline
+\textbf{AD date} & \entry{} & \textbf{Serial} & \entry{}\\\hline
+\textbf{Shift} & \entry{} & \textbf{BS date} & \entry{}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Role} & \entry{} & \textbf{Name} & \entry{}\\\hline
+\textbf{Contact} & \entry{} & \textbf{Phone} & \entry{}\\\hline
+\textbf{Address} & \entry{} & \textbf{Terms days} & \entry{}\\\hline
+\textbf{Tax ID} & \entry{} &  & \\\hline\end{tabularx}}
+\band{Delivery address and directions}\entry{}\hrulefill\par\par\medskip Keep one card per party. Search by name and phone before assigning a code. Add a separate vendor card for V01 Hill Supply.\footnote{Sales and purchasing share the contact code. Confirm missing tax details before issuing a final bill.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\clearpage\titleline{P02  /  Job order}
+\textbf{Planner}\hfill Original / Page ........\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{} & \textbf{Plant} & \entry{}\\\hline
+\textbf{AD date} & \entry{} & \textbf{Serial} & \entry{}\\\hline
+\textbf{Shift} & \entry{} & \textbf{BS date} & \entry{}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Client} & \entry{} & \textbf{Order} & \entry{}\\\hline
+\textbf{Due AD} & \entry{} & \textbf{Supervisor} & \entry{}\\\hline\end{tabularx}}
+\band{Entries}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Item} & \textbf{Grade} & \textbf{Size mm} & \textbf{Unit} & \textbf{Target}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline\end{tabularx}}
+\par\medskip Copy the approved size in length by width by height order. Use a new line for each specification.\footnote{J01 authorizes batch B01. Keep the client order separate from the internal job number.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\clearpage\titleline{P03  /  Purchase order}
+\textbf{Buyer}\hfill Original / Page ........\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{} & \textbf{Plant} & \entry{}\\\hline
+\textbf{AD date} & \entry{} & \textbf{Serial} & \entry{}\\\hline
+\textbf{Shift} & \entry{} & \textbf{BS date} & \entry{}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Vendor} & \entry{} & \textbf{Delivery site} & \entry{}\\\hline
+\textbf{Buyer} & \entry{} & \textbf{Terms} & \entry{}\\\hline\end{tabularx}}
+\band{Entries}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Item} & \textbf{Unit} & \textbf{Ordered} & \textbf{Rate NPR} & \textbf{Value NPR}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline\end{tabularx}}
+\par\medskip Write one line per agreed item and unit price. Obtain approval before sending the order.\footnote{Each delivery refers to an order line. Multiple receipts may settle one line.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\clearpage\titleline{P04  /  Goods received note}
+\textbf{Receiving clerk}\hfill Original / Page ........\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{} & \textbf{Plant} & \entry{}\\\hline
+\textbf{AD date} & \entry{} & \textbf{Serial} & \entry{}\\\hline
+\textbf{Shift} & \entry{} & \textbf{BS date} & \entry{}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Purchase order} & \entry{} & \textbf{Delivery note} & \entry{}\\\hline
+\textbf{Carrier} & \entry{} & \textbf{Checked by} & \entry{}\\\hline
+\textbf{Expiry or N/A} & \entry{} & \textbf{Safety sheet or N/A} & \entry{}\\\hline\end{tabularx}}
+\band{Entries}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Item} & \textbf{Lot} & \textbf{Received} & \textbf{Accepted} & \textbf{Held} & \textbf{Rejected} & \textbf{Bin}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline\end{tabularx}}
+\par\medskip Count in the order unit. Split by lot. Accepted plus held plus rejected must equal received. Record exceptions separately.\footnote{Only accepted material enters usable stock. Identify the quarantine bin for any held quantity.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\clearpage\titleline{P05  /  Supplier bill check}
+\textbf{Accounts}\hfill Original / Page ........\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{} & \textbf{Plant} & \entry{}\\\hline
+\textbf{AD date} & \entry{} & \textbf{Serial} & \entry{}\\\hline
+\textbf{Shift} & \entry{} & \textbf{BS date} & \entry{}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Vendor} & \entry{} & \textbf{Invoice ref} & \entry{}\\\hline
+\textbf{Order} & \entry{} & \textbf{Receipt} & \entry{}\\\hline
+\textbf{Decision} & \entry{} &  & \\\hline\end{tabularx}}
+\band{Entries}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Item} & \textbf{Ordered} & \textbf{Accepted} & \textbf{Billed} & \textbf{Rate NPR} & \textbf{Total NPR}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline\end{tabularx}}
+\par\medskip Compare price to the signed order and quantity to accepted goods less prior bills. Hold differences for review.\footnote{Release permits payment. Record actual settlement separately against V001.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\clearpage\titleline{P06  /  Material requisition}
+\textbf{Storekeeper}\hfill Original / Page ........\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{} & \textbf{Plant} & \entry{}\\\hline
+\textbf{AD date} & \entry{} & \textbf{Serial} & \entry{}\\\hline
+\textbf{Shift} & \entry{} & \textbf{BS date} & \entry{}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Department} & \entry{} & \textbf{Job or work order} & \entry{}\\\hline
+\textbf{Batch} & \entry{} & \textbf{Requested by} & \entry{}\\\hline
+\textbf{Approved by} & \entry{} &  & \\\hline\end{tabularx}}
+\band{Entries}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Item} & \textbf{Lot} & \textbf{Unit} & \textbf{Asked} & \textbf{Issued} & \textbf{Returned} & \textbf{From} & \textbf{To}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline\end{tabularx}}
+\par\medskip Record each partial handover with its time and recipient. Carry outstanding demand forward. Record returns as separate movements.\footnote{M01 draws one block from R1. A spare for a repair uses the work order instead of J01.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\clearpage\titleline{P07  /  Bin and stock card}
+\textbf{Storekeeper}\hfill Original / Page ........\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{} & \textbf{Plant} & \entry{}\\\hline
+\textbf{AD date} & \entry{} & \textbf{Serial} & \entry{}\\\hline
+\textbf{Shift} & \entry{} & \textbf{BS date} & \entry{}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Item} & \entry{} & \textbf{Lot} & \entry{}\\\hline
+\textbf{Bin} & \entry{} & \textbf{Unit} & \entry{}\\\hline
+\textbf{Opening} & \entry{} & \textbf{Physical count} & \entry{}\\\hline
+\textbf{Ledger close} & \entry{} & \textbf{Variance} & \entry{}\\\hline\end{tabularx}}
+\band{Entries}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Time} & \textbf{Source} & \textbf{From} & \textbf{To} & \textbf{In} & \textbf{Out} & \textbf{Balance}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline\end{tabularx}}
+\par\medskip Use one card per bin and lot. Add receipts and subtract issues. Compare the physical card with the independent stores ledger.\footnote{Physical count less ledger gives variance. Mirror the transfer on W1. Never add unlike units.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\clearpage\titleline{P08  /  Production batch}
+\textbf{Production lead}\hfill Original / Page ........\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{} & \textbf{Plant} & \entry{}\\\hline
+\textbf{AD date} & \entry{} & \textbf{Serial} & \entry{}\\\hline
+\textbf{Shift} & \entry{} & \textbf{BS date} & \entry{}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Job} & \entry{} & \textbf{Machine} & \entry{}\\\hline
+\textbf{Input lot} & \entry{} & \textbf{Requisition} & \entry{}\\\hline
+\textbf{Target density} & \entry{} & \textbf{Actual density} & \entry{}\\\hline
+\textbf{Start and end} & \entry{} & \textbf{QC decision} & \entry{}\\\hline\end{tabularx}}
+\band{Entries}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Stage} & \textbf{Item} & \textbf{Lot} & \textbf{Bin} & \textbf{Unit} & \textbf{Qty} & \textbf{Rejects}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline\end{tabularx}}
+\par\medskip Identify each input and output separately. Attach the signed process log for a foam pour. Record scrap even on failed batches.\footnote{Consume the W1 block once. Release L02 to F1 after inspection. Keep production losses in their original units.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\clearpage\titleline{P09  /  Shift and pay}
+\textbf{Supervisor}\hfill Original / Page ........\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{} & \textbf{Plant} & \entry{}\\\hline
+\textbf{AD date} & \entry{} & \textbf{Serial} & \entry{}\\\hline
+\textbf{Shift} & \entry{} & \textbf{BS date} & \entry{}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Employee} & \entry{} & \textbf{Name} & \entry{}\\\hline
+\textbf{Shift} & \entry{} & \textbf{Rate ID} & \entry{}\\\hline
+\textbf{Effective AD} & \entry{} & \textbf{Hourly NPR} & \entry{}\\\hline
+\textbf{Overtime hours} & \entry{} & \textbf{Exception} & \entry{}\\\hline\end{tabularx}}
+\band{Entries}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Job} & \textbf{In} & \textbf{Break min} & \textbf{Out} & \textbf{Hours} & \textbf{Gross NPR}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline\end{tabularx}}
+\par\medskip Use one worker per shift. Add the end date for overnight work. Deduct unpaid breaks once. Split job hours without duplicating a shift.\footnote{Use the rate effective on the work date. Record leave and missed punches for approval before payroll.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\clearpage\titleline{P10  /  Delivery challan}
+\textbf{Dispatch}\hfill Original / Page ........\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{} & \textbf{Plant} & \entry{}\\\hline
+\textbf{AD date} & \entry{} & \textbf{Serial} & \entry{}\\\hline
+\textbf{Shift} & \entry{} & \textbf{BS date} & \entry{}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Customer} & \entry{} & \textbf{Job} & \entry{}\\\hline
+\textbf{Destination} & \entry{} & \textbf{Driver} & \entry{}\\\hline
+\textbf{Vehicle} & \entry{} & \textbf{Receipt time} & \entry{}\\\hline\end{tabularx}}
+\band{Entries}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Item} & \textbf{Lot} & \textbf{From} & \textbf{Unit} & \textbf{Sent} & \textbf{Received}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline\end{tabularx}}
+\par\medskip List one lot per row. Have the receiver confirm quantity and condition. Report any short delivery.\footnote{Dispatch removes ten pads from F1 once. The gate pass and bill refer to this same delivery.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\clearpage\titleline{P11  /  Gate pass}
+\textbf{Security}\hfill Original / Page ........\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{} & \textbf{Plant} & \entry{}\\\hline
+\textbf{AD date} & \entry{} & \textbf{Serial} & \entry{}\\\hline
+\textbf{Shift} & \entry{} & \textbf{BS date} & \entry{}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Type} & \entry{} & \textbf{Source} & \entry{}\\\hline
+\textbf{To party} & \entry{} & \textbf{Vehicle} & \entry{}\\\hline
+\textbf{Exit time} & \entry{} & \textbf{Expected back} & \entry{}\\\hline
+\textbf{Actual return} & \entry{} & \textbf{Guard} & \entry{}\\\hline\end{tabularx}}
+\band{Entries}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Item} & \textbf{Lot or serial} & \textbf{Unit} & \textbf{Out} & \textbf{Back}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline\end{tabularx}}
+\par\medskip Compare the vehicle and goods to the signed release. For returnable goods record the due date and each return against this pass.\footnote{Keep a returnable pass open until all goods are accounted for. A gate check does not issue stock again.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\clearpage\titleline{P12  /  Customer bill}
+\textbf{Cashier}\hfill Original / Page ........\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{} & \textbf{Plant} & \entry{}\\\hline
+\textbf{AD date} & \entry{} & \textbf{Serial} & \entry{}\\\hline
+\textbf{Shift} & \entry{} & \textbf{BS date} & \entry{}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Client} & \entry{} & \textbf{Job} & \entry{}\\\hline
+\textbf{Dispatch} & \entry{} & \textbf{Session} & \entry{}\\\hline
+\textbf{Due AD} & \entry{} & \textbf{VAT bill no.} & \entry{}\\\hline
+\textbf{Tax NPR} & \entry{} & \textbf{Total NPR} & \entry{}\\\hline\end{tabularx}}
+\band{Entries}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Particulars} & \textbf{Unit} & \textbf{Qty} & \textbf{Rate NPR} & \textbf{Amount NPR}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline\end{tabularx}}
+\par\medskip Enter each charge separately. Multiply quantity by rate. Deduct any approved discount and add verified tax below the taxable subtotal.\footnote{Training amounts assume zero tax for arithmetic only. Confirm tax and numbering before issue. Payments reference I01.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\clearpage\titleline{P13  /  Bank and cash register}
+\textbf{Accounts}\hfill Original / Page ........\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{} & \textbf{Plant} & \entry{}\\\hline
+\textbf{AD date} & \entry{} & \textbf{Serial} & \entry{}\\\hline
+\textbf{Shift} & \entry{} & \textbf{BS date} & \entry{}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Account} & \entry{} & \textbf{Type} & \entry{}\\\hline
+\textbf{Opening NPR} & \entry{} & \textbf{Statement close} & \entry{}\\\hline
+\textbf{Book close} & \entry{} & \textbf{Gap} & \entry{}\\\hline\end{tabularx}}
+\band{Entries}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Reference} & \textbf{Linked ID} & \textbf{Method} & \textbf{In NPR} & \textbf{Out NPR} & \textbf{Balance}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline\end{tabularx}}
+\par\medskip Use a separate page per account. Record confirmed receipts or payments on one side. Link both sides of a transfer with one reference.\footnote{I01 has NPR 3000 outstanding. Verify bank or QR settlement before crediting. Petty income needs its own receipt.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\clearpage\titleline{P14  /  Drawer close}
+\textbf{Cashier}\hfill Original / Page ........\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{} & \textbf{Plant} & \entry{}\\\hline
+\textbf{AD date} & \entry{} & \textbf{Serial} & \entry{}\\\hline
+\textbf{Shift} & \entry{} & \textbf{BS date} & \entry{}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Terminal} & \entry{} & \textbf{Cashier} & \entry{}\\\hline
+\textbf{Opening float} & \entry{} & \textbf{Cash receipts} & \entry{}\\\hline
+\textbf{Refunds} & \entry{} & \textbf{Drops} & \entry{}\\\hline
+\textbf{Counted NPR} & \entry{} & \textbf{Variance} & \entry{}\\\hline\end{tabularx}}
+\band{Entries}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Denomination} & \textbf{Count} & \textbf{Value NPR}\\\hline
+\entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{}\\\hline\end{tabularx}}
+\par\medskip Count cash before viewing expected cash. Add cash receipts to float and subtract refunds and drops. Explain any difference.\footnote{TX01 went to the bank. Exclude it from drawer cash. A supervisor signs off on the variance.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\clearpage\titleline{P15  /  Petty cash voucher}
+\textbf{Custodian}\hfill Original / Page ........\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{} & \textbf{Plant} & \entry{}\\\hline
+\textbf{AD date} & \entry{} & \textbf{Serial} & \entry{}\\\hline
+\textbf{Shift} & \entry{} & \textbf{BS date} & \entry{}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Cashbox} & \entry{} & \textbf{Department} & \entry{}\\\hline
+\textbf{Payee} & \entry{} & \textbf{Requested by} & \entry{}\\\hline
+\textbf{Receipt} & \entry{} & \textbf{Approver} & \entry{}\\\hline
+\textbf{Opening NPR} & \entry{} & \textbf{Closing NPR} & \entry{}\\\hline\end{tabularx}}
+\band{Entries}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Purpose} & \textbf{Category} & \textbf{Job} & \textbf{NPR}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{}\\\hline\end{tabularx}}
+\par\medskip Attach the receipt. Obtain the required approval for the amount before payout. Get the recipient signature and count cash.\footnote{Post PC01 once in the Box 1 register. Replenish the approved amount as a transfer from the funding account.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\clearpage\titleline{P16  /  Maintenance work order}
+\textbf{Technician}\hfill Original / Page ........\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{} & \textbf{Plant} & \entry{}\\\hline
+\textbf{AD date} & \entry{} & \textbf{Serial} & \entry{}\\\hline
+\textbf{Shift} & \entry{} & \textbf{BS date} & \entry{}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Asset} & \entry{} & \textbf{Type} & \entry{}\\\hline
+\textbf{Reported} & \entry{} & \textbf{Restored} & \entry{}\\\hline
+\textbf{Fault} & \entry{} & \textbf{Action} & \entry{}\\\hline
+\textbf{Accepted by} & \entry{} & \textbf{Next review} & \entry{}\\\hline\end{tabularx}}
+\band{Entries}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Technician} & \textbf{Start} & \textbf{End} & \textbf{Spare} & \textbf{MRN} & \textbf{Qty}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline\end{tabularx}}
+\par\medskip Log downtime separately from technician time. Use one row per intervention. Record any parts against an approved stores issue.\footnote{The asset lost 30 minutes. Labour took 20 minutes. Link scheduled work to its preventive schedule and obtain restart approval.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\end{document}

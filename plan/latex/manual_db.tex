@@ -1,0 +1,364 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=19mm,headheight=15pt]{geometry}
+\usepackage{longtable,tabularx,booktabs,xcolor,hyperref}
+\definecolor{navy}{HTML}{173750}
+\definecolor{sea}{HTML}{11695F}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=navy}
+\renewcommand{\familydefault}{\sfdefault}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\tabcolsep}{4pt}
+\setcounter{tocdepth}{1}
+
+\pagestyle{myheadings}
+\raggedright
+\newcommand{\entry}[1]{\rule[-3mm]{0pt}{11mm}#1}
+\newcommand{\band}[1]{\par\medskip{\large\bfseries\color{sea}#1}\par}
+\newcommand{\titleline}[1]{{\huge\bfseries\color{navy}#1}\par}
+\newcommand{\db}[1]{\texttt{\detokenize{#1}}}
+\begin{document}
+\markright{\small\color{sea}Database entry \quad / \quad Manufacturing operations}
+\titleline{Database entry manual}
+\band{Start here}
+Use one company per set of records. Within that company identify the plant, department and shift. Foam, PE Foam, Sofa and Mattress each own their customers, stock, payroll and accounts. HR manages staff within the selected company.
+
+These are proposed screens for a Django and PostgreSQL application. Use the field names on the screen to enter business data. The service assigns internal keys and checks permissions. The numbered layouts in forms\_db.tex are design sheets. Compare them with example\_db.tex for expected results.
+\band{Set up the workspace}
+An administrator creates companies, plants and role assignments. Choose the active plant before opening a screen. Register departments, employee codes as six characters, shifts, effective rates, terminals, bank accounts, stock units, bins and assets. Limit payroll and account views to authorized roles.
+\band{How to save}
+Find the paper serial first. Choose a related record by its visible code. Enter the header once and add one child row per item or event. Save a draft, correct validation errors and submit for review. An authorized reviewer posts the document. Read back its status and write the generated ID on the source slip.
+\band{Data rules}
+Store company and plant on each document. Scope visible document numbers by company, plant and type. Resolve related codes within company scope. A line stores its parent key and line number. Keep units explicit and use decimals for quantities and NPR. Store timestamps with time zone and derive local AD and BS displays from one verified date.
+\band{Offline and audit}
+Queue offline documents with a stable client ID. Retry using the same ID. On conflict show the existing record for review. Apply postings in a single transaction and append actor, time, reason and before/after values to \db{audit_log}. Reverse posted errors with a linked correction. Retain the original.
+\clearpage\titleline{Route through the forms}
+\band{Purchasing and production}
+01 and 02 identify the client and job. Use 03 before ordering and 04 at each delivery. Update 07 immediately. Accounts checks 05 before paying. Issue materials on 06, update 07 and complete 08. Record time on 09 throughout the shift.
+\band{Sales and money}
+Open 14 before counter sales. Dispatch on 10, check exit on 11 and bill on 12. Record confirmed receipts in 13 and close 14 after the shift. Support small cash payments with 15. For a repair start 16 and use 06 for parts.
+\band{Plant variations}
+Foam tracks block density and pad sizes. PE Foam records roll length, width and thickness by lot. Sofa tracks frame, upholstery and finished sets. Mattress tracks cores, covers and packed units. Keep separate input and output rows when units change.
+\band{Between sites}
+Use a transfer reference and an in-transit location for shipments between plants of one company. The destination signs for what arrived. For a sale between companies each keeps its own bill and stock record with a shared shipment reference.
+\band{Worked case}
+The fictional East plant receives three blocks and cuts one into ten pads. Ten at NPR 650 plus delivery of NPR 500 gives NPR 7,000. A confirmed bank receipt of NPR 4,000 leaves NPR 3,000 due. The petty box and counter drawer are separate.
+\band{Design basis}
+Adapted from Multi-Plant Manufacturing System Architecture.txt. The example follows a cutting job. The process log for a foam pour remains a separate controlled attachment. The older Excel column guide is preserved in excel\_reference.tex.
+The proposed contact, job, supplier bill, stock, payroll, delivery and account extensions supplement the blueprint. The screen examples show saved values, including calculated fields. The application must recompute them before posting.\clearpage\titleline{Screen to database mapping}\par Proposed columns for one saved record per screen. Numbers are fictional keys, not entry order. Pre-create batch B01 and open S01 before their first use. Each record inherits company and plant from the session.\par \band{UI01 / \db{contacts}}\db{contact_id} = 1001\quad \db{role} = Client, \db{name} = Valley Seats\par \band{UI02 / \db{jobs}}\db{job_id} = 1002\quad \db{customer_id} = 1001, \db{order_ref} = SO01, \db{target_qty} = 10\par \band{UI03 / \db{purchase_orders}}\db{po_id} = 1003\quad \db{supplier_id} = 900, \db{po_no} = P01, \db{total_amount_npr} = 3600\par \band{UI04 / \db{grns}}\db{grn_id} = 1004\quad \db{po_id} = 1003, \db{delivery_note_no} = DN01\par \band{UI05 / \db{supplier_bills}}\db{bill_id} = 1005\quad \db{supplier_id} = 900, \db{grn_id} = 1004, \db{amount_npr} = 3600\par \band{UI06 / \db{mrns}}\db{mrn_id} = 1006\quad \db{job_id} = 1002, \db{linked_batch_id} = 1008, \db{dept_id} = 20\par \band{UI07 / \db{stock_counts}}\db{count_id} = 1007\quad \db{bin_id} = 11, \db{lot_id} = 51, \db{counted_qty} = 2\par \band{UI08 / \db{foam_batches}}\db{batch_id} = 1008\quad \db{job_id} = 1002, \db{machine_id} = 31, \db{batch_code} = B01\par \clearpage\titleline{Screen to database mapping}\par Proposed columns for one saved record per screen. Numbers are fictional keys, not entry order. Pre-create batch B01 and open S01 before their first use. Each record inherits company and plant from the session.\par \band{UI09 / \db{daily_attendance}}\db{daily_id} = 1009\quad \db{employee_id} = 41, \db{shift_id} = 1, \db{worked_hours} = 8\par \band{UI10 / \db{delivery_notes}}\db{delivery_id} = 1010\quad \db{job_id} = 1002, \db{customer_id} = 1001\par \band{UI11 / \db{gate_passes}}\db{pass_id} = 1011\quad \db{delivery_id} = 1010, \db{vehicle_no} = Van 4\par \band{UI12 / \db{sales_invoices}}\db{invoice_id} = 1012\quad \db{session_id} = 1014, \db{customer_id} = 1001, \db{total_npr} = 7000\par \band{UI13 / \db{payment_transactions}}\db{txn_id} = 1013\quad \db{invoice_id} = 1012, \db{account_id} = 61, \db{amount_npr} = 4000\par \band{UI14 / \db{pos_sessions}}\db{session_id} = 1014\quad \db{terminal_id} = 71, \db{opening_float_npr} = 2000\par \band{UI15 / \db{petty_cash_vouchers}}\db{voucher_id} = 1015\quad \db{dept_id} = 20, \db{requested_by} = 41, \db{amount_npr} = 120\par \band{UI16 / \db{work_orders}}\db{wo_id} = 1016\quad \db{asset_id} = 31, \db{wo_type} = CORRECTIVE\par \clearpage\titleline{How related rows are saved}
+\band{Lookups for this case}
+V01 is supplier 900. Cutting is department 20. R1 is bin 11 and L01 is lot 51. CUT1 is asset 31. Employee code 000123 resolves to employee 41. Day is shift 1. Bank 1 is account 61. POS1 is terminal 71. These IDs are internal. Operators see codes and names.
+\band{Receipt and issue}
+Save P01 line 1 as \db{po_lines} row 201 with three blocks at NPR 1,200. In \db{grn_lines} row 301 use \db{grn_id} 1004 and \db{po_line_id} 201. Enter accepted quantity 3 against lot 51. Match supplier bill 1005 to receipt line 301. The issue line for MRN 1006 moves one block to W1. Derive the R1 balance from these movements. Count 1007 verifies the two remaining blocks.
+\band{Two charges and one payment}
+Both \db{invoice_lines} rows use \db{invoice_id} 1012. Line 1 carries PAD, quantity 10 and rate 650. Line 2 carries delivery, quantity 1 and rate 500. Only the first line references a physical delivery item. Never issue stock from the delivery charge. Allocate transaction 1013 once to invoice 1012.
+\band{Attendance and service}
+The shift summary links to employee 41. One \db{time_lines} row allocates eight hours to job 1002 at rate R01. If a second job is added, split the hours. For order 1016 record Hari's 20 minutes in \db{wo_technicians}. No spare was issued, so create no \db{wo_parts} row.
+\band{Checks before rollout}
+Try saving the same receipt twice, using another company's lot, paying an unmatched bill and issuing held stock. Each attempt should fail without changing balances. Verify that a repeated network submission returns the original ID and an approved reversal restores both sides of a transfer.
+\clearpage\titleline{Fields shared across forms}\par Read the header once per document. Repeat the line fields for each item or event. The following pages use the same order as the forms.
+\band{Document header}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Company} & Business that owns this record and its balances. & \textcolor{sea}{Session}\\[3pt]
+\textbf{Plant} & Operating site within the company. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{AD date} & Local business date in YYYY-MM-DD format. & \textcolor{sea}{Date}\\[3pt]
+\textbf{Document code} & Visible reference, unique within company, plant and document type. & \textcolor{sea}{Issued}\\[3pt]
+\textbf{Shift} & Roster period responsible for the transaction. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Source slip} & Paper form number and serial for re-entry. Leave empty for direct digital entry. & \textcolor{sea}{Text}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{After saving}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Result} & Current workflow state returned by the service after validation or approval. & \textcolor{sea}{Released}\\[3pt]
+\textbf{Primary key} & Internal identifier assigned by the server. For example, job J01 has \db{job_id} 1002. Related records store this key. & \textcolor{sea}{Read only}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{How to read the UI column}
+\textbf{Lookup, pick, choice or scan.} Select a related record, choose an allowed option or scan a code and verify the match.\par
+\textbf{Linked, calculated, session or issued.} The service supplies these values from another record, a calculation, the signed-in context or a numbering sequence. Correct the source if a value is wrong.\par
+\textbf{Approval.} Only the authorized reviewer can confirm this decision. Save their identity and the time.\par
+\textbf{Other types.} Enter the indicated value. Use local time and include the date for timestamps. Use whole numbers for counts and decimal quantities only where the unit allows. Store missing values as null when allowed. Never type N/A into numeric or date fields.
+\clearpage\titleline{UI01  /  Parties}\par \textbf{Sales desk}\quad Keep one card per party. Search by name and phone before assigning a code. Add a separate vendor card for V01 Hill Supply.\footnote{Sales and purchasing share the contact code. Confirm missing tax details before issuing a final bill.}
+\band{Record details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Role} & Client, vendor or both. Use one record for both roles. & \textcolor{sea}{Pick}\\[3pt]
+\textbf{Name} & Registered business or individual name used on bills. & \textcolor{sea}{Text}\\[3pt]
+\textbf{Contact} & Person who can confirm an order or payment. & \textcolor{sea}{Text}\\[3pt]
+\textbf{Phone} & Include the dialling prefix and retain leading zeros. & \textcolor{sea}{Text}\\[3pt]
+\textbf{Address} & Billing street, town and district. & \textcolor{sea}{Text}\\[3pt]
+\textbf{Terms days} & Agreed days from invoice to payment. Zero means due immediately. & \textcolor{sea}{Integer}\\[3pt]
+\textbf{Tax ID} & Copy the verified registration number. Flag missing details separately. & \textcolor{sea}{Text}\\[3pt]
+\textbf{Delivery address and directions} & Drop-off location and instructions if different from the billing address. & \textcolor{sea}{Text}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Save and review}\db{contacts}\par Find duplicate contacts by company and normalized phone. Save a new party only on a confirmed miss.
+\clearpage\titleline{UI02  /  Job order}\par \textbf{Planner}\quad Copy the approved size in length by width by height order. Use a new line for each specification.\footnote{J01 authorizes batch B01. Keep the client order separate from the internal job number.}
+\band{Record details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Client} & Customer code from the party card. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Order} & Customer order reference, distinct from the job serial. & \textcolor{sea}{Text}\\[3pt]
+\textbf{Due AD} & Promised completion date in the Gregorian calendar. & \textcolor{sea}{Date}\\[3pt]
+\textbf{Supervisor} & Person responsible for releasing and checking work. & \textcolor{sea}{Lookup}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Related rows}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Item} & Finished product code from the item list. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Grade} & Agreed grade or model from the specification. & \textcolor{sea}{Pick}\\[3pt]
+\textbf{Size mm} & Length by width by height in millimetres. & \textcolor{sea}{Dimensions}\\[3pt]
+\textbf{Unit} & Unit used to count finished output, such as pieces. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Target} & Required number of acceptable units before rejects. & \textcolor{sea}{Quantity}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Save and review}\db{jobs}, \db{job_lines}\par Pick an active client. Reject missing units or nonpositive targets. Release the job after planner approval.
+\clearpage\titleline{UI03  /  Purchase order}\par \textbf{Buyer}\quad Write one line per agreed item and unit price. Obtain approval before sending the order.\footnote{Each delivery refers to an order line. Multiple receipts may settle one line.}
+\band{Record details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Vendor} & Approved supplier responsible for this order. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Delivery site} & Plant or warehouse that will receive the goods. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Buyer} & Staff member responsible for the purchase. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Terms} & Agreed payment period and conditions. & \textcolor{sea}{Text}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Related rows}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Item} & Material or spare ordered from this supplier. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Unit} & Purchase unit used for quantity and price. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Ordered} & Positive quantity authorized for purchase. & \textcolor{sea}{Quantity}\\[3pt]
+\textbf{Rate NPR} & Agreed price for one purchase unit. & \textcolor{sea}{Money}\\[3pt]
+\textbf{Value NPR} & Ordered quantity times unit price, before adjustments. & \textcolor{sea}{Calculated}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Save and review}\db{purchase_orders}, \db{po_lines}\par Select the vendor. Calculate each line from quantity and rate. Lock approved prices.
+\clearpage\titleline{UI04  /  Goods received note}\par \textbf{Receiving clerk}\quad Count in the order unit. Split by lot. Accepted plus held plus rejected must equal received. Record exceptions separately.\footnote{Only accepted material enters usable stock. Identify the quarantine bin for any held quantity.}
+\band{Record details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Purchase order} & Approved order against which goods arrived. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Delivery note} & Supplier's dispatch slip number. Keep its original spelling. & \textcolor{sea}{Text}\\[3pt]
+\textbf{Carrier} & Transport company or vehicle delivering the load. & \textcolor{sea}{Text}\\[3pt]
+\textbf{Checked by} & Inspector who verified quantity and condition. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Expiry or N/A} & Lot expiry from label. Mark inapplicable only for undated goods. & \textcolor{sea}{Date}\\[3pt]
+\textbf{Safety sheet or N/A} & Record whether the required safety sheet was received. Flag missing sheets. & \textcolor{sea}{Choice}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Related rows}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Item} & Material on the matching order line. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Lot} & Batch identifier printed on the received goods. & \textcolor{sea}{Scan}\\[3pt]
+\textbf{Received} & Entire delivery for this lot, before inspection. & \textcolor{sea}{Quantity}\\[3pt]
+\textbf{Accepted} & Inspected units released for use. & \textcolor{sea}{Quantity}\\[3pt]
+\textbf{Held} & Units awaiting checks in quarantine. & \textcolor{sea}{Quantity}\\[3pt]
+\textbf{Rejected} & Units refused or marked for return. & \textcolor{sea}{Quantity}\\[3pt]
+\textbf{Bin} & Storage location for this portion. Separate held and usable lots. & \textcolor{sea}{Lookup}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Save and review}\db{grns}, \db{grn_lines}\par Scan the PO and lot. Block over-receipt pending review. Post accepted and held quantities to separate bins.
+\clearpage\titleline{UI05  /  Supplier bill check}\par \textbf{Accounts}\quad Compare price to the signed order and quantity to accepted goods less prior bills. Hold differences for review.\footnote{Release permits payment. Record actual settlement separately against V001.}
+\band{Record details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Vendor} & Supplier named on the invoice and order. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Invoice ref} & Supplier's original invoice number, unique for that vendor. & \textcolor{sea}{Text}\\[3pt]
+\textbf{Order} & Purchase order authorizing the charge. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Receipt} & Goods received note proving delivery. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Decision} & Release for payment or hold for investigation. & \textcolor{sea}{Approval}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Related rows}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Item} & Ordered product matched to the billed line. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Ordered} & Quantity authorized on the purchase line. & \textcolor{sea}{Linked}\\[3pt]
+\textbf{Accepted} & Quantity cleared by inspection across matched receipts. & \textcolor{sea}{Linked}\\[3pt]
+\textbf{Billed} & Units claimed on this invoice. Check earlier invoices too. & \textcolor{sea}{Quantity}\\[3pt]
+\textbf{Rate NPR} & Supplier's price per unit. Compare with the order price. & \textcolor{sea}{Money}\\[3pt]
+\textbf{Total NPR} & Billed quantity times the invoiced rate for this line. & \textcolor{sea}{Calculated}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Save and review}\db{supplier_bills}, \db{match_lines}\par Match each invoice line to the PO and accepted GRN quantity. Block duplicate vendor references and unmatched amounts.
+\clearpage\titleline{UI06  /  Material requisition}\par \textbf{Storekeeper}\quad Record each partial handover with its time and recipient. Carry outstanding demand forward. Record returns as separate movements.\footnote{M01 draws one block from R1. A spare for a repair uses the work order instead of J01.}
+\band{Record details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Department} & Cost centre requesting stock. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Job or work order} & Production job or maintenance order consuming the item. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Batch} & Production run when relevant. Omit for a repair. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Requested by} & Worker who submitted the demand. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Approved by} & Person authorizing the issue before handover. & \textcolor{sea}{Approval}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Related rows}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Item} & Material or spare being requested. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Lot} & Traceable lot actually handed over. & \textcolor{sea}{Scan}\\[3pt]
+\textbf{Unit} & Stock unit for all three quantities. & \textcolor{sea}{Linked}\\[3pt]
+\textbf{Asked} & Original quantity requested by the department. & \textcolor{sea}{Quantity}\\[3pt]
+\textbf{Issued} & Amount handed over on this occasion. & \textcolor{sea}{Quantity}\\[3pt]
+\textbf{Returned} & Amount physically returned against this issue. & \textcolor{sea}{Quantity}\\[3pt]
+\textbf{From} & Source bin with available stock. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{To} & Destination bin or work area receiving the material. & \textcolor{sea}{Lookup}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Save and review}\db{mrns}, \db{mrn_lines}\par Select a released batch or open work order. Check available stock and unissued demand. Post both bin legs together.
+\clearpage\titleline{UI07  /  Bin and stock card}\par \textbf{Storekeeper}\quad Use one card per bin and lot. Add receipts and subtract issues. Compare the physical card with the independent stores ledger.\footnote{Physical count less ledger gives variance. Mirror the transfer on W1. Never add unlike units.}
+\band{Record details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Item} & Product whose stock this card tracks. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Lot} & Batch tracked independently in the selected bin. & \textcolor{sea}{Scan}\\[3pt]
+\textbf{Bin} & Exact storage location being counted. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Unit} & Inventory unit shared by all movements on the card. & \textcolor{sea}{Linked}\\[3pt]
+\textbf{Opening} & Previous signed closing quantity before this period. & \textcolor{sea}{Linked}\\[3pt]
+\textbf{Physical count} & Quantity counted on site at the cutoff. & \textcolor{sea}{Quantity}\\[3pt]
+\textbf{Ledger close} & Opening plus all receipts less all issues at cutoff. & \textcolor{sea}{Calculated}\\[3pt]
+\textbf{Variance} & Physical count minus ledger close. Negative means shortage. & \textcolor{sea}{Calculated}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Related rows}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Time} & Local time of the physical movement. & \textcolor{sea}{Time}\\[3pt]
+\textbf{Source} & Document authorizing this receipt, issue or transfer. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{From} & Original location or external receiving point. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{To} & Location receiving the stock. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{In} & Units entering this bin on this row. & \textcolor{sea}{Quantity}\\[3pt]
+\textbf{Out} & Units leaving this bin on this row. & \textcolor{sea}{Quantity}\\[3pt]
+\textbf{Balance} & Previous balance plus in minus out. & \textcolor{sea}{Calculated}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Save and review}\db{stock_moves}, \db{stock_counts}\par Scan the bin and lot. Show movements read-only. Save a blind count before revealing the ledger. Route differences to review.
+\clearpage\titleline{UI08  /  Production batch}\par \textbf{Production lead}\quad Identify each input and output separately. Attach the signed process log for a foam pour. Record scrap even on failed batches.\footnote{Consume the W1 block once. Release L02 to F1 after inspection. Keep production losses in their original units.}
+\band{Record details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Job} & Production order defining output and specification. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Machine} & Equipment used for the run, identified by asset code. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Input lot} & Source material lot from the issue slip. & \textcolor{sea}{Scan}\\[3pt]
+\textbf{Requisition} & Approved request that supplied this batch. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Target density} & Required density from the specification in kg per cubic metre. & \textcolor{sea}{Decimal}\\[3pt]
+\textbf{Actual density} & Measured density in the same unit, when applicable. & \textcolor{sea}{Decimal}\\[3pt]
+\textbf{Start and end} & Local run start and finish. Add both dates if overnight. & \textcolor{sea}{Times}\\[3pt]
+\textbf{QC decision} & Quality inspector's release, hold or rejection decision. & \textcolor{sea}{Approval}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Related rows}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Stage} & Used for consumption or Made for production. & \textcolor{sea}{Pick}\\[3pt]
+\textbf{Item} & Input material or finished product for this stage. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Lot} & Consumed lot or newly assigned output lot. & \textcolor{sea}{Scan}\\[3pt]
+\textbf{Bin} & Location of consumption or deposit. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Unit} & Stock unit for the line item. & \textcolor{sea}{Linked}\\[3pt]
+\textbf{Qty} & Units consumed or accepted output excluding rejects. & \textcolor{sea}{Quantity}\\[3pt]
+\textbf{Rejects} & Failed output units, recorded separately from good units. & \textcolor{sea}{Quantity}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Save and review}\db{foam_batches}, \db{batch_lines}\par Select the job and machine. Validate available input lots. Commit consumption and output together. Hold output until QC release.
+\clearpage\titleline{UI09  /  Shift and pay}\par \textbf{Supervisor}\quad Use one worker per shift. Add the end date for overnight work. Deduct unpaid breaks once. Split job hours without duplicating a shift.\footnote{Use the rate effective on the work date. Record leave and missed punches for approval before payroll.}
+\band{Record details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Employee} & Six-digit worker code. Preserve all leading zeros. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Name} & Worker name corresponding to the employee code. & \textcolor{sea}{Linked}\\[3pt]
+\textbf{Shift} & Assigned roster shift. Explain changes from the header shift. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Rate ID} & Approved pay rate version applicable on the work date. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Effective AD} & First date the selected rate applies. & \textcolor{sea}{Linked}\\[3pt]
+\textbf{Hourly NPR} & Base pay in NPR for one ordinary hour. & \textcolor{sea}{Linked}\\[3pt]
+\textbf{Overtime hours} & Approved extra hours included within worked hours. & \textcolor{sea}{Decimal}\\[3pt]
+\textbf{Exception} & Missing punch, leave or schedule change and reason. & \textcolor{sea}{Text}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Related rows}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Job} & Job receiving this portion of labour cost. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{In} & Actual local start of this work interval. & \textcolor{sea}{Time}\\[3pt]
+\textbf{Break min} & Unpaid minutes within this interval only. & \textcolor{sea}{Integer}\\[3pt]
+\textbf{Out} & Actual finish including date for an overnight interval. & \textcolor{sea}{Time}\\[3pt]
+\textbf{Hours} & Elapsed minutes less unpaid minutes, divided by 60. & \textcolor{sea}{Calculated}\\[3pt]
+\textbf{Gross NPR} & Ordinary hours times base rate plus separately approved overtime pay. & \textcolor{sea}{Calculated}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Save and review}\db{employees}, \db{shifts}, \db{attendance_logs}, \db{daily_attendance}, \db{pay_rates}, \db{time_lines}\par Match the six-digit code to the roster. Deduplicate on device, code and timestamp. Keep raw punches immutable. Approve exceptions separately.
+\clearpage\titleline{UI10  /  Delivery challan}\par \textbf{Dispatch}\quad List one lot per row. Have the receiver confirm quantity and condition. Report any short delivery.\footnote{Dispatch removes ten pads from F1 once. The gate pass and bill refer to this same delivery.}
+\band{Record details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Customer} & Party receiving the goods on the order. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Job} & Job that produced the goods for this shipment. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Destination} & Actual delivery address including unloading point. & \textcolor{sea}{Text}\\[3pt]
+\textbf{Driver} & Person responsible for transporting the shipment. & \textcolor{sea}{Text}\\[3pt]
+\textbf{Vehicle} & Vehicle registration or fleet code. & \textcolor{sea}{Text}\\[3pt]
+\textbf{Receipt time} & Time the recipient acknowledged delivery. Leave open until confirmed. & \textcolor{sea}{Time}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Related rows}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Item} & Finished product being delivered. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Lot} & Released production lot taken from finished stock. & \textcolor{sea}{Scan}\\[3pt]
+\textbf{From} & Bin supplying the shipment. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Unit} & Dispatch unit agreed with the customer. & \textcolor{sea}{Linked}\\[3pt]
+\textbf{Sent} & Units loaded for this trip. & \textcolor{sea}{Quantity}\\[3pt]
+\textbf{Received} & Units acknowledged by the recipient. Explain any difference. & \textcolor{sea}{Quantity}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Save and review}\db{delivery_notes}, \db{delivery_lines}\par Scan released lots. Verify remaining job quantity. Post dispatch once and attach signed proof of delivery later.
+\clearpage\titleline{UI11  /  Gate pass}\par \textbf{Security}\quad Compare the vehicle and goods to the signed release. For returnable goods record the due date and each return against this pass.\footnote{Keep a returnable pass open until all goods are accounted for. A gate check does not issue stock again.}
+\band{Record details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Type} & Returnable for temporary removal or non-returnable for final exit. & \textcolor{sea}{Pick}\\[3pt]
+\textbf{Source} & Dispatch or other release document permitting removal. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{To party} & Customer, repair vendor or other recipient. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Vehicle} & Registration checked at the gate. & \textcolor{sea}{Text}\\[3pt]
+\textbf{Exit time} & Actual local departure time. & \textcolor{sea}{Time}\\[3pt]
+\textbf{Expected back} & Due date for returnable goods only. & \textcolor{sea}{Date}\\[3pt]
+\textbf{Actual return} & Date and time of each return when it occurs. & \textcolor{sea}{Timestamp}\\[3pt]
+\textbf{Guard} & Security officer checking the exit or return. & \textcolor{sea}{Lookup}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Related rows}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Item} & Product or asset crossing the gate. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Lot or serial} & Batch code or unique equipment number. & \textcolor{sea}{Scan}\\[3pt]
+\textbf{Unit} & Unit used for exit and return counts. & \textcolor{sea}{Linked}\\[3pt]
+\textbf{Out} & Quantity that left on this pass. & \textcolor{sea}{Quantity}\\[3pt]
+\textbf{Back} & Quantity returned against the outstanding amount. & \textcolor{sea}{Quantity}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Save and review}\db{gate_passes}, \db{gate_pass_lines}\par Load approved dispatch or repair authorization. Log exit and subsequent returns. Alert security about overdue passes.
+\clearpage\titleline{UI12  /  Customer bill}\par \textbf{Cashier}\quad Enter each charge separately. Multiply quantity by rate. Deduct any approved discount and add verified tax below the taxable subtotal.\footnote{Training amounts assume zero tax for arithmetic only. Confirm tax and numbering before issue. Payments reference I01.}
+\band{Record details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Client} & Customer liable for the invoice. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Job} & Related production order when applicable. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Dispatch} & Delivery challan supporting the goods billed. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Session} & Active sales session at the counter. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Due AD} & Invoice date plus agreed payment days. & \textcolor{sea}{Date}\\[3pt]
+\textbf{VAT bill no.} & Official invoice number once issued. Keep separate from the internal serial. & \textcolor{sea}{Issued}\\[3pt]
+\textbf{Tax NPR} & Tax on the taxable subtotal using the approved settings. & \textcolor{sea}{Calculated}\\[3pt]
+\textbf{Total NPR} & Sum of line amounts less discounts plus tax, before payments. & \textcolor{sea}{Calculated}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Related rows}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Particulars} & Identify goods, dimensions or service on this line. & \textcolor{sea}{Text}\\[3pt]
+\textbf{Unit} & Billing unit such as piece or trip. & \textcolor{sea}{Pick}\\[3pt]
+\textbf{Qty} & Number of units or services charged. & \textcolor{sea}{Quantity}\\[3pt]
+\textbf{Rate NPR} & Selling price per billing unit in NPR. & \textcolor{sea}{Money}\\[3pt]
+\textbf{Amount NPR} & Quantity times rate for this line before invoice tax. & \textcolor{sea}{Calculated}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Save and review}\db{sales_invoices}, \db{invoice_lines}\par Load the customer and delivery. Calculate totals server-side. Require approved tax settings and a unique issue number before posting.
+\clearpage\titleline{UI13  /  Bank and cash register}\par \textbf{Accounts}\quad Use a separate page per account. Record confirmed receipts or payments on one side. Link both sides of a transfer with one reference.\footnote{I01 has NPR 3000 outstanding. Verify bank or QR settlement before crediting. Petty income needs its own receipt.}
+\band{Record details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Account} & One bank account, cashbox or drawer for the page. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Type} & Classification of the selected account. & \textcolor{sea}{Linked}\\[3pt]
+\textbf{Opening NPR} & Reconciled balance brought forward. & \textcolor{sea}{Linked}\\[3pt]
+\textbf{Statement close} & Bank statement balance or physical cash at the same cutoff. & \textcolor{sea}{Money}\\[3pt]
+\textbf{Book close} & Opening plus receipts less payments. & \textcolor{sea}{Calculated}\\[3pt]
+\textbf{Gap} & Statement or count minus book close. Explain timing differences. & \textcolor{sea}{Calculated}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Related rows}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Reference} & Unique transaction or receipt reference from the provider. & \textcolor{sea}{Text}\\[3pt]
+\textbf{Linked ID} & Bill, voucher or transfer that this entry settles. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Method} & Confirmed payment channel such as cash, bank or QR. & \textcolor{sea}{Pick}\\[3pt]
+\textbf{In NPR} & Funds received into this account. & \textcolor{sea}{Money}\\[3pt]
+\textbf{Out NPR} & Funds paid from this account. Use only one side per row. & \textcolor{sea}{Money}\\[3pt]
+\textbf{Balance} & Previous balance plus funds in less funds out. & \textcolor{sea}{Calculated}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Save and review}\db{accounts}, \db{payment_transactions}, \db{money_entries}\par Choose an authorized account. Require a unique bank or gateway reference. Allocate only confirmed money and calculate the outstanding balance.
+\clearpage\titleline{UI14  /  Drawer close}\par \textbf{Cashier}\quad Count cash before viewing expected cash. Add cash receipts to float and subtract refunds and drops. Explain any difference.\footnote{TX01 went to the bank. Exclude it from drawer cash. A supervisor signs off on the variance.}
+\band{Record details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Terminal} & Identifier of the till being reconciled. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Cashier} & Staff member accountable for the drawer. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Opening float} & Starting change counted before the first sale. & \textcolor{sea}{Money}\\[3pt]
+\textbf{Cash receipts} & Confirmed cash sales collected during this session only. & \textcolor{sea}{Linked}\\[3pt]
+\textbf{Refunds} & Cash physically returned to customers. & \textcolor{sea}{Linked}\\[3pt]
+\textbf{Drops} & Cash removed from the drawer for safe deposit. & \textcolor{sea}{Linked}\\[3pt]
+\textbf{Counted NPR} & Sum of all counted note and coin values. & \textcolor{sea}{Calculated}\\[3pt]
+\textbf{Variance} & Counted less expected cash. Expected equals float plus receipts less refunds and drops. & \textcolor{sea}{Calculated}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Related rows}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Denomination} & Face value of one note or coin. & \textcolor{sea}{Money}\\[3pt]
+\textbf{Count} & Number of notes or coins of that value. & \textcolor{sea}{Integer}\\[3pt]
+\textbf{Value NPR} & Denomination multiplied by count. & \textcolor{sea}{Calculated}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Save and review}\db{pos_terminals}, \db{pos_sessions}\par Open one session per till. Hide expected cash until the count is submitted. Require supervisor approval for a variance.
+\clearpage\titleline{UI15  /  Petty cash voucher}\par \textbf{Custodian}\quad Attach the receipt. Obtain the required approval for the amount before payout. Get the recipient signature and count cash.\footnote{Post PC01 once in the Box 1 register. Replenish the approved amount as a transfer from the funding account.}
+\band{Record details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Cashbox} & Petty fund from which payment is made. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Department} & Department charged for the expense. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Payee} & Person or business receiving the money. & \textcolor{sea}{Text}\\[3pt]
+\textbf{Requested by} & Employee asking for reimbursement or payment. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Receipt} & Receipt number matching the attached evidence. & \textcolor{sea}{Text}\\[3pt]
+\textbf{Approver} & Independent reviewer authorized for this amount. & \textcolor{sea}{Approval}\\[3pt]
+\textbf{Opening NPR} & Cash available immediately before this payout. & \textcolor{sea}{Linked}\\[3pt]
+\textbf{Closing NPR} & Opening cash less the sum of paid lines. & \textcolor{sea}{Calculated}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Related rows}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Purpose} & Specific purchase and business reason. & \textcolor{sea}{Text}\\[3pt]
+\textbf{Category} & Approved expense group for reporting. & \textcolor{sea}{Pick}\\[3pt]
+\textbf{Job} & Job charged when the cost belongs to one job. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{NPR} & Amount paid for this expense line in rupees. & \textcolor{sea}{Money}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Save and review}\db{petty_cash_vouchers}, \db{money_entries}\par Attach evidence and route by amount to an independent approver. On payment write one linked cash entry.
+\clearpage\titleline{UI16  /  Maintenance work order}\par \textbf{Technician}\quad Log downtime separately from technician time. Use one row per intervention. Record any parts against an approved stores issue.\footnote{The asset lost 30 minutes. Labour took 20 minutes. Link scheduled work to its preventive schedule and obtain restart approval.}
+\band{Record details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Asset} & Equipment code from the plant asset register. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Type} & Corrective, preventive or emergency work. & \textcolor{sea}{Pick}\\[3pt]
+\textbf{Reported} & Date and time the problem was reported. & \textcolor{sea}{Timestamp}\\[3pt]
+\textbf{Restored} & Date and time service resumed. Leave open until restored. & \textcolor{sea}{Timestamp}\\[3pt]
+\textbf{Fault} & Observed symptom or scheduled task. & \textcolor{sea}{Text}\\[3pt]
+\textbf{Action} & Work performed and verification result. & \textcolor{sea}{Text}\\[3pt]
+\textbf{Accepted by} & Person authorizing return to service. & \textcolor{sea}{Approval}\\[3pt]
+\textbf{Next review} & Planned follow-up inspection date when needed. & \textcolor{sea}{Date}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Related rows}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{UI behaviour}\\\midrule
+\textbf{Technician} & Worker carrying out this intervention. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Start} & Technician's actual work start. & \textcolor{sea}{Time}\\[3pt]
+\textbf{End} & Technician's actual work finish, excluding later waiting time. & \textcolor{sea}{Time}\\[3pt]
+\textbf{Spare} & Replacement part used, if any. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{MRN} & Material requisition supporting the part issue. & \textcolor{sea}{Lookup}\\[3pt]
+\textbf{Qty} & Quantity issued for this repair less returns. Zero if no part was used. & \textcolor{sea}{Linked}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Save and review}\db{assets}, \db{pm_schedules}, \db{work_orders}, \db{wo_technicians}, \db{wo_parts}\par Select an asset and maintenance type. Check time order. Read parts from issued MRN lines. Require acceptance before closure.
+\end{document}

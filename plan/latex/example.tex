@@ -1,0 +1,283 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=19mm,headheight=15pt]{geometry}
+\usepackage{longtable,tabularx,booktabs,xcolor,hyperref}
+\definecolor{navy}{HTML}{173750}
+\definecolor{sea}{HTML}{11695F}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=navy}
+\renewcommand{\familydefault}{\sfdefault}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\tabcolsep}{4pt}
+\setcounter{tocdepth}{1}
+
+\pagestyle{myheadings}
+\raggedright
+\newcommand{\entry}[1]{\rule[-3mm]{0pt}{11mm}#1}
+\newcommand{\band}[1]{\par\medskip{\large\bfseries\color{sea}#1}\par}
+\newcommand{\titleline}[1]{{\huge\bfseries\color{navy}#1}\par}
+\newcommand{\db}[1]{\texttt{\detokenize{#1}}}
+\begin{document}
+\markright{\small\color{sea}Paper records \quad / \quad Manufacturing operations}
+\clearpage\titleline{P01  /  Parties}
+\textbf{Sales desk}\hfill TRAINING ONLY / Fictional values\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{Foam} & \textbf{Plant} & \entry{East}\\\hline
+\textbf{AD date} & \entry{2026-12-18} & \textbf{Serial} & \entry{C01}\\\hline
+\textbf{Shift} & \entry{Day} & \textbf{BS date} & \entry{Optional}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Role} & \entry{Client} & \textbf{Name} & \entry{Valley Seats}\\\hline
+\textbf{Contact} & \entry{Riya} & \textbf{Phone} & \entry{Demo 101}\\\hline
+\textbf{Address} & \entry{Patan} & \textbf{Terms days} & \entry{15}\\\hline
+\textbf{Tax ID} & \entry{Pending} &  & \\\hline\end{tabularx}}
+\band{Delivery address and directions}\entry{Patan / reception}\hrulefill\par\par\medskip Keep one card per party. Search by name and phone before assigning a code. Add a separate vendor card for V01 Hill Supply.\footnote{Sales and purchasing share the contact code. Confirm missing tax details before issuing a final bill.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\clearpage\titleline{P02  /  Job order}
+\textbf{Planner}\hfill TRAINING ONLY / Fictional values\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{Foam} & \textbf{Plant} & \entry{East}\\\hline
+\textbf{AD date} & \entry{2026-12-18} & \textbf{Serial} & \entry{J01}\\\hline
+\textbf{Shift} & \entry{Day} & \textbf{BS date} & \entry{Optional}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Client} & \entry{C01} & \textbf{Order} & \entry{SO01}\\\hline
+\textbf{Due AD} & \entry{2026-12-20} & \textbf{Supervisor} & \entry{Asha}\\\hline\end{tabularx}}
+\band{Entries}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Item} & \textbf{Grade} & \textbf{Size mm} & \textbf{Unit} & \textbf{Target}\\\hline
+\entry{PAD} & \entry{D23} & \entry{600 x 500 x 100} & \entry{pc} & \entry{10}\\\hline\end{tabularx}}
+\par\medskip Copy the approved size in length by width by height order. Use a new line for each specification.\footnote{J01 authorizes batch B01. Keep the client order separate from the internal job number.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\clearpage\titleline{P03  /  Purchase order}
+\textbf{Buyer}\hfill TRAINING ONLY / Fictional values\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{Foam} & \textbf{Plant} & \entry{East}\\\hline
+\textbf{AD date} & \entry{2026-12-18} & \textbf{Serial} & \entry{P01}\\\hline
+\textbf{Shift} & \entry{Day} & \textbf{BS date} & \entry{Optional}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Vendor} & \entry{V01} & \textbf{Delivery site} & \entry{East}\\\hline
+\textbf{Buyer} & \entry{Nima} & \textbf{Terms} & \entry{30 days}\\\hline\end{tabularx}}
+\band{Entries}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Item} & \textbf{Unit} & \textbf{Ordered} & \textbf{Rate NPR} & \textbf{Value NPR}\\\hline
+\entry{BLOCK} & \entry{pc} & \entry{3} & \entry{1200} & \entry{3600}\\\hline\end{tabularx}}
+\par\medskip Write one line per agreed item and unit price. Obtain approval before sending the order.\footnote{Each delivery refers to an order line. Multiple receipts may settle one line.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\clearpage\titleline{P04  /  Goods received note}
+\textbf{Receiving clerk}\hfill TRAINING ONLY / Fictional values\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{Foam} & \textbf{Plant} & \entry{East}\\\hline
+\textbf{AD date} & \entry{2026-12-18} & \textbf{Serial} & \entry{G01}\\\hline
+\textbf{Shift} & \entry{Day} & \textbf{BS date} & \entry{Optional}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Purchase order} & \entry{P01} & \textbf{Delivery note} & \entry{DN01}\\\hline
+\textbf{Carrier} & \entry{Hill van} & \textbf{Checked by} & \entry{Sita}\\\hline
+\textbf{Expiry or N/A} & \entry{N/A} & \textbf{Safety sheet or N/A} & \entry{N/A}\\\hline\end{tabularx}}
+\band{Entries}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Item} & \textbf{Lot} & \textbf{Received} & \textbf{Accepted} & \textbf{Held} & \textbf{Rejected} & \textbf{Bin}\\\hline
+\entry{BLOCK} & \entry{L01} & \entry{3} & \entry{3} & \entry{0} & \entry{0} & \entry{R1}\\\hline\end{tabularx}}
+\par\medskip Count in the order unit. Split by lot. Accepted plus held plus rejected must equal received. Record exceptions separately.\footnote{Only accepted material enters usable stock. Identify the quarantine bin for any held quantity.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\clearpage\titleline{P05  /  Supplier bill check}
+\textbf{Accounts}\hfill TRAINING ONLY / Fictional values\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{Foam} & \textbf{Plant} & \entry{East}\\\hline
+\textbf{AD date} & \entry{2026-12-18} & \textbf{Serial} & \entry{V001}\\\hline
+\textbf{Shift} & \entry{Day} & \textbf{BS date} & \entry{Optional}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Vendor} & \entry{V01} & \textbf{Invoice ref} & \entry{HS101}\\\hline
+\textbf{Order} & \entry{P01} & \textbf{Receipt} & \entry{G01}\\\hline
+\textbf{Decision} & \entry{Release} &  & \\\hline\end{tabularx}}
+\band{Entries}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Item} & \textbf{Ordered} & \textbf{Accepted} & \textbf{Billed} & \textbf{Rate NPR} & \textbf{Total NPR}\\\hline
+\entry{BLOCK} & \entry{3} & \entry{3} & \entry{3} & \entry{1200} & \entry{3600}\\\hline\end{tabularx}}
+\par\medskip Compare price to the signed order and quantity to accepted goods less prior bills. Hold differences for review.\footnote{Release permits payment. Record actual settlement separately against V001.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\clearpage\titleline{P06  /  Material requisition}
+\textbf{Storekeeper}\hfill TRAINING ONLY / Fictional values\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{Foam} & \textbf{Plant} & \entry{East}\\\hline
+\textbf{AD date} & \entry{2026-12-18} & \textbf{Serial} & \entry{M01}\\\hline
+\textbf{Shift} & \entry{Day} & \textbf{BS date} & \entry{Optional}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Department} & \entry{Cutting} & \textbf{Job or work order} & \entry{J01}\\\hline
+\textbf{Batch} & \entry{B01} & \textbf{Requested by} & \entry{Mina}\\\hline
+\textbf{Approved by} & \entry{Asha} &  & \\\hline\end{tabularx}}
+\band{Entries}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Item} & \textbf{Lot} & \textbf{Unit} & \textbf{Asked} & \textbf{Issued} & \textbf{Returned} & \textbf{From} & \textbf{To}\\\hline
+\entry{BLOCK} & \entry{L01} & \entry{pc} & \entry{1} & \entry{1} & \entry{0} & \entry{R1} & \entry{W1}\\\hline\end{tabularx}}
+\par\medskip Record each partial handover with its time and recipient. Carry outstanding demand forward. Record returns as separate movements.\footnote{M01 draws one block from R1. A spare for a repair uses the work order instead of J01.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\clearpage\titleline{P07  /  Bin and stock card}
+\textbf{Storekeeper}\hfill TRAINING ONLY / Fictional values\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{Foam} & \textbf{Plant} & \entry{East}\\\hline
+\textbf{AD date} & \entry{2026-12-18} & \textbf{Serial} & \entry{K01}\\\hline
+\textbf{Shift} & \entry{Day} & \textbf{BS date} & \entry{Optional}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Item} & \entry{BLOCK} & \textbf{Lot} & \entry{L01}\\\hline
+\textbf{Bin} & \entry{R1} & \textbf{Unit} & \entry{pc}\\\hline
+\textbf{Opening} & \entry{0} & \textbf{Physical count} & \entry{2}\\\hline
+\textbf{Ledger close} & \entry{2} & \textbf{Variance} & \entry{0}\\\hline\end{tabularx}}
+\band{Entries}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Time} & \textbf{Source} & \textbf{From} & \textbf{To} & \textbf{In} & \textbf{Out} & \textbf{Balance}\\\hline
+\entry{08:00} & \entry{G01} & \entry{Dock} & \entry{R1} & \entry{3} & \entry{0} & \entry{3}\\\hline
+\entry{08:30} & \entry{M01} & \entry{R1} & \entry{W1} & \entry{0} & \entry{1} & \entry{2}\\\hline\end{tabularx}}
+\par\medskip Use one card per bin and lot. Add receipts and subtract issues. Compare the physical card with the independent stores ledger.\footnote{Physical count less ledger gives variance. Mirror the transfer on W1. Never add unlike units.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\clearpage\titleline{P08  /  Production batch}
+\textbf{Production lead}\hfill TRAINING ONLY / Fictional values\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{Foam} & \textbf{Plant} & \entry{East}\\\hline
+\textbf{AD date} & \entry{2026-12-18} & \textbf{Serial} & \entry{B01}\\\hline
+\textbf{Shift} & \entry{Day} & \textbf{BS date} & \entry{Optional}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Job} & \entry{J01} & \textbf{Machine} & \entry{CUT1}\\\hline
+\textbf{Input lot} & \entry{L01} & \textbf{Requisition} & \entry{M01}\\\hline
+\textbf{Target density} & \entry{23 kg per m3} & \textbf{Actual density} & \entry{23 kg per m3}\\\hline
+\textbf{Start and end} & \entry{08:45 to 11:00} & \textbf{QC decision} & \entry{Pass}\\\hline\end{tabularx}}
+\band{Entries}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Stage} & \textbf{Item} & \textbf{Lot} & \textbf{Bin} & \textbf{Unit} & \textbf{Qty} & \textbf{Rejects}\\\hline
+\entry{Used} & \entry{BLOCK} & \entry{L01} & \entry{W1} & \entry{pc} & \entry{1} & \entry{0}\\\hline
+\entry{Made} & \entry{PAD} & \entry{L02} & \entry{F1} & \entry{pc} & \entry{10} & \entry{0}\\\hline\end{tabularx}}
+\par\medskip Identify each input and output separately. Attach the signed process log for a foam pour. Record scrap even on failed batches.\footnote{Consume the W1 block once. Release L02 to F1 after inspection. Keep production losses in their original units.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\clearpage\titleline{P09  /  Shift and pay}
+\textbf{Supervisor}\hfill TRAINING ONLY / Fictional values\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{Foam} & \textbf{Plant} & \entry{East}\\\hline
+\textbf{AD date} & \entry{2026-12-18} & \textbf{Serial} & \entry{T01}\\\hline
+\textbf{Shift} & \entry{Day} & \textbf{BS date} & \entry{Optional}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Employee} & \entry{000123} & \textbf{Name} & \entry{Mina}\\\hline
+\textbf{Shift} & \entry{Day} & \textbf{Rate ID} & \entry{R01}\\\hline
+\textbf{Effective AD} & \entry{2026-12-01} & \textbf{Hourly NPR} & \entry{150}\\\hline
+\textbf{Overtime hours} & \entry{0} & \textbf{Exception} & \entry{None}\\\hline\end{tabularx}}
+\band{Entries}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Job} & \textbf{In} & \textbf{Break min} & \textbf{Out} & \textbf{Hours} & \textbf{Gross NPR}\\\hline
+\entry{J01} & \entry{08:00} & \entry{30} & \entry{16:30} & \entry{8} & \entry{1200}\\\hline\end{tabularx}}
+\par\medskip Use one worker per shift. Add the end date for overnight work. Deduct unpaid breaks once. Split job hours without duplicating a shift.\footnote{Use the rate effective on the work date. Record leave and missed punches for approval before payroll.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\clearpage\titleline{P10  /  Delivery challan}
+\textbf{Dispatch}\hfill TRAINING ONLY / Fictional values\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{Foam} & \textbf{Plant} & \entry{East}\\\hline
+\textbf{AD date} & \entry{2026-12-18} & \textbf{Serial} & \entry{D01}\\\hline
+\textbf{Shift} & \entry{Day} & \textbf{BS date} & \entry{Optional}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Customer} & \entry{C01} & \textbf{Job} & \entry{J01}\\\hline
+\textbf{Destination} & \entry{Patan} & \textbf{Driver} & \entry{Biru}\\\hline
+\textbf{Vehicle} & \entry{Van 4} & \textbf{Receipt time} & \entry{14:00}\\\hline\end{tabularx}}
+\band{Entries}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Item} & \textbf{Lot} & \textbf{From} & \textbf{Unit} & \textbf{Sent} & \textbf{Received}\\\hline
+\entry{PAD} & \entry{L02} & \entry{F1} & \entry{pc} & \entry{10} & \entry{10}\\\hline\end{tabularx}}
+\par\medskip List one lot per row. Have the receiver confirm quantity and condition. Report any short delivery.\footnote{Dispatch removes ten pads from F1 once. The gate pass and bill refer to this same delivery.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\clearpage\titleline{P11  /  Gate pass}
+\textbf{Security}\hfill TRAINING ONLY / Fictional values\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{Foam} & \textbf{Plant} & \entry{East}\\\hline
+\textbf{AD date} & \entry{2026-12-18} & \textbf{Serial} & \entry{GP01}\\\hline
+\textbf{Shift} & \entry{Day} & \textbf{BS date} & \entry{Optional}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Type} & \entry{Non-returnable} & \textbf{Source} & \entry{D01}\\\hline
+\textbf{To party} & \entry{C01} & \textbf{Vehicle} & \entry{Van 4}\\\hline
+\textbf{Exit time} & \entry{13:30} & \textbf{Expected back} & \entry{N/A}\\\hline
+\textbf{Actual return} & \entry{N/A} & \textbf{Guard} & \entry{Dev}\\\hline\end{tabularx}}
+\band{Entries}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Item} & \textbf{Lot or serial} & \textbf{Unit} & \textbf{Out} & \textbf{Back}\\\hline
+\entry{PAD} & \entry{L02} & \entry{pc} & \entry{10} & \entry{0}\\\hline\end{tabularx}}
+\par\medskip Compare the vehicle and goods to the signed release. For returnable goods record the due date and each return against this pass.\footnote{Keep a returnable pass open until all goods are accounted for. A gate check does not issue stock again.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\clearpage\titleline{P12  /  Customer bill}
+\textbf{Cashier}\hfill TRAINING ONLY / Fictional values\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{Foam} & \textbf{Plant} & \entry{East}\\\hline
+\textbf{AD date} & \entry{2026-12-18} & \textbf{Serial} & \entry{I01}\\\hline
+\textbf{Shift} & \entry{Day} & \textbf{BS date} & \entry{Optional}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Client} & \entry{C01} & \textbf{Job} & \entry{J01}\\\hline
+\textbf{Dispatch} & \entry{D01} & \textbf{Session} & \entry{S01}\\\hline
+\textbf{Due AD} & \entry{2027-01-02} & \textbf{VAT bill no.} & \entry{Demo 01}\\\hline
+\textbf{Tax NPR} & \entry{0} & \textbf{Total NPR} & \entry{7000}\\\hline\end{tabularx}}
+\band{Entries}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Particulars} & \textbf{Unit} & \textbf{Qty} & \textbf{Rate NPR} & \textbf{Amount NPR}\\\hline
+\entry{D23 seat pad} & \entry{pc} & \entry{10} & \entry{650} & \entry{6500}\\\hline
+\entry{Delivery} & \entry{trip} & \entry{1} & \entry{500} & \entry{500}\\\hline\end{tabularx}}
+\par\medskip Enter each charge separately. Multiply quantity by rate. Deduct any approved discount and add verified tax below the taxable subtotal.\footnote{Training amounts assume zero tax for arithmetic only. Confirm tax and numbering before issue. Payments reference I01.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\clearpage\titleline{P13  /  Bank and cash register}
+\textbf{Accounts}\hfill TRAINING ONLY / Fictional values\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{Foam} & \textbf{Plant} & \entry{East}\\\hline
+\textbf{AD date} & \entry{2026-12-18} & \textbf{Serial} & \entry{A01}\\\hline
+\textbf{Shift} & \entry{Day} & \textbf{BS date} & \entry{Optional}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Account} & \entry{Bank 1} & \textbf{Type} & \entry{Bank}\\\hline
+\textbf{Opening NPR} & \entry{10000} & \textbf{Statement close} & \entry{14000}\\\hline
+\textbf{Book close} & \entry{14000} & \textbf{Gap} & \entry{0}\\\hline\end{tabularx}}
+\band{Entries}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Reference} & \textbf{Linked ID} & \textbf{Method} & \textbf{In NPR} & \textbf{Out NPR} & \textbf{Balance}\\\hline
+\entry{TX01} & \entry{I01} & \entry{Bank} & \entry{4000} & \entry{0} & \entry{14000}\\\hline\end{tabularx}}
+\par\medskip Use a separate page per account. Record confirmed receipts or payments on one side. Link both sides of a transfer with one reference.\footnote{I01 has NPR 3000 outstanding. Verify bank or QR settlement before crediting. Petty income needs its own receipt.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\clearpage\titleline{P14  /  Drawer close}
+\textbf{Cashier}\hfill TRAINING ONLY / Fictional values\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{Foam} & \textbf{Plant} & \entry{East}\\\hline
+\textbf{AD date} & \entry{2026-12-18} & \textbf{Serial} & \entry{S01}\\\hline
+\textbf{Shift} & \entry{Day} & \textbf{BS date} & \entry{Optional}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Terminal} & \entry{POS1} & \textbf{Cashier} & \entry{Nima}\\\hline
+\textbf{Opening float} & \entry{2000} & \textbf{Cash receipts} & \entry{0}\\\hline
+\textbf{Refunds} & \entry{0} & \textbf{Drops} & \entry{0}\\\hline
+\textbf{Counted NPR} & \entry{2000} & \textbf{Variance} & \entry{0}\\\hline\end{tabularx}}
+\band{Entries}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Denomination} & \textbf{Count} & \textbf{Value NPR}\\\hline
+\entry{500} & \entry{4} & \entry{2000}\\\hline\end{tabularx}}
+\par\medskip Count cash before viewing expected cash. Add cash receipts to float and subtract refunds and drops. Explain any difference.\footnote{TX01 went to the bank. Exclude it from drawer cash. A supervisor signs off on the variance.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\clearpage\titleline{P15  /  Petty cash voucher}
+\textbf{Custodian}\hfill TRAINING ONLY / Fictional values\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{Foam} & \textbf{Plant} & \entry{East}\\\hline
+\textbf{AD date} & \entry{2026-12-18} & \textbf{Serial} & \entry{PC01}\\\hline
+\textbf{Shift} & \entry{Day} & \textbf{BS date} & \entry{Optional}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Cashbox} & \entry{Box 1} & \textbf{Department} & \entry{Cutting}\\\hline
+\textbf{Payee} & \entry{Mina} & \textbf{Requested by} & \entry{Mina}\\\hline
+\textbf{Receipt} & \entry{R53} & \textbf{Approver} & \entry{Asha}\\\hline
+\textbf{Opening NPR} & \entry{1000} & \textbf{Closing NPR} & \entry{880}\\\hline\end{tabularx}}
+\band{Entries}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Purpose} & \textbf{Category} & \textbf{Job} & \textbf{NPR}\\\hline
+\entry{Local courier} & \entry{Postage} & \entry{J01} & \entry{120}\\\hline\end{tabularx}}
+\par\medskip Attach the receipt. Obtain the required approval for the amount before payout. Get the recipient signature and count cash.\footnote{Post PC01 once in the Box 1 register. Replenish the approved amount as a transfer from the funding account.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\clearpage\titleline{P16  /  Maintenance work order}
+\textbf{Technician}\hfill TRAINING ONLY / Fictional values\par
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Company} & \entry{Foam} & \textbf{Plant} & \entry{East}\\\hline
+\textbf{AD date} & \entry{2026-12-18} & \textbf{Serial} & \entry{WO01}\\\hline
+\textbf{Shift} & \entry{Day} & \textbf{BS date} & \entry{Optional}\\\hline\end{tabularx}}
+\band{Details}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{34mm}|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Asset} & \entry{CUT1} & \textbf{Type} & \entry{Corrective}\\\hline
+\textbf{Reported} & \entry{16:30} & \textbf{Restored} & \entry{17:00}\\\hline
+\textbf{Fault} & \entry{Loose guide} & \textbf{Action} & \entry{Guide aligned}\\\hline
+\textbf{Accepted by} & \entry{Asha} & \textbf{Next review} & \entry{2026-12-21}\\\hline\end{tabularx}}
+\band{Entries}
+{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Technician} & \textbf{Start} & \textbf{End} & \textbf{Spare} & \textbf{MRN} & \textbf{Qty}\\\hline
+\entry{Hari} & \entry{16:35} & \entry{16:55} & \entry{None} & \entry{Nil} & \entry{0}\\\hline\end{tabularx}}
+\par\medskip Log downtime separately from technician time. Use one row per intervention. Record any parts against an approved stores issue.\footnote{The asset lost 30 minutes. Labour took 20 minutes. Link scheduled work to its preventive schedule and obtain restart approval.}\par \par \textbf{Remarks or attachments}\quad\hrulefill\par\medskip \textbf{Prepared by}\ \hrulefill\quad \textbf{Checked by}\ \hrulefill\par\medskip \textbf{Received by}\ \hrulefill\quad \textbf{Time}\ \hrulefill\par \small Later entry ID \hrulefill\quad Verified by \hrulefill
+\end{document}

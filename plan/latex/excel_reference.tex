@@ -1,0 +1,584 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=19mm,headheight=15pt]{geometry}
+\usepackage{longtable,tabularx,booktabs,xcolor,hyperref}
+\definecolor{navy}{HTML}{173750}
+\definecolor{sea}{HTML}{11695F}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=navy}
+\renewcommand{\familydefault}{\sfdefault}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\tabcolsep}{4pt}
+\setcounter{tocdepth}{1}
+\pagestyle{myheadings}
+\markright{\small\color{sea}COMPANY OPERATIONS \quad / \quad WORKSHOP AND ACCOUNTS}
+\raggedbottom
+\sloppy
+\newcommand{\entry}[1]{\rule[-2mm]{0pt}{10mm}#1}
+\newcommand{\formtitle}[1]{\clearpage\section{#1}\textbf{Company}\ \hrulefill\quad\textbf{Date (AD)}\ \hrulefill\par}
+\begin{document}
+\thispagestyle{empty}
+{\color{sea}\large FOAM \quad PE FOAM \quad SOFA \quad MATTRESS}\par
+\vspace{8mm}
+{\Huge\bfseries Company operations manual}\par
+{\large Job orders, stores, time records and payments}\par
+\vspace{5mm}
+Start with the company workflow. Use the record guide to match a paper entry to the Excel columns. Print the forms at the back for handwriting or type between the braces of each \texttt{\string\entry} in the source.\par
+\textbf{Training example.} All example records are fictional. Ten seat pads and delivery total NPR 7,000. A bank receipt of NPR 4,000 leaves NPR 3,000 due.
+{\small\setlength{\parskip}{0pt}\tableofcontents\par}
+\clearpage\section{Daily workflow}
+Use one workbook per company. Start with a filled example to see how a job moves through the workshop, then save a copy of the blank register for your own company. The names, dates, prices, pay rates, balances and account references in the examples are fictional.\par
+{\small\renewcommand{\arraystretch}{1.28}\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.29\linewidth}>{\raggedright\arraybackslash}p{0.43\linewidth}@{}}\toprule
+\textbf{Company} & \textbf{Filled workbook} & \textbf{Walkthrough}\\\midrule\endhead
+Foam & Ten seat pads & Cut a block and collect part of the bill\\[3pt]
+PE Foam & Two rolls & Split a parent roll and track dispatch\\[3pt]
+Sofa & One three-seat sofa & Build and deliver a custom order\\[3pt]
+Mattress & Two single mattresses & Follow a recipe revision through inspection\\[3pt]
+\bottomrule\end{longtable}}
+\subsection*{Print or edit a form}
+Print the one-page staff workflow for the desk or workshop.\par
+{\small\renewcommand{\arraystretch}{1.28}\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.29\linewidth}>{\raggedright\arraybackslash}p{0.43\linewidth}@{}}\toprule
+\textbf{Document} & \textbf{Reusable Word form} & \textbf{Worked Foam example}\\\midrule\endhead
+Workshop instructions and sign-off & Job order & Job FOAM-J001\\[3pt]
+Customer charges and balance due & Bill & Bill FOAM-B001\\[3pt]
+\bottomrule\end{longtable}}
+Copy the job or bill number into Word exactly as entered in Excel. The Word forms are editable by hand. Copy the amounts from \textbf{Bills} after checking them and enter the receipt details from \textbf{Money}. Recheck totals after editing Word.\par
+\subsection*{1. Prepare the company file}
+1. Open a copy of the blank register. Enter the company code, name and opening date in \textbf{Start}, cells A6 to C6. Use one unique prefix per company, for example \texttt{FOAM}. All amounts are in NPR. Enter AD dates as Excel dates and times in 24-hour format.\par
+2. In each register, read the instruction above row 5. Start on row 6. \textbf{Yellow cells take entries. Blue cells calculate automatically.} Use dropdowns where shown. Red cells flag entries to check. The totals on Start cover all rows, including rows hidden by filters.\par
+3. Give each new row a unique code in column A, such as \texttt{FOAM-J003}. Search first, then use the next unused number. Reuse a code in other columns to refer to the original record. Keep codes stable after sorting, renaming or closing a job.\par
+4. In \textbf{Contacts}, add one row per client or vendor. Use \textbf{Both} for a business you buy from and sell to. Record the billing name, contact, phone, email, address, payment terms in days and any verified PAN or VAT ID. Keep phone numbers and tax IDs as text. Set an old contact to Inactive to retain its history.\par
+5. In \textbf{Stock}, give every material and finished product its own item ID, description and unit. Different grades or sizes that are counted separately need distinct codes. Record each initial quantity in \textbf{Moves}, from Opening to the actual store, with the signed count as the document reference.\par
+6. In \textbf{Accounts}, give each bank account, petty cash float and receipts drawer a separate ID, short name, type, custodian and opening balance. Record a zero opening explicitly. Use the last four digits to distinguish bank accounts. Opening balances belong only in \textbf{Accounts}.\par
+7. In \textbf{Rates}, enter the worker ID, name, role, effective date, pay basis, agreed rate and approver. Assign each rate a unique rate ID. For a pay increase, add a new rate row for the same worker so older work stays at its original rate.\par
+\subsection*{2. Open and complete a job}
+The supervisor enters the client, order reference, product, planned quantity, promised date, supervisor and specification in \textbf{Jobs}. For work to replenish stock, leave the client blank and enter \texttt{Stock build} as the order reference. Prepare a job order with the planned materials, assigned worker and inspection requirements.\par
+Change the status to \textbf{In progress} when work starts. The storekeeper enters each physical movement once in \textbf{Moves}. Use positive quantities in the unit defined on Stock. Carry the job ID through material issue, consumption, finished output and delivery. Use the receipt or delivery number to link the movement to \textbf{Lines}.\par
+{\small\renewcommand{\arraystretch}{1.28}\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.21\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.3\linewidth}@{}}\toprule
+\textbf{Event} & \textbf{From} & \textbf{To} & \textbf{What to count}\\\midrule\endhead
+Goods received & Vendor & Raw & Actual quantity received by item and lot\\[3pt]
+Issued to a job & Raw & WIP & Input now at the workstation\\[3pt]
+Unused material returned & WIP & Raw & Surplus returned to stores\\[3pt]
+Material consumed & WIP & Used & Actual input consumed by the job\\[3pt]
+Unfinished item created & Made & WIP & New part or assembly with its own item ID\\[3pt]
+Accepted product created & Made & Finished & Released output, with its own item and lot\\[3pt]
+Existing item awaiting inspection & WIP & Hold & Quantity moved aside\\[3pt]
+Held item released & Hold & Finished & Accepted units from the held lot\\[3pt]
+Shipped to a client & Finished & Client & Quantity actually dispatched\\[3pt]
+Count adjustment & Count or actual store & Actual store or Count & Approved gain or loss with a count reference\\[3pt]
+\bottomrule\end{longtable}}
+\textbf{WIP} means work in progress. A piece still on the workshop floor stays in WIP. When an input becomes a different product, remove the consumed input and receive the new output. When the same item simply changes location, use one transfer row. For tracked offcuts, receive a new offcut item into Raw for reuse or into Scrap for disposal. Record a held new output from Made to Hold. Count each unit once.\par
+At inspection, record accepted and rejected quantities, disposition of rejects, and the completion date on the job order. Update \textbf{Jobs} and check that released output in Moves agrees with the accepted quantity. Record a replacement or repair under a fresh job ID that references the original order.\par
+\subsection*{3. Enter worker time and pay}
+\textbullet\ Add one \textbf{Time} row per uninterrupted work segment or job. Enter the latest applicable rate ID for the worker on that date. Use a separate segment when the job, date or rate changes.\par
+\textbullet\ Enter start, end and break minutes, including zero for no break. A finish time before the start counts as the next day. Check the calculated hours before signing off. For day or piece rates enter the payable days or accepted pieces in \textbf{Units}. Split a day across jobs only once in total.\par
+\textbullet\ \textbf{Gross NPR} uses hours for an hourly rate and Units for a day or piece rate. The example records 09:00 to 17:30 with a 30-minute break. Eight hours at NPR 200 gives NPR 1,600.\par
+\textbullet\ Review the hours, applicable rate and any overtime or deductions separately before paying. Enter the actual payout in \textbf{Money} under Wages with the time ID or approved payroll reference.\par
+\subsection*{4. Record purchases, bills and collections}
+1. Give a vendor bill or client bill an internal ID. In \textbf{Lines}, use one row per product or charge and repeat that bill ID. Enter the item, quantity, unit rate and goods receipt or dispatch reference. For delivery and other services, leave Item ID blank.\par
+2. In \textbf{Bills}, add one row for the whole bill. Choose Purchase or Sale. Record the contact ID, original supplier bill number or job ID, date and due date. Enter discount and tax as amounts from the document, using zero if neither applies. Review the subtotal and total.\par
+3. When money moves, record the receipt or payment once in \textbf{Money}. Choose Sale receipt or Vendor payment. Enter the exact internal bill ID under \textbf{Linked ID}. Fill either In NPR or Out NPR. Record the account, party, evidence and reviewer. For one payment covering multiple bills, split the amount across rows with distinct entry IDs and the same bank reference.\par
+4. Check Applied and Due NPR on \textbf{Bills}. A partial receipt leaves a balance. A later receipt needs a new Money row linked to the same bill. For a refund against an existing bill, use the opposite cash direction and the same bill ID.\par
+\subsection*{5. Count cash and match the bank}
+\textbullet\ Keep a voucher for every petty expense showing the date, payee, purpose, amount and approval. A courier payment goes in \textbf{Money} as Expense, Out NPR, against the petty cash account.\par
+\textbullet\ Refill the cashbox with two Transfer rows using one transfer ID. The bank pays out and the petty cash account receives the same sum. The example pays NPR 350 for a courier and refills NPR 350, restoring the float to NPR 2,000.\par
+\textbullet\ Record small receipts in the receipts drawer. The example records NPR 150 from empty cartons as Other income. If you have already raised a sales bill, use Sale receipt with that bill ID instead.\par
+\textbullet\ Count cash at close. Match bank rows to statement references and enter any missing fees once. In \textbf{Accounts}, enter the statement balance or counted cash, uncleared deposits, uncleared payments and check date. Use zeros for cash timing differences. \textbf{Gap NPR} equals book balance less statement or count, less pending inflows, plus pending outflows. Investigate any difference.\par
+\textbullet\ The balances cover all entered transactions. Check the figures at the same cut-off and save a dated copy before adding later entries. Keep payroll and bank information accessible to the people who need it.\par
+\subsection*{6. Close and hand over}
+Check for duplicate codes, missing approvals, unknown IDs, negative stock, incomplete lines, unmatched transfers and overdue bills. Compare the actual count to each store balance. Keep signed correction references with the original documents. A red cell highlights common errors, while the reviewer confirms the source documents and linked IDs.\par
+The prepared ranges hold 100 rows per register, except \textbf{Time} with 200, \textbf{Moves}, \textbf{Lines} and \textbf{Money} with 300 each, and \textbf{Accounts} with 30. Keep entries inside these ranges. Before a register fills, extend the formulas, lookup ranges, validation and checks together, or begin a new reconciled period with opening balances, open jobs and outstanding bills carried forward.\par
+For a sale between two companies, the seller records a dispatch, sale and later receipt. The buyer records a receipt of goods, purchase and later payment. Match both companies' records by the original bill or delivery number. Each company uses its own IDs and accounts.\par
+The older numbered workbooks and specialist production forms are available for more detailed records. Choose one source for each transaction to prevent duplicate posting. See the system design and research for the proposed Django import and controls.\par
+
+\clearpage\section{Foam worked example}
+Open the filled Foam register. Follow job \textbf{FOAM-J001} from a block received on 1 December 2026 to ten seat pads delivered on 3 December. The example is fictional. For real entries, use a copy of the blank register and the entry guide.\par
+{\small\renewcommand{\arraystretch}{1.28}\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.29\linewidth}>{\raggedright\arraybackslash}p{0.43\linewidth}@{}}\toprule
+\textbf{Step} & \textbf{Tab and example} & \textbf{Action}\\\midrule\endhead
+1. Register the parties & Contacts, rows 6–7 & Sample Home Store is the client. Sample Block Supply is the vendor. Use their separate IDs throughout.\\[3pt]
+2. Receive the blocks & Stock and Moves, row 6 & Receive three D23 blocks in lot FOAM-L01. Match receipt FOAM-GR01 to the purchase line and bill FOAM-V001 for NPR 3,600.\\[3pt]
+3. Issue the job & Jobs, row 6 & Prepare the job order for 10 pads measuring 600 \(\times\) 500 \(\times\) 100 mm. Give Mina the specification and record one block issued.\\[3pt]
+4. Cut and inspect & Moves, rows 7–9 & Transfer one block from Raw to WIP. On cutting, move the block from WIP to Used. Record ten accepted pads from Made to Finished under FOAM-L02.\\[3pt]
+5. Record labour & Rates and Time & Mina worked 09:00–17:30 less 30 minutes on 2 December. FOAM-RT2 gives 8 hours at NPR 200 and NPR 1,600 gross.\\[3pt]
+6. Deliver and bill & Moves, row 10 and Lines, rows 7–8 & Dispatch ten pieces under FOAM-D001. Charge ten at NPR 650 plus NPR 500 delivery. Compare the filled bill with Bills, row 7.\\[3pt]
+7. Apply the receipt & Money, row 8 & Bank 128 is a receipt of NPR 4,000 linked to FOAM-B001. The remaining NPR 3,000 is due on 10 December.\\[3pt]
+\bottomrule\end{longtable}}
+\subsection*{Check the result}
+\textbf{Stock} shows one block in Raw and one in WIP for FOAM-J002. All ten finished pieces have shipped. \textbf{Start} shows NPR 58,450 across both banks and NPR 2,150 in cash, including the separate receipts drawer. Check each account’s gap in \textbf{Accounts}.\par
+\textbf{Try the next entry in a practice copy.} In Money row 13, enter FOAM-T008, 2026-12-04, FOAM-BK1, Sale receipt, FOAM-B001, Sample Home Store and 3,000 in In NPR. Leave Out NPR blank. Add the payment reference and approval. The bill should now show zero due. Compare the updated bank balance with the next statement before changing the count.\par
+
+\clearpage\section{PE Foam worked example}
+Open the filled PE Foam register. The example uses rolls as the stock unit. The figures are fictional. For real entries, copy the blank register and use the entry guide.\par
+{\small\renewcommand{\arraystretch}{1.28}\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.29\linewidth}>{\raggedright\arraybackslash}p{0.43\linewidth}@{}}\toprule
+\textbf{Step} & \textbf{Where to enter} & \textbf{What the example records}\\\midrule\endhead
+1. Register the parties & Contacts & Demo Pack House in Birgunj is PE-C01. Sample Roll Supply is PE-S01.\\[3pt]
+2. Receive rolls & Stock, Moves, Lines and Bills & Receive three 1,200 mm \(\times\) 50 m rolls, lot PE-L01, against PE-GR01. Three at NPR 2,400 gives a purchase bill of NPR 7,200.\\[3pt]
+3. Prepare the job & Jobs and job order & Open PE-J001 for two 600 mm \(\times\) 50 m rolls. Put the width and length in the specification.\\[3pt]
+4. Split and inspect & Moves, rows 7–9 & Issue one parent roll to WIP, record it as Used, then receive two narrower rolls as PE-L02. The width halves and each roll retains the 50 m length.\\[3pt]
+5. Record work & Rates and Time & Kiran’s PE-RT2 rate applies on 2 December. Eight hours of slitting and measuring earns NPR 1,600 gross.\\[3pt]
+6. Deliver and collect & Moves, Lines, Bills and Money & Dispatch PE-D001. Two rolls at NPR 2,950 plus NPR 500 delivery bring PE-B001 to NPR 6,400. Apply NPR 3,000 to leave NPR 3,400 due.\\[3pt]
+\bottomrule\end{longtable}}
+\subsection*{Check the result}
+One parent roll is in Raw and one is in WIP for PE-J002. Both narrower rolls have shipped. The sample has NPR 53,850 in banks and NPR 2,150 in cash. Review each \textbf{Accounts} gap separately.\par
+\textbf{Try a partial roll.} If you issue by length, set up a separate item in metres before its first movement. For 50 m issued and 12 m returned unused, record 38 m consumed and 12 m returned from WIP to Raw under the same job. Keep the lot reference. Use the detailed PE Foam workbook for individual serials, weights and conversion details.\par
+
+\clearpage\section{Sofa worked example}
+Open the filled Sofa register. The sample uses one complete material kit for a custom sofa. For real entries, copy the blank register and follow the entry guide.\par
+{\small\renewcommand{\arraystretch}{1.28}\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.29\linewidth}>{\raggedright\arraybackslash}p{0.43\linewidth}@{}}\toprule
+\textbf{Step} & \textbf{Where to enter} & \textbf{What the example records}\\\midrule\endhead
+1. Register the parties & Contacts & Sample Living Rooms in Pokhara is SOFA-C01. Demo Furniture Supply is SOFA-S01.\\[3pt]
+2. Receive materials & Stock, Moves, Lines and Bills & Receive three frame and upholstery kits under SOFA-GR01. Three at NPR 10,500 gives SOFA-V001 a value of NPR 31,500.\\[3pt]
+3. Confirm the order & Jobs and job order & Open SOFA-J001 against SOFA-SO01. Specify three seats, indigo upholstery, 2,100 mm width and the 3 December delivery date.\\[3pt]
+4. Assemble the sofa & Moves, rows 7–9 & Move one kit from Raw to WIP. Record consumption and release the accepted set as lot SOFA-L02.\\[3pt]
+5. Approve labour & Rates and Time & Pema’s fitting and inspection entry uses SOFA-RT2. Eight hours at NPR 200 gives NPR 1,600 gross.\\[3pt]
+6. Deliver and collect & Moves, Lines, Bills and Money & Dispatch the set under SOFA-D001. Enter NPR 22,500 for the sofa and NPR 500 for delivery. Apply the NPR 15,000 receipt to SOFA-B001.\\[3pt]
+\bottomrule\end{longtable}}
+\subsection*{Check the result}
+The outstanding bill is NPR 8,000. One kit is in Raw and another is in WIP for SOFA-J002. The two bank accounts total NPR 41,550. Cash is NPR 2,150.\par
+\textbf{Try a component issue.} If fabric, frames and foam are counted individually, add each to \textbf{Stock} with its own unit. Record the separate material movements under the same job. Use either the kit or its individual parts when counting consumption. Record unfinished frames as a separate WIP item if they need a physical count. Keep the delivered set’s ID on later repair records.\par
+
+\clearpage\section{Mattress worked example}
+Open the filled Mattress register. The sample uses a kit containing materials for two single mattresses. For real entries, copy the blank register and follow the entry guide.\par
+{\small\renewcommand{\arraystretch}{1.28}\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.29\linewidth}>{\raggedright\arraybackslash}p{0.43\linewidth}@{}}\toprule
+\textbf{Step} & \textbf{Where to enter} & \textbf{What the example records}\\\midrule\endhead
+1. Register the parties & Contacts & Demo Sleep Shop in Butwal is MATT-C01. Sample Bedding Supply is MATT-S01.\\[3pt]
+2. Receive kits & Stock, Moves, Lines and Bills & Receive three core and cover kits in MATT-L01 under MATT-GR01. Three at NPR 5,900 gives a vendor bill of NPR 17,700.\\[3pt]
+3. Fix the specification & Jobs and job order & Open MATT-J001 for two 1,900 \(\times\) 900 \(\times\) 150 mm single mattresses with quilted covers. Record recipe M1 revision 2.\\[3pt]
+4. Assemble and inspect & Moves, rows 7–9 & Issue one kit into WIP and record consumption. After checking dimensions and covers, receive two accepted units into Finished as MATT-L02.\\[3pt]
+5. Record labour & Rates and Time & Suman’s assembly and inspection entry uses MATT-RT2. Eight hours at NPR 200 gives NPR 1,600 gross.\\[3pt]
+6. Ship and collect & Moves, Lines, Bills and Money & Ship both units under MATT-D001. Two at NPR 6,500 plus NPR 500 delivery gives NPR 13,500. Apply NPR 8,500 against MATT-B001.\\[3pt]
+\bottomrule\end{longtable}}
+\subsection*{Check the result}
+The client owes NPR 5,000. One kit remains in Raw and one is in WIP for MATT-J002. \textbf{Start} shows NPR 48,850 across the bank accounts and NPR 2,150 cash.\par
+\textbf{Try a changed specification.} Open MATT-J003 for a different layer or cover. Assign a new product ID if the variant is stocked separately and enter the new recipe revision in Specification. Preserve MATT-J001 and MATT-L02 for tracing later warranty cases. Use the detailed Mattress workbook if you need to list each layer.\par
+
+\clearpage\section{System design and research}
+Foam, PE Foam, Sofa and Mattress are separate companies. Each keeps its own stock, workers, clients, vendors, money and document numbers. An authorized person can work in several companies by switching the active company. Every screen and printout should identify that company.\par
+The Excel workflow and Word forms are usable now. The sections below describe the proposed extension to the Django application. Automatic import, approval permissions, stock posting, payroll and bank matching are planned features.\par
+\subsection*{A complete example}
+A customer orders ten foam pads. The supervisor issues job \textbf{FOAM-J001}. The storekeeper sends one block to the workshop. Once inspection accepts ten pads, the store receives them under a new lot. Shipping removes those ten pads. Billing adds NPR 500 delivery to ten pieces at NPR 650, producing \textbf{FOAM-B001} for NPR 7,000. The bank receives NPR 4,000. The customer owes \textbf{NPR 3,000}.\par
+These fictional records can be followed in the Foam workbook, job order and bill. The example uses AD dates, NPR, and zero tax and discount for easy comparison. Use the actual approved amounts for a live bill.\par
+\subsection*{What staff see}
+After company selection, open a working list of due jobs, low or held stock, unsigned time, overdue bills and unmatched bank entries. Let staff click a count to see the underlying records. Limit each list and export to their role.\par
+{\small\renewcommand{\arraystretch}{1.28}\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.29\linewidth}>{\raggedright\arraybackslash}p{0.43\linewidth}@{}}\toprule
+\textbf{Role} & \textbf{Main actions} & \textbf{What needs review}\\\midrule\endhead
+Sales & Create or find a client, capture specifications, agree delivery, prepare a bill & Customer terms, order changes and outstanding money\\[3pt]
+Production supervisor & Release a job, assign work, inspect output and sign time & Rejected units, shortages, rework and late jobs\\[3pt]
+Storekeeper & Receive, issue, transfer, count and dispatch by item and lot & Count differences, held stock and delivery evidence\\[3pt]
+HR & Maintain worker details, preserve pay history and calculate approved earnings & Missing hours, rate changes, overlaps and payout differences\\[3pt]
+Accounts and cashier & Post purchases, receipts, bank entries and petty vouchers & Missing proofs, duplicate entries and unmatched statements\\[3pt]
+Company manager & Approve corrections, complete the period review and authorize access & Exceptions, company totals and changes after close\\[3pt]
+\bottomrule\end{longtable}}
+The workbook is for a trusted company operator. Where staff need only a job sheet or customer bill, give them the corresponding Word form. In Django, limit access to pay rates and balances to authorized staff, including during searches and exports.\par
+\subsection*{Records and connections}
+The first version needs a small number of forms. Each repeated fact has an owner. For example, the dispatch changes stock, the bill establishes the amount owed, and a receipt reduces that amount.\par
+{\small\renewcommand{\arraystretch}{1.28}\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.29\linewidth}>{\raggedright\arraybackslash}p{0.43\linewidth}@{}}\toprule
+\textbf{Excel tab} & \textbf{Proposed application records} & \textbf{How they connect}\\\midrule\endhead
+Start & Company, accounting period and user membership & Company code selects a separate set of records. An opening date sets the starting point.\\[3pt]
+Contacts & Party, contact and address & One party may be client, vendor or both. Keep terms, active status, tax ID and billing address. Add other contacts and shipping addresses as needed.\\[3pt]
+Jobs & Job order, planned materials, operations and inspection & A job refers to a sales order or stock build. Keep the agreed specification and revision on the job.\\[3pt]
+Stock & Item, stock unit and location & A unique item code identifies each stocked variant. Compute quantities from movements.\\[3pt]
+Moves & Lot, stock movement, receipt and dispatch & One row records a quantity between two places, linked to a job and source document where applicable.\\[3pt]
+Rates & Worker and pay rate history & One worker may have many dated rates. A worker can exist without a login.\\[3pt]
+Time & Work segment and approval & Link the job, worker, rate, start, finish, break and accepted units.\\[3pt]
+Lines and Bills & Sales invoice, purchase bill and detailed lines & Link goods to their receipt or dispatch. Charge lines such as delivery use a description without an item code.\\[3pt]
+Money & Bank or cash entry, supporting voucher and payment allocation & Each payment is evidenced once and may settle several bills. Transfers share one matching reference.\\[3pt]
+Accounts & Bank account, cashbox and reconciliation & Each account has its own opening and dated closing checks. Keep the external statement or count separate from the calculated book balance.\\[3pt]
+\bottomrule\end{longtable}}
+\subsection*{Prepare a job}
+Capture customer, delivery location, due date, output item, quantity, unit and specification. List expected inputs and operation order on the job order. The supervisor checks material availability, assigns a worker and releases the job. A reservation reduces the quantity available to promise. Physical stock changes when the store actually issues the material.\par
+Use \textbf{Planned}, \textbf{In progress}, \textbf{On hold}, \textbf{Complete} and \textbf{Cancelled}. Retain the date and user for each transition. Keep a job open while work or inspection is outstanding. Record accepted, rejected and reworked quantities separately. Closing requires an explanation for any difference from plan and disposition of unused inputs. After an issue, cancellation includes returning or accounting for the materials already taken.\par
+{\small\renewcommand{\arraystretch}{1.28}\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.29\linewidth}>{\raggedright\arraybackslash}p{0.43\linewidth}@{}}\toprule
+\textbf{Company} & \textbf{Detail staff need on the job} & \textbf{Trace after delivery}\\\midrule\endhead
+Foam & Grade, block lot, L \(\times\) B \(\times\) H in stated units, quantity and offcuts & Follow the output lot back to the block and cut reference.\\[3pt]
+PE Foam & Parent roll, thickness, width, measured length, weight and output rolls & Record conversion loss, trim and remnants in consistent units.\\[3pt]
+Sofa & Model, set size, dimensions, fabric, colour, planned materials and stages & Connect the delivered set to the order and any later repair.\\[3pt]
+Mattress & Size, recipe revision, layer order, cover, batch and inspection result & Trace a warranty case through the original lot and recipe revision.\\[3pt]
+\bottomrule\end{longtable}}
+\subsection*{Store raw, unfinished and finished items}
+The compact workbook uses Raw, WIP, Finished, Hold and Scrap as stock locations. WIP is work in progress. Vendor, Client, Opening, Count, Used and Made describe the other side of a movement. The application can add named stores and bins within those five location types.\par
+\textbullet\ At receipt, compare delivered goods with the purchase order. Record the actual quantity, supplier lot, delivery reference and receiving bin. Send questionable goods to Hold and record inspection before release.\par
+\textbullet\ Issue material from Raw to WIP under a job. Return unused quantities to Raw. For a change of item, record consumption of the input and receipt of the distinct output. For example, record a partly assembled sofa frame as a WIP item if it must be counted separately.\par
+\textbullet\ Release only inspected units to Finished. Dispatch against the delivery reference and customer. For a return, identify the original delivery and inspect the item in Hold before releasing, repairing or scrapping it.\par
+\textbullet\ At count time, compare each item, unit, lot and location with the signed count. Post differences as approved adjustments with reasons. A sale of a tracked scrap item also requires a stock issue.\par
+For each item and location, \textbf{on hand = incoming quantity − outgoing quantity}, including opening movements. Available stock excludes reservations and stock withheld from sale. Keep pieces, kilograms and metres separate unless a documented conversion applies. For a job, compare like units when calculating yield. Use actual material issues less returns, approved labour and explicitly assigned expenses for a basic job cost.\par
+\subsection*{Record worker time and pay}
+Give each worker a stable ID. Keep joining and leaving dates, supervisor, role and active state. Record a new rate version with its effective date and approval for every change. The workbook asks staff to select the rate ID in force. The application should select the latest eligible version on the work date and preserve the rate used on approved time.\par
+Record each job segment once. Detect overlapping shifts, negative breaks, duplicate time and missing approvals. If a shift crosses a rate change or payroll boundary, split it there. Hourly gross uses worked hours after breaks. For piece or day pay, multiply approved units by the agreed rate. Allow approved overtime, advances and deductions to be reviewed separately. Freeze a payroll period after approval, link actual payouts to pay lines, and carry failed payouts as outstanding.\par
+\subsection*{Manage clients, vendors and billing}
+Search by company and contact ID before creating a party. Review possible duplicates by name, phone or verified registration number. Preserve identifiers and phone numbers as text. Use the client role for sales, vendor for purchases, and Both when needed. Keep contact details current while preserving the name and address printed on an issued document.\par
+For purchases, match order, receipt and supplier bill quantities. Verify the supplier's original number within that vendor and company. Allow service bills without a goods receipt. For sales, bill actual delivered goods plus agreed services. Calculate line amounts from quantity and unit rate. Apply bill discounts and tax once. Keep balances and due dates visible for each party.\par
+Reuse the current bill editor for dimension entry and the grouped view for presentation. Keep individual items under the saved invoice, including service descriptions. Store physical measurements with their unit. The existing derived MM billing measure needs a separate field from measured dimensions. Preserve source values and rate precision when displaying a rounded grouped rate.\par
+\subsection*{Manage banks, expenses and petty cash}
+Use a separate account ID for each bank, petty float and receipt drawer. Record a transaction date, account, amount, direction, party or purpose, proof, reviewer and any linked document. A direct expense needs one voucher. When a vendor bill already represents that expense, its payment settles the bill. A payment split between two bills carries one bank proof with separate allocations.\par
+Record transfers between the company's accounts as a matched pair with the same amount, date or explained timing difference, and reference. Match bank entries to statement lines by account, amount, date and reference. Record genuine missing fees once. List pending deposits and payments until cleared. Preserve the statement date and the original transaction date.\par
+The petty cash custodian keeps vouchers with payee, purpose, date, amount and approval. In the sample, a NPR 2,000 float falls to NPR 1,650 after a courier expense. A bank transfer of NPR 350 restores the float. A separate drawer receives NPR 150 from the sale of empty cartons. Count each box and have a reviewer investigate any difference before close.\par
+For a sale between companies, the seller records dispatch, sale and collection. The buyer records goods received, purchase and payment. Match them by the shared external document reference. Each side retains independent approval, document IDs, bank records and stock balances.\par
+\subsection*{How the Django application will work}
+Keep one Django project with separate modules for company access, parties, manufacturing, inventory, HR, billing and accounts. Use a relational database with transaction support and company-scoped keys. The web forms and the Excel importer call the same posting functions. A completed posting writes all related rows together and records the operator, timestamp, source and approval.\par
+1. \textbf{Company access.} Store company membership and permissions separately from worker records. Enforce the selected company on every view, lookup, report and import. Validate that every linked record belongs to it. Use a unique number sequence per company, document type and term.\par
+2. \textbf{Consistent posting.} Save drafts without changing balances. Post approved receipts, stock movements and payments atomically. Recheck available stock when committing concurrent issues. Link corrections to the original entry and keep the history. Lock closed periods and log any approved reopening.\par
+3. \textbf{Money and dates.} Store NPR amounts as decimals with two places. Retain higher precision for measurements and rates. Keep an AD business date, a separate timestamp and the local timezone. Display BS and AD using the existing date conversion functions.\par
+4. \textbf{Reporting.} Offer per-company views of open jobs, stock and lot history, worker time and gross earnings, client and vendor balances, expenses, small receipts, bank positions and cash differences. Reconcile each report to its detailed rows. Keep the cashbook and any later general ledger connected through the original document ID.\par
+\subsection*{Connect existing invoices safely}
+The current app uses invoice models, invoice views and editor calculations. Its primary and VAT settings point to separate SQLite files. Before migration, identify the owning company for each legacy record. Keep a mapping from source database, model and old primary key to its new company and record ID. Review uncertain ownership before posting.\par
+\textbullet\ Preserve the existing customer, invoice, item, term and payment references. Add a permanent company link to issued records. A user changing companies must keep earlier invoices under their original owner.\par
+\textbullet\ The current customer balance uses invoice amounts remaining after payment at billing, then subtracts separate payment records. Match a receipt already reflected in the invoice to that payment before importing cash movements. In the example NPR 7,000 less NPR 4,000 leaves exactly NPR 3,000. Treat returns and discounts as adjustments when they have no cash movement.\par
+\textbullet\ Set one opening cut-off per company. Preserve an explicitly recorded zero opening. Reconcile older unpaid bills to the opening schedule so imported history cannot add the same amount twice.\par
+\subsection*{Import contract}
+Use the blank register as the first supported layout. An import preview should show the company, source file, count of new records, repeated IDs, conflicts and rows needing correction. Give every error a sheet, row, field and action.\par
+1. Read \textbf{Start A6:C6} for company ID, company name and opening date. Match the ID against the user's authorized company. For training examples, use a separate practice database. In each entry table read the headers in row 5 and the entries from row 6. Skip unused rows containing only calculated cells.\par
+2. Stage contacts, stock item codes, workers, rates and accounts before jobs and transactions. Group Bills with Lines by bill ID even when the lines appear first. Link time to rates, movements to jobs, and payments to accounts and bills. Resolve company and document references before posting.\par
+3. Validate required IDs, date order, allowed units and status, active parties, rates, quantities, approvals, account ownership, duplicate vendor numbers and transfer pairs. Recompute totals from input values. Compare them with the sheet’s results and report mismatches.\par
+4. Use a unique key of \textbf{company + record type + external ID}. Ignore an identical retry. Present different values under an existing ID for review. Post each approved batch atomically and retain its source references. Record explicit corrections and keep prior versions.\par
+5. Match counts and balances with signed stock counts, account statements, cash counts, payroll records and unpaid invoices. Show a summary of created, skipped and rejected rows. The earlier detailed templates require their own mapping if used for historical data.\par
+\subsection*{Rollout and acceptance}
+Pilot one company with a single job and a count of its actual stores and accounts. Compare the results below with a practice run, then introduce one company at a time with its own opening balances.\par
+{\small\renewcommand{\arraystretch}{1.28}\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.31\linewidth}>{\raggedright\arraybackslash}p{0.63\linewidth}@{}}\toprule
+\textbf{Test} & \textbf{Expected outcome}\\\midrule\endhead
+Cut ten pads and ship all ten & Finished pads return to zero. One block remains in Raw and one in WIP for the next job.\\[3pt]
+Log 09:00–17:30 with 30 minutes off & Eight hours at NPR 200 produces NPR 1,600 gross. An earlier approved rate stays in history.\\[3pt]
+Receive the remaining NPR 3,000 on FOAM-B001 & Due becomes zero and the linked bank increases once.\\[3pt]
+Pay a courier and refill the float & The only expense is NPR 350. Petty cash returns to NPR 2,000.\\[3pt]
+Resubmit a file or change a posted amount & A repeat creates no new entries. A changed amount is held for review.\\[3pt]
+Switch from Foam to Sofa & Only authorized Sofa records are visible. A Foam account or lot on a Sofa entry is rejected.\\[3pt]
+\bottomrule\end{longtable}}
+\subsection*{Research behind the design}
+The examples and company codes are invented. The following references informed the operating procedures. Local approval limits, payroll rules and tax treatment are company settings to confirm before deployment.\par
+\textbullet\ Work orders define the product, quantity, materials and stores. Job cards capture actual work, timing and completed quantity. \href{https://docs.frappe.io/erpnext/work-order}{ERPNext work orders} and \href{https://docs.frappe.io/erpnext/job-card}{job cards}\par
+\textbullet\ Material picking, production and finished receipt are distinct events. A semi-finished item can be tracked between operations. \href{https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/manufacturing/basic_setup/three_step_manufacturing.html}{Odoo three-step manufacturing} and \href{https://docs.frappe.io/erpnext/track-semi-finished-goods}{ERPNext semi-finished goods}\par
+\textbullet\ Workers record time against tasks and pay changes take effect on specified dates. \href{https://docs.frappe.io/erpnext/timesheets}{ERPNext timesheets} and \href{https://docs.frappe.io/hr/salary-structure-assignment}{Frappe HR salary assignments}\par
+\textbullet\ Party records connect billing identities, contacts, addresses and terms to transactions. \href{https://docs.frappe.io/erpnext/customer}{ERPNext customers} and \href{https://docs.frappe.io/erpnext/supplier}{suppliers}\par
+\textbullet\ Bank records identify the company account and support matching posted vouchers to statement entries. \href{https://docs.frappe.io/erpnext/bank-account}{ERPNext bank accounts} and \href{https://docs.frappe.io/erpnext/bank-reconciliation}{bank reconciliation}\par
+\textbullet\ Petty cash uses a designated custodian, documented payments and a separate review of the count. \href{https://finance.cornell.edu/accounting/topics/pettycash}{Cornell petty cash procedures}\par
+
+\clearpage\section{Contacts register}One business per row. Use Both when the same party buys and supplies.\footnote{Use Contact ID in Bills and Client ID in Jobs. A new delivery address belongs to the existing party.}\par\textcolor{sea}{\textbf{Foam example}}\quad Row 6 is the first entry. A dash marks an empty field.\par{\small\renewcommand{\arraystretch}{1.38}\begin{longtable}{@{}lp{31mm}p{24mm}p{44mm}p{44mm}@{}}\toprule Col. & Field & Source & Row 6 & Row 7 \\\midrule\endhead
+A & Contact ID & Enter & FOAM-C01 & FOAM-S01\\
+B & Role & Enter & Client & Vendor\\
+C & Business or person & Enter & Sample Home Store & Sample Block Supply\\
+D & Contact name & Enter & Anu & Ravi\\
+E & Phone & Enter & 98XX-XXX-001 & 98XX-XXX-002\\
+F & Email & Enter & client@example.org & vendor@example.org\\
+G & Address & Enter & Bharatpur & Hetauda\\
+H & Terms days & Enter & 7 & 5\\
+I & PAN or VAT ID & Enter & --- & ---\\
+J & Status & Enter & Active & Active\\
+\bottomrule\end{longtable}}\par\medskip{\large\bfseries\color{sea}How to fill the rows}\par
+\textbf{Row 6}\quad Identify Sample Home Store as the client. Seven days from the bill date gives the agreed payment date.\par
+\textbf{Row 7}\quad Use a different ID for Sample Block Supply. Enter five days for its terms. Leave unverified tax numbers blank.\par
+\clearpage\section{Jobs register}One job per product specification. Fill the last counts after inspection.\footnote{Client ID refers to Contacts. Item ID refers to Stock. Repeat Job ID on Moves and Time.}\par\textcolor{sea}{\textbf{Foam example}}\quad Row 6 is the first entry. A dash marks an empty field.\par{\small\renewcommand{\arraystretch}{1.38}\begin{longtable}{@{}lp{31mm}p{24mm}p{44mm}p{44mm}@{}}\toprule Col. & Field & Source & Row 6 & Row 7 \\\midrule\endhead
+A & Job ID & Enter & FOAM-J001 & FOAM-J002\\
+B & Opened & Enter & 2026-12-01 & 2026-12-03\\
+C & Client ID & Enter & FOAM-C01 & ---\\
+D & Order ref & Enter & FOAM-SO01 & Stock build\\
+E & Item ID & Enter & FOAM-P01 & FOAM-P01\\
+F & Planned qty & Enter & 10 & 10\\
+G & Due date & Enter & 2026-12-03 & 2026-12-06\\
+H & Supervisor & Enter & Tara & Tara\\
+I & Status & Enter & Complete & In progress\\
+J & Completed & Enter & 2026-12-02 & ---\\
+K & Accepted & Enter & 10 & ---\\
+L & Rejected & Enter & 0 & ---\\
+M & Specification & Enter & D23 pads, 600 \(\times\) 500 \(\times\) 100 mm & Repeat the same specification for store stock\\
+\bottomrule\end{longtable}}\par\medskip{\large\bfseries\color{sea}How to fill the rows}\par
+\textbf{Row 6}\quad Copy the confirmed sales order. At completion enter the inspection date, ten accepted and zero rejected.\par
+\textbf{Row 7}\quad A stock build has no client. Leave the completion fields blank while the second block is on the floor.\par
+\clearpage\section{Stock register}One row per item and unit. Enter only columns A to C.\footnote{Every balance equals receipts less issues at that location in Moves. WIP means work in progress.}\par\textcolor{sea}{\textbf{Foam example}}\quad Row 6 is the first entry. A dash marks an empty field.\par{\small\renewcommand{\arraystretch}{1.38}\begin{longtable}{@{}lp{31mm}p{24mm}p{44mm}p{44mm}@{}}\toprule Col. & Field & Source & Row 6 & Row 7 \\\midrule\endhead
+A & Item ID & Enter & FOAM-R01 & FOAM-P01\\
+B & Stock item & Enter & D23 foam block & D23 foam seat pad\\
+C & Unit & Enter & pc & pc\\
+D & Raw & Auto & 1 & 0\\
+E & WIP & Auto & 1 & 0\\
+F & Finished & Auto & 0 & 0\\
+G & Hold & Auto & 0 & 0\\
+H & Scrap & Auto & 0 & 0\\
+\bottomrule\end{longtable}}\par\medskip{\large\bfseries\color{sea}How to fill the rows}\par
+\textbf{Row 6}\quad The three incoming blocks less two issues leave one in Raw. One issued block remains in WIP.\par
+\textbf{Row 7}\quad Ten pads entered Finished and ten left for the client. The zero balance confirms the whole delivery.\par
+\clearpage\section{Moves register}One positive quantity per physical event. Preserve the lot and the document reference.\footnote{A transfer moves the same item. When a block becomes pads, record the used block and new output separately. Match the dispatch reference to Lines.}\par\textcolor{sea}{\textbf{Foam example}}\quad Row 6 is the first entry. A dash marks an empty field.\par{\small\renewcommand{\arraystretch}{1.38}\begin{longtable}{@{}lp{31mm}p{24mm}p{44mm}p{44mm}@{}}\toprule Col. & Field & Source & Row 6 & Row 7 \\\midrule\endhead
+A & Move ID & Enter & FOAM-M001 & FOAM-M002\\
+B & Date & Enter & 2026-12-01 & 2026-12-01\\
+C & Item ID & Enter & FOAM-R01 & FOAM-R01\\
+D & Lot ID & Enter & FOAM-L01 & FOAM-L01\\
+E & Quantity & Enter & 3 & 1\\
+F & From & Enter & Vendor & Raw\\
+G & To & Enter & Raw & WIP\\
+H & Job ID & Enter & --- & FOAM-J001\\
+I & Document ref & Enter & FOAM-GR01 & FOAM-ISS01\\
+J & Entered by & Enter & Tara & Tara\\
+\bottomrule\end{longtable}}\par\medskip{\large\bfseries\color{sea}How to fill the rows}\par
+\textbf{Row 6}\quad Receive three blocks. Use the goods receipt from the vendor as the document reference.\par
+\textbf{Row 7}\quad Send one block to the first job. Repeat its item and lot IDs.\par
+\textbf{Row 8}\quad Consume the block in WIP when cutting finishes.\par
+\textbf{Row 9}\quad Receive ten pads under their new lot after inspection.\par
+\textbf{Row 10}\quad Ship ten pads with dispatch FOAM-D001.\par
+\textbf{Row 11}\quad Send the second block to the next job. It stays in WIP.\par
+\clearpage\section{Rates register}One row per rate version. Give a raise a new Rate ID.\footnote{The same Worker ID can have many Rate IDs. Time uses the version effective on the date worked.}\par\textcolor{sea}{\textbf{Foam example}}\quad Row 6 is the first entry. A dash marks an empty field.\par{\small\renewcommand{\arraystretch}{1.38}\begin{longtable}{@{}lp{31mm}p{24mm}p{44mm}p{44mm}@{}}\toprule Col. & Field & Source & Row 6 & Row 7 \\\midrule\endhead
+A & Rate ID & Enter & FOAM-RT1 & FOAM-RT2\\
+B & Worker ID & Enter & FOAM-W01 & FOAM-W01\\
+C & Name & Enter & Mina & Mina\\
+D & Role & Enter & Operator & Operator\\
+E & Effective from & Enter & 2026-11-01 & 2026-12-01\\
+F & Basis & Enter & Hour & Hour\\
+G & Rate NPR & Enter & 175 & 200\\
+H & Approved by & Enter & Tara & Tara\\
+\bottomrule\end{longtable}}\par\medskip{\large\bfseries\color{sea}How to fill the rows}\par
+\textbf{Row 6}\quad Keep the November rate of NPR 175 for work before the raise.\par
+\textbf{Row 7}\quad Record the new NPR 200 rate from 1 December. Keep the same worker ID on both rows.\par
+\clearpage\section{Time register}One row per worker and job segment. Enter break minutes and any payable units.\footnote{Rate ID identifies the worker through Rates. Hours exclude breaks. Units apply to day and piece rates. Link the payout to the time record or payroll reference.}\par\textcolor{sea}{\textbf{Foam example}}\quad Row 6 is the first entry. A dash marks an empty field.\par{\small\renewcommand{\arraystretch}{1.38}\begin{longtable}{@{}lp{31mm}p{24mm}p{44mm}p{44mm}@{}}\toprule Col. & Field & Source & Row 6 & Row 7 \\\midrule\endhead
+A & Time ID & Enter & FOAM-H001 & ---\\
+B & Work date & Enter & 2026-12-02 & ---\\
+C & Job ID & Enter & FOAM-J001 & ---\\
+D & Rate ID & Enter & FOAM-RT2 & ---\\
+E & Operation & Enter & Cut and inspect & ---\\
+F & Start & Enter & 09:00 & ---\\
+G & End & Enter & 17:30 & ---\\
+H & Break min & Enter & 30 & ---\\
+I & Hours & Auto & 8 & ---\\
+J & Units & Enter & --- & ---\\
+K & Rate NPR & Auto & 200 & ---\\
+L & Gross NPR & Auto & 1600 & ---\\
+M & Approved by & Enter & Tara & ---\\
+\bottomrule\end{longtable}}\par\medskip{\large\bfseries\color{sea}How to fill the rows}\par
+\textbf{Row 6}\quad Mina worked from 09:00 to 17:30. Deduct 30 minutes for a total of eight hours. Multiply by 200 to get NPR 1,600.\par
+\textbf{Row 7}\quad Use this empty row for the next shift. For a piece rate enter the accepted pieces under Units.\par
+\clearpage\section{Lines register}One row per charge. Leave Item ID empty for a service.\footnote{Bill ID repeats for all lines on one bill. Quantity multiplied by rate gives the amount. Delivery affects the bill without moving stock.}\par\textcolor{sea}{\textbf{Foam example}}\quad Row 6 is the first entry. A dash marks an empty field.\par{\small\renewcommand{\arraystretch}{1.38}\begin{longtable}{@{}lp{31mm}p{24mm}p{44mm}p{44mm}@{}}\toprule Col. & Field & Source & Row 6 & Row 7 \\\midrule\endhead
+A & Line ID & Enter & FOAM-LN1 & FOAM-LN2\\
+B & Bill ID & Enter & FOAM-V001 & FOAM-B001\\
+C & Item ID & Enter & FOAM-R01 & FOAM-P01\\
+D & Description & Enter & D23 foam block & D23 foam seat pad\\
+E & Quantity & Enter & 3 & 10\\
+F & Rate NPR & Enter & 1200 & 650\\
+G & Amount NPR & Auto & 3600 & 6500\\
+H & Receipt or dispatch & Enter & FOAM-GR01 & FOAM-D001\\
+\bottomrule\end{longtable}}\par\medskip{\large\bfseries\color{sea}How to fill the rows}\par
+\textbf{Row 6}\quad Match the three purchased blocks to FOAM-GR01.\par
+\textbf{Row 7}\quad Enter ten pads at NPR 650, linked to dispatch FOAM-D001.\par
+\textbf{Row 8}\quad Add Delivery on bill FOAM-B001 with quantity 1 and rate 500. Leave the item and dispatch fields blank.\par
+\clearpage\section{Bills register}One row per sale or purchase. Enter the tax and discount as amounts.\footnote{Bill ID joins Lines to Money. The balance is the line subtotal less discount plus tax less payments applied.}\par\textcolor{sea}{\textbf{Foam example}}\quad Row 6 is the first entry. A dash marks an empty field.\par{\small\renewcommand{\arraystretch}{1.38}\begin{longtable}{@{}lp{31mm}p{24mm}p{44mm}p{44mm}@{}}\toprule Col. & Field & Source & Row 6 & Row 7 \\\midrule\endhead
+A & Bill ID & Enter & FOAM-V001 & FOAM-B001\\
+B & Type & Enter & Purchase & Sale\\
+C & Bill date & Enter & 2026-12-01 & 2026-12-03\\
+D & Contact ID & Enter & FOAM-S01 & FOAM-C01\\
+E & Job or vendor ref & Enter & Supplier 117 & FOAM-J001\\
+F & Due date & Enter & 2026-12-06 & 2026-12-10\\
+G & Subtotal & Auto & 3600 & 7000\\
+H & Discount & Enter & 0 & 0\\
+I & Tax & Enter & 0 & 0\\
+J & Bill NPR & Auto & 3600 & 7000\\
+K & Applied & Auto & 3600 & 4000\\
+L & Due NPR & Auto & 0 & 3000\\
+\bottomrule\end{longtable}}\par\medskip{\large\bfseries\color{sea}How to fill the rows}\par
+\textbf{Row 6}\quad Set Purchase and use the vendor ID. The NPR 3,600 payment clears this bill.\par
+\textbf{Row 7}\quad Set Sale. The goods and delivery total NPR 7,000. The NPR 4,000 receipt reduces the balance to NPR 3,000.\par
+\clearpage\section{Money register}One row per receipt, payment or transfer leg. Complete one amount column.\footnote{Account ID points to Accounts. Linked ID is a bill, wage or transfer reference. A refill has two entries with one transfer ID.}\par\textcolor{sea}{\textbf{Foam example}}\quad Row 6 is the first entry. A dash marks an empty field.\par{\small\renewcommand{\arraystretch}{1.38}\begin{longtable}{@{}lp{31mm}p{24mm}p{44mm}p{44mm}@{}}\toprule Col. & Field & Source & Row 6 & Row 7 \\\midrule\endhead
+A & Entry ID & Enter & FOAM-T001 & FOAM-T002\\
+B & Date & Enter & 2026-12-02 & 2026-12-02\\
+C & Account ID & Enter & FOAM-BK1 & FOAM-PC1\\
+D & Type & Enter & Vendor payment & Expense\\
+E & Linked ID & Enter & FOAM-V001 & ---\\
+F & Party or purpose & Enter & Sample Block Supply & Nira, local courier\\
+G & In NPR & Enter & --- & ---\\
+H & Out NPR & Enter & 3600 & 350\\
+I & Voucher or bank ref & Enter & Bank 126 & PC-01\\
+J & Approved by & Enter & Tara & Tara\\
+\bottomrule\end{longtable}}\par\medskip{\large\bfseries\color{sea}How to fill the rows}\par
+\textbf{Row 6}\quad Pay NPR 3,600 to the vendor from BK1 and link FOAM-V001.\par
+\textbf{Row 7}\quad Enter the NPR 350 courier voucher as an outflow from PC1.\par
+\textbf{Row 8}\quad Link Bank 128 to FOAM-B001 and enter NPR 4,000 in BK1.\par
+\textbf{Row 9}\quad Pay Mina NPR 1,600. Use FOAM-H001 as the reference.\par
+\textbf{Row 10}\quad Transfer NPR 350 out of BK1 under FOAM-X01.\par
+\textbf{Row 11}\quad Receive NPR 350 in PC1 using the same transfer ID.\par
+\textbf{Row 12}\quad Enter the NPR 150 carton sale in CS1 with receipt RC-01.\par
+\clearpage\section{Accounts register}One row per bank account or cashbox. Start with the opening balance and record the latest count.\footnote{Money supplies inflows and outflows. Compare book balance with statement plus pending inflows less pending outflows.}\par\textcolor{sea}{\textbf{Foam example}}\quad Row 6 is the first entry. A dash marks an empty field.\par{\small\renewcommand{\arraystretch}{1.38}\begin{longtable}{@{}lp{31mm}p{24mm}p{44mm}p{44mm}@{}}\toprule Col. & Field & Source & Row 6 & Row 7 \\\midrule\endhead
+A & Account ID & Enter & FOAM-BK1 & FOAM-BK2\\
+B & Account name & Enter & Operating 0184 & Reserve 6502\\
+C & Type & Enter & Bank & Bank\\
+D & Custodian & Enter & Tara & Tara\\
+E & Opening & Enter & 50000 & 10000\\
+F & Money in & Auto & 4000 & 0\\
+G & Money out & Auto & 5550 & 0\\
+H & Book NPR & Auto & 48450 & 10000\\
+I & Statement or cash & Enter & 48450 & 10000\\
+J & Pending in & Enter & 0 & 0\\
+K & Pending out & Enter & 0 & 0\\
+L & Gap NPR & Auto & 0 & 0\\
+M & Checked on & Enter & 2026-12-03 & 2026-12-03\\
+\bottomrule\end{longtable}}\par\medskip{\large\bfseries\color{sea}How to fill the rows}\par
+\textbf{Row 6}\quad Operating bank. Opening 50,000 plus 4,000 less 5,550 gives 48,450. Compare with the statement.\par
+\textbf{Row 7}\quad Reserve bank. The opening 10,000 carries forward because there were no entries.\par
+\textbf{Row 8}\quad Count NPR 2,000 in the replenished petty cash box.\par
+\textbf{Row 9}\quad Count NPR 150 in the receipts drawer. Keep this separate from petty cash.\par
+\formtitle{Job order}
+\begin{tabularx}{\linewidth}{@{}lXlX@{}}
+Job ID & \entry{\hrulefill} & Order ref & \entry{\hrulefill}\\
+Client & \entry{\hrulefill} & Due date & \entry{\hrulefill}\\
+Supervisor & \entry{\hrulefill} & Worker & \entry{\hrulefill}\\
+\end{tabularx}
+\par\medskip{\large\color{sea}\textbf{Product specification}}\par{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Item ID} & \textbf{Grade or model} & \textbf{Dimensions} & \textbf{Unit} & \textbf{Target}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\end{tabularx}}
+\par\medskip{\large\color{sea}\textbf{Materials}}\par{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Item ID} & \textbf{Lot} & \textbf{Unit} & \textbf{Planned} & \textbf{Issued} & \textbf{Returned}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\end{tabularx}}
+\par\medskip{\large\color{sea}\textbf{Work record}}\par{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Operation} & \textbf{Worker} & \textbf{Start} & \textbf{End} & \textbf{Result}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\end{tabularx}}
+\par\medskip{\large\color{sea}\textbf{Final inspection}}\par{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Output lot} & \textbf{Accepted} & \textbf{Rejected} & \textbf{Completed}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\end{tabularx}}
+\par\medskip Prepared by \hrulefill\quad Checked by \hrulefill\footnote{Client ID refers to Contacts. Item ID refers to Stock. Repeat Job ID on Moves and Time.}
+\formtitle{Customer bill}
+\begin{tabularx}{\linewidth}{@{}lXlX@{}}
+Bill ID & \entry{\hrulefill} & Job ID & \entry{\hrulefill}\\
+Seller & \entry{\hrulefill} & Client & \entry{\hrulefill}\\
+Address & \entry{\hrulefill} & Due date & \entry{\hrulefill}\\
+Dispatch & \entry{\hrulefill} & Tax ID & \entry{\hrulefill}\\
+\end{tabularx}
+\par\medskip{\large\color{sea}\textbf{Goods and charges in NPR}}\par{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Particulars} & \textbf{Unit} & \textbf{Quantity} & \textbf{Rate} & \textbf{Amount}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\end{tabularx}}
+\par\medskip{\large\color{sea}\textbf{Totals in NPR}}\par{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Subtotal} & \textbf{Discount} & \textbf{Tax} & \textbf{Total} & \textbf{Paid} & \textbf{Due}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\end{tabularx}}
+\par\medskip{\large\color{sea}\textbf{Payment record}}\par{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Date} & \textbf{Method} & \textbf{Reference} & \textbf{Amount}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\end{tabularx}}
+\par\medskip Prepared by \hrulefill\quad Checked by \hrulefill\footnote{Bill ID joins Lines to Money. The balance is the line subtotal less discount plus tax less payments applied.}
+\formtitle{Stock movement sheet}
+\begin{tabularx}{\linewidth}{@{}lXlX@{}}
+Storekeeper & \entry{\hrulefill} & Job ID & \entry{\hrulefill}\\
+Item ID & \entry{\hrulefill} & Stock unit & \entry{\hrulefill}\\
+\end{tabularx}
+\par\medskip{\large\color{sea}\textbf{Physical movements}}\par{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Move ID} & \textbf{Lot} & \textbf{From} & \textbf{To} & \textbf{Quantity} & \textbf{Doc. ref}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\end{tabularx}}
+\par\medskip{\large\color{sea}\textbf{Physical count}}\par{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Location} & \textbf{Lot} & \textbf{Book qty} & \textbf{Actual qty} & \textbf{Difference}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\end{tabularx}}
+\par\medskip Prepared by \hrulefill\quad Checked by \hrulefill\footnote{A transfer moves the same item. When a block becomes pads, record the used block and new output separately. Match the dispatch reference to Lines.}
+\formtitle{Worker time and earnings}
+\begin{tabularx}{\linewidth}{@{}lXlX@{}}
+Worker ID & \entry{\hrulefill} & Worker name & \entry{\hrulefill}\\
+Rate ID & \entry{\hrulefill} & Effective date & \entry{\hrulefill}\\
+Pay basis & \entry{\hrulefill} & Rate in NPR & \entry{\hrulefill}\\
+\end{tabularx}
+\par\medskip{\large\color{sea}\textbf{Time log}}\par{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Date} & \textbf{Job ID} & \textbf{Operation} & \textbf{Start} & \textbf{End} & \textbf{Break min}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\end{tabularx}}
+\par\medskip{\large\color{sea}\textbf{Pay calculation}}\par{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Job ID} & \textbf{Hours} & \textbf{Units} & \textbf{Gross NPR} & \textbf{Approval}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\end{tabularx}}
+\par\medskip Prepared by \hrulefill\quad Checked by \hrulefill\footnote{Rate ID identifies the worker through Rates. Hours exclude breaks. Units apply to day and piece rates. Link the payout to the time record or payroll reference.}
+\formtitle{Client and vendor details}
+\begin{tabularx}{\linewidth}{@{}lXlX@{}}
+Contact ID & \entry{\hrulefill} & Role & \entry{\hrulefill}\\
+Name & \entry{\hrulefill} & Contact person & \entry{\hrulefill}\\
+Phone & \entry{\hrulefill} & Email & \entry{\hrulefill}\\
+Tax ID & \entry{\hrulefill} & Terms in days & \entry{\hrulefill}\\
+\end{tabularx}
+\par\medskip{\large\color{sea}\textbf{Addresses}}\par{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Purpose} & \textbf{Street and town} & \textbf{Delivery instructions}\\\hline
+\entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{}\\\hline
+\end{tabularx}}
+\par\medskip{\large\color{sea}\textbf{Order history}}\par{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Order ref} & \textbf{Job ID} & \textbf{Bill ID} & \textbf{Due date} & \textbf{Notes}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\end{tabularx}}
+\par\medskip Prepared by \hrulefill\quad Checked by \hrulefill\footnote{Use Contact ID in Bills and Client ID in Jobs. A new delivery address belongs to the existing party.}
+\formtitle{Bank and petty cash register}
+\begin{tabularx}{\linewidth}{@{}lXlX@{}}
+Account ID & \entry{\hrulefill} & Custodian & \entry{\hrulefill}\\
+Account type & \entry{\hrulefill} & Opening NPR & \entry{\hrulefill}\\
+\end{tabularx}
+\par\medskip{\large\color{sea}\textbf{Record one amount per row}}\par{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Entry ID} & \textbf{Type} & \textbf{Linked ID} & \textbf{Purpose} & \textbf{In NPR} & \textbf{Out NPR}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\end{tabularx}}
+\par\medskip{\large\color{sea}\textbf{Evidence}}\par{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Entry ID} & \textbf{Voucher or bank ref} & \textbf{Payee} & \textbf{Approved by}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\end{tabularx}}
+\par\medskip{\large\color{sea}\textbf{Reconciliation in NPR}}\par{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Book} & \textbf{Count or bank} & \textbf{Pending in} & \textbf{Pending out} & \textbf{Gap}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\end{tabularx}}
+\par\medskip Prepared by \hrulefill\quad Checked by \hrulefill\footnote{Money supplies inflows and outflows. Compare book balance with statement plus pending inflows less pending outflows.}
+\formtitle{Petty cash voucher}
+\begin{tabularx}{\linewidth}{@{}lXlX@{}}
+Voucher ID & \entry{\hrulefill} & Cashbox ID & \entry{\hrulefill}\\
+Paid to & \entry{\hrulefill} & Paid by & \entry{\hrulefill}\\
+Purpose & \entry{\hrulefill} & Receipt ref & \entry{\hrulefill}\\
+\end{tabularx}
+\par\medskip{\large\color{sea}\textbf{Expense details}}\par{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Description} & \textbf{Category} & \textbf{Job ID} & \textbf{Amount NPR}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\end{tabularx}}
+\par\medskip{\large\color{sea}\textbf{Cash count in NPR}}\par{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Before} & \textbf{Cash out} & \textbf{Cash left} & \textbf{Counted} & \textbf{Gap}\\\hline
+\entry{} & \entry{} & \entry{} & \entry{} & \entry{}\\\hline
+\end{tabularx}}
+\par\medskip{\large\color{sea}\textbf{Acknowledgement}}\par{\small\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
+\textbf{Recipient signature} & \textbf{Custodian signature} & \textbf{Approval date}\\\hline
+\entry{} & \entry{} & \entry{}\\\hline
+\end{tabularx}}
+\par\medskip Prepared by \hrulefill\quad Checked by \hrulefill\footnote{Enter the expense once in Money. For a refill use two Transfer entries and retain both references.}
+
+\end{document}

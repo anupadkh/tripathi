@@ -1,0 +1,360 @@
+% Windows: tectonic -Z search-path=C:/Windows/Fonts manual_ne.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=19mm,headheight=15pt]{geometry}
+\usepackage{longtable,tabularx,booktabs,xcolor,hyperref}
+\definecolor{navy}{HTML}{173750}
+\definecolor{sea}{HTML}{11695F}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=navy}
+\renewcommand{\familydefault}{\sfdefault}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\tabcolsep}{4pt}
+\setcounter{tocdepth}{1}
+
+\pagestyle{myheadings}
+\raggedright
+\newcommand{\entry}[1]{\rule[-3mm]{0pt}{11mm}#1}
+\newcommand{\band}[1]{\par\medskip{\large\bfseries\color{sea}#1}\par}
+\newcommand{\titleline}[1]{{\huge\bfseries\color{navy}#1}\par}
+\newcommand{\db}[1]{\texttt{\detokenize{#1}}}
+% XeTeX / Tectonic. Make the Windows Nirmala.ttc font available on the TeX search path.
+\font\NepaliFont="[Nirmala.ttc:0]:script=deva" at 10pt
+\font\NepaliNote="[Nirmala.ttc:0]:script=deva" at 8.7pt
+\newcommand{\np}[1]{{\NepaliFont #1}}
+\newcommand{\npnote}[1]{{\NepaliNote #1}}
+\begin{document}
+\markright{\small\color{sea}Paper records \quad / \quad Manufacturing operations}
+\titleline{Paper records manual}
+\band{Start here}
+\np{हरेक कम्पनीका अभिलेख छुट्टै राख्नुहोस्। कम्पनीभित्र कारखाना, विभाग र पालो छुट्याउनुहोस्।} Foam, PE Foam, Sofa \np{र} Mattress \np{का ग्राहक, मौज्दात, तलब र खाता अलग हुन्छन्।} HR \np{ले छानिएको कम्पनीका कर्मचारी हेर्छ।}
+
+forms.tex \np{बाट} A4 \np{मा छाप्नुहोस्। भरिएको नमुना हेर्न} example.tex \np{नजिक राख्नुहोस्। तलको फाराम नम्बरले कामको प्रकार र क्रमाङ्कले एउटा खास कागजात चिनाउँछ।}
+\band{Prepare the book}
+\np{पहिल्यै पृष्ठ नम्बर राख्नुहोस्। हरेक पानामा कम्पनी, कारखाना, इस्वी मिति, पालो र क्रमाङ्क लेख्नुहोस्। प्रचलनमा भए प्रमाणित विक्रम संवत् मिति थप्नुहोस्। फरक कारखाना वा खातालाई नयाँ पृष्ठ प्रयोग गर्नुहोस्। थप पानामा उही क्रमाङ्क र नयाँ पृष्ठ नम्बर राख्नुहोस्।}
+\band{At each handover}
+\np{नाम र कोड प्रस्ट लेख्नुहोस्। परिमाणसँग एकाइ र रकमसँग खाता राख्नुहोस्। नापिएको शून्यमा} 0 \np{र लागू नहुनेमा} N/A \np{लेख्नुहोस्। हस्ताक्षरअघि खाली पङ्क्ति काट्नुहोस्। दुवैले सामान वा नगद जाँचेर हस्ताक्षर गर्नुहोस्। रसिद र हस्ताक्षरयुक्त चलान जोड्नुहोस्।}
+\band{Before leaving the shift}
+\np{भण्डार कार्ड र प्रत्यक्ष गणना मिलाउनुहोस्। बाँकी निकासा, रोकिएका लट, खुला पास र अधुरा मर्मत जाँच्नुहोस्। नगद बाकस छुट्टाछुट्टै गनेर बैंक विवरणसँग बैंक खाता मिलाउनुहोस्। बाँकी समस्या लिखित रूपमा अर्को पालोलाई बुझाउनुहोस्।}
+\band{Corrections and later entry}
+\np{गल्ती एक धर्कोले पढ्न मिल्ने गरी काट्नुहोस्। छोटो हस्ताक्षर, मिति र कारण राख्नुहोस्। रद्द पाना पनि राख्नुहोस्। कम्पनी, कारखाना, मिति र क्रमाङ्कअनुसार फाइल गर्नुहोस्। पछि प्रणालीमा सार्दा पहिले क्रमाङ्क खोज्नुहोस्। प्राप्त नम्बर कागजमा लेखेर दोस्रो व्यक्तिलाई जम्मा जाँच्न दिनुहोस्।}
+\clearpage\titleline{Route through the forms}
+\band{Purchasing and production}
+01 \np{र} 02 \np{मा ग्राहक र काम खुलाउनुहोस्। अर्डरअघि} 03 \np{र सामान आउँदा हरेक पटक} 04 \np{भर्नुहोस्।} 07 \np{तुरुन्त सच्याउनुहोस्। भुक्तानीअघि लेखाले} 05 \np{जाँचोस्।} 06 \np{बाट सामान निकासा गरी} 07 \np{मा चढाउनुहोस् र} 08 \np{पूरा गर्नुहोस्। पालोभरि} 09 \np{मा समय लेख्नुहोस्।}
+\band{Sales and money}
+\np{काउन्टरमा बिक्रीअघि} 14 \np{खोल्नुहोस्।} 10 \np{बाट पठाउनुहोस्}, 11 \np{मा निकास जाँच्नुहोस् र} 12 \np{मा बिल बनाउनुहोस्। पुष्टि भएका प्राप्ति} 13 \np{मा लेखेर पालो सकिएपछि} 14 \np{बन्द गर्नुहोस्। सानो नगद खर्चमा} 15 \np{र मर्मतमा} 16 \np{प्रयोग गर्नुहोस्। पार्टपुर्जाका लागि} 06 \np{भर्नुहोस्।}
+\band{Plant variations}
+Foam \np{मा ब्लकको घनत्व र प्याडको नाप राख्नुहोस्।} PE Foam \np{मा लटअनुसार रोलको लम्बाइ, चौडाइ र मोटाइ राख्नुहोस्।} Sofa \np{मा फ्रेम, गद्दी र तयार सेट तथा} Mattress \np{मा भित्री तह, खोल र प्याक भएका थान राख्नुहोस्। एकाइ फरक भए खपत र उत्पादन अलग लेख्नुहोस्।}
+\band{Between sites}
+\np{एउटै कम्पनीका कारखानाबीच पठाउँदा स्थानान्तरण नम्बर र बाटोमा रहेको मौज्दात छुट्याउनुहोस्। गन्तव्यले बुझेको परिमाणमा हस्ताक्षर गरोस्। कम्पनीबीचको बिक्रीमा एउटै ढुवानी सन्दर्भ राखी दुवैले आफ्नै बिल र मौज्दात लेख्नुहोस्।}
+\band{Worked case}
+\np{काल्पनिक} East \np{कारखानाले} 3 \np{ब्लक बुझेर एउटाबाट} 10 \np{प्याड काट्छ। प्रतिथान} NPR 650 \np{का} 10 \np{प्याड र ढुवानी} NPR 500 \np{गरी} NPR 7,000 \np{हुन्छ। बैंकमा} NPR 4,000 \np{पुष्टि भएपछि} NPR 3,000 \np{उठाउन बाँकी छ। सानो नगद कोष र काउन्टर अलग छन्।}
+\band{Design basis}
+Multi-Plant Manufacturing System Architecture.txt \np{मा आधारित यस उदाहरणमा फोम काट्ने काम देखाइएको छ। फोम ढलाइको प्रक्रिया अभिलेख छुट्टै नियन्त्रित संलग्नकमा राख्नुहोस्। पुरानो} Excel \np{स्तम्भ निर्देशिका} excel\_reference.tex \np{मा छ।}
+\clearpage\titleline{Fields shared across forms}\par \np{मुख्य विवरण एक पटक भर्नुहोस्। हरेक वस्तु वा घटनाका लागि अर्को पङ्क्ति भर्नुहोस्। तलका विवरण फारामकै क्रममा छन्।}
+\band{Document header}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Company} & \np{यस अभिलेख र बाँकी रकम वा मौज्दातको स्वामित्व भएको कम्पनी।} & \textcolor{sea}{Foam}\\[3pt]
+\textbf{Plant} & \np{कम्पनीभित्र कारोबार हुने कार्यस्थल।} & \textcolor{sea}{East}\\[3pt]
+\textbf{AD date} & \np{स्थानीय कारोबारको इस्वी मिति} YYYY-MM-DD \np{ढाँचामा।} & \textcolor{sea}{2026-12-18}\\[3pt]
+\textbf{Serial} & \np{कम्पनी, कारखाना र कागजातको प्रकारभित्र नदोहोरिने सन्दर्भ नम्बर।} & \textcolor{sea}{J01}\\[3pt]
+\textbf{Shift} & \np{कारोबारको जिम्मा लिने कार्यपालो।} & \textcolor{sea}{Day}\\[3pt]
+\textbf{BS date} & \np{सोही मितिको वैकल्पिक विक्रम संवत् मिति। मान्य पात्रोसँग जाँच्नुहोस्।} & \textcolor{sea}{YYYY-MM-DD}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Signatures and follow-up}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Page} & \np{थप पानामा उही क्रमाङ्क राखेर पृष्ठ नम्बर दिनुहोस्।} & \textcolor{sea}{1 of 2}\\[3pt]
+\textbf{Remarks or attachments} & \np{फरक रकम वा परिमाण र संलग्न प्रमाण खुलाउनुहोस्।} & \textcolor{sea}{Receipt R53}\\[3pt]
+\textbf{Prepared by} & \np{विवरण भर्ने व्यक्तिले अङ्क जाँचेर हस्ताक्षर गर्नुपर्छ।} & \textcolor{sea}{Mina}\\[3pt]
+\textbf{Checked by} & \np{प्रमाणसँग विवरण मिलाउने व्यक्ति।} & \textcolor{sea}{Asha}\\[3pt]
+\textbf{Received by} & \np{लागू भए सामान वा रकम बुझ्ने व्यक्ति।} & \textcolor{sea}{Sita}\\[3pt]
+\textbf{Time} & \np{हस्तान्तरणको स्थानीय समय} 24 \np{घण्टे ढाँचामा।} & \textcolor{sea}{08:30}\\[3pt]
+\textbf{Later entry ID} & \np{कागजी विवरण प्रणालीमा राखेपछि प्राप्त सन्दर्भ नम्बर।} & \textcolor{sea}{1002}\\[3pt]
+\textbf{Verified by} & \np{सुरक्षित विवरण कागजसँग दाँज्ने दोस्रो व्यक्ति।} & \textcolor{sea}{Nima}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Reading examples}\np{यहाँ एउटा नमुना पङ्क्ति देखाइएको छ। थप कारोबार र जम्माका लागि भरिएको नमुना हेर्नुहोस्। रकम नेपाली रुपैयाँमा छ। अभ्यासका विवरणको सट्टा प्रमाणित वास्तविक मान राख्नुहोस्।}\clearpage\titleline{P01  /  Parties}\par \textbf{Sales desk}\quad \np{एक पक्षको एउटै कार्ड राख्नुहोस्। कोड दिनुअघि नाम र फोन खोज्नुहोस्।} Hill Supply \np{का लागि छुट्टै} V01 \np{बनाउनुहोस्।}\footnote{\npnote{खरिद र बिक्रीमा एउटै सम्पर्क कोड प्रयोग हुन्छ। अन्तिम बिलअघि कर विवरण पुष्टि गर्नुहोस्।}}
+\band{Details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Role} & \np{ग्राहक, आपूर्तिकर्ता वा दुवै छान्नुहोस्। दुवै भूमिका भए एउटै अभिलेख राख्नुहोस्।} & \textcolor{sea}{Client}\\[3pt]
+\textbf{Name} & \np{बिलमा लेखिने दर्तावाल संस्था वा व्यक्तिको नाम।} & \textcolor{sea}{Valley Seats}\\[3pt]
+\textbf{Contact} & \np{अर्डर वा भुक्तानी पुष्टि गर्ने सम्पर्क व्यक्ति।} & \textcolor{sea}{Riya}\\[3pt]
+\textbf{Phone} & \np{क्षेत्र वा देशको कोड र सुरुका शून्यसहित फोन नम्बर लेख्नुहोस्।} & \textcolor{sea}{Demo 101}\\[3pt]
+\textbf{Address} & \np{बिलमा राख्ने टोल, नगर र जिल्ला।} & \textcolor{sea}{Patan}\\[3pt]
+\textbf{Terms days} & \np{बिल जारी भएदेखि भुक्तानी गर्न पाउने दिन। शून्य भए तत्काल भुक्तानी गर्नुपर्छ।} & \textcolor{sea}{15}\\[3pt]
+\textbf{Tax ID} & \np{प्रमाणित कर दर्ता नम्बर सार्नुहोस्। नपाएको भए छुट्टै जनाउनुहोस्।} & \textcolor{sea}{Pending}\\[3pt]
+\textbf{Delivery address and directions} & \np{सामान बुझाउने ठेगाना फरक भए स्थान र पुग्ने बाटो लेख्नुहोस्।} & \textcolor{sea}{Patan}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Check the example}\textbf{Example serial C01.} \np{काम र बिलमा} C01 \np{राख्नुहोस्। आपूर्तिकर्ताका लागि} V01 \np{बनाउनुहोस्।}
+\clearpage\titleline{P02  /  Job order}\par \textbf{Planner}\quad \np{स्वीकृत नाप क्रमशः लम्बाइ, चौडाइ र उचाइमा सार्नुहोस्। फरक नापलाई छुट्टै पङ्क्ति दिनुहोस्।}\footnote{J01 \npnote{ले} B01 \npnote{चलाउन अनुमति दिन्छ। ग्राहकको अर्डर र आन्तरिक नम्बर अलग राख्नुहोस्।}}
+\band{Details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Client} & \np{ग्राहकको विवरणमा भएको कोड।} & \textcolor{sea}{C01}\\[3pt]
+\textbf{Order} & \np{ग्राहकले दिएको अर्डर नम्बर। यो आन्तरिक काम नम्बरभन्दा फरक हुन्छ।} & \textcolor{sea}{SO01}\\[3pt]
+\textbf{Due AD} & \np{काम सक्ने सहमति भएको इस्वी मिति।} & \textcolor{sea}{2026-12-20}\\[3pt]
+\textbf{Supervisor} & \np{काम सुरु गर्न अनुमति दिने र जाँच्ने जिम्मेवार व्यक्ति।} & \textcolor{sea}{Asha}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Entries}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Item} & \np{वस्तु सूचीबाट तयार हुने उत्पादनको कोड।} & \textcolor{sea}{PAD}\\[3pt]
+\textbf{Grade} & \np{सहमत विवरणअनुसार गुणस्तर श्रेणी वा मोडेल।} & \textcolor{sea}{D23}\\[3pt]
+\textbf{Size mm} & \np{मिलिमिटरमा क्रमशः लम्बाइ, चौडाइ र उचाइ।} & \textcolor{sea}{600 x 500 x 100}\\[3pt]
+\textbf{Unit} & \np{तयार उत्पादन गन्ने एकाइ, जस्तै थान।} & \textcolor{sea}{pc}\\[3pt]
+\textbf{Target} & \np{जाँचमा पास हुनुपर्ने परिमाण। अस्वीकृत वस्तु नगन्नुहोस्।} & \textcolor{sea}{10}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Check the example}\textbf{Example serial J01.} \np{लक्ष्य} 10 \np{राम्रा प्याड हो। अस्वीकृत प्याड उत्पादन विवरणमा अलग लेख्नुहोस्।}
+\clearpage\titleline{P03  /  Purchase order}\par \textbf{Buyer}\quad \np{हरेक वस्तु र सहमत दर एक पङ्क्तिमा राख्नुहोस्। पठाउनुअघि स्वीकृति लिनुहोस्।}\footnote{\npnote{प्रत्येक प्राप्ति आदेशको कुनै पङ्क्तिसँग जोडिन्छ। एउटा पङ्क्तिको सामान पटकपटक आउन सक्छ।}}
+\band{Details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Vendor} & \np{अर्डर पूरा गर्ने स्वीकृत आपूर्तिकर्ता।} & \textcolor{sea}{V01}\\[3pt]
+\textbf{Delivery site} & \np{सामान बुझ्ने कारखाना वा गोदाम।} & \textcolor{sea}{East}\\[3pt]
+\textbf{Buyer} & \np{खरिदको जिम्मा लिने कर्मचारी।} & \textcolor{sea}{Nima}\\[3pt]
+\textbf{Terms} & \np{भुक्तानीको सहमत अवधि र सर्तहरू।} & \textcolor{sea}{30 days}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Entries}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Item} & \np{किन्न लागिएको सामग्री वा जगेडा पार्टपुर्जा।} & \textcolor{sea}{BLOCK}\\[3pt]
+\textbf{Unit} & \np{परिमाण र दर दुवैमा प्रयोग हुने खरिद एकाइ।} & \textcolor{sea}{pc}\\[3pt]
+\textbf{Ordered} & \np{खरिद गर्न स्वीकृत परिमाण। शून्यभन्दा बढी हुनुपर्छ।} & \textcolor{sea}{3}\\[3pt]
+\textbf{Rate NPR} & \np{प्रति एकाइ सहमत मूल्य रुपैयाँमा।} & \textcolor{sea}{1200}\\[3pt]
+\textbf{Value NPR} & \np{अन्य समायोजनअघि अर्डर परिमाण र दरको गुणनफल।} & \textcolor{sea}{3600}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Check the example}\textbf{Example serial P01.} 3 \np{ब्लकको प्रतिगोटा} NPR 1200 \np{ले} NPR 3600 \np{हुन्छ।}
+\clearpage\titleline{P04  /  Goods received note}\par \textbf{Receiving clerk}\quad \np{आदेशको एकाइमा गनेर लट छुट्याउनुहोस्। स्वीकृत, रोक्का र अस्वीकृतको योग प्राप्तिसँग मिल्नुपर्छ। फरक खुलाउनुहोस्।}\footnote{\npnote{स्वीकृत सामान मात्र प्रयोग गर्न पाइन्छ। रोक्का सामान राखेको स्थान लेख्नुहोस्।}}
+\band{Details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Purchase order} & \np{सामान आएको स्वीकृत खरिद आदेश।} & \textcolor{sea}{P01}\\[3pt]
+\textbf{Delivery note} & \np{आपूर्तिकर्ताको चलानी नम्बर जस्ताको तस्तै सार्नुहोस्।} & \textcolor{sea}{DN01}\\[3pt]
+\textbf{Carrier} & \np{सामान ल्याउने ढुवानी कम्पनी वा सवारी।} & \textcolor{sea}{Hill van}\\[3pt]
+\textbf{Checked by} & \np{परिमाण र अवस्था जाँच्ने व्यक्ति।} & \textcolor{sea}{Sita}\\[3pt]
+\textbf{Expiry or N/A} & \np{लेबलमा भएको म्याद सकिने मिति। म्याद नलाग्ने वस्तुमा मात्र लागू नहुने जनाउनुहोस्।} & \textcolor{sea}{N/A}\\[3pt]
+\textbf{Safety sheet or N/A} & \np{आवश्यक सुरक्षा विवरणपत्र आए नआएको खुलाउनुहोस्। नआए जानकारी दिनुहोस्।} & \textcolor{sea}{N/A}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Entries}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Item} & \np{खरिद आदेशको सम्बन्धित पङ्क्तिमा रहेको वस्तु।} & \textcolor{sea}{BLOCK}\\[3pt]
+\textbf{Lot} & \np{सामानमा छापिएको उत्पादन समूहको सङ्केत।} & \textcolor{sea}{L01}\\[3pt]
+\textbf{Received} & \np{जाँच गर्नुअघि यस लटमा आएको कुल परिमाण।} & \textcolor{sea}{3}\\[3pt]
+\textbf{Accepted} & \np{जाँचपछि प्रयोग गर्न स्वीकृत परिमाण।} & \textcolor{sea}{3}\\[3pt]
+\textbf{Held} & \np{थप जाँचका लागि छुट्याएर राखेको परिमाण।} & \textcolor{sea}{0}\\[3pt]
+\textbf{Rejected} & \np{अस्वीकृत वा फिर्ता पठाउन छुट्याएको परिमाण।} & \textcolor{sea}{0}\\[3pt]
+\textbf{Bin} & \np{यो भाग राख्ने स्थान। रोकिएका र स्वीकृत सामान छुट्टै राख्नुहोस्।} & \textcolor{sea}{R1}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Check the example}\textbf{Example serial G01.} 3 \np{वटै स्वीकृत छन्। रोक्का र अस्वीकृत दुवै शून्य भएकाले} 3 \np{प्रयोग गर्न मिल्छ।}
+\clearpage\titleline{P05  /  Supplier bill check}\par \textbf{Accounts}\quad \np{दर स्वीकृत आदेशसँग दाँज्नुहोस्। स्वीकृत परिमाणबाट पहिल्यै बिल भएका एकाइ घटाउनुहोस्। फरक भए रोक्नुहोस्।}\footnote{\npnote{स्वीकृतिले भुक्तानीको अनुमति दिन्छ। वास्तविक भुक्तानी} V001 \npnote{मा छुट्टै जनाउनुहोस्।}}
+\band{Details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Vendor} & \np{बिल र आदेश दुवैमा उल्लेख भएको आपूर्तिकर्ता।} & \textcolor{sea}{V01}\\[3pt]
+\textbf{Invoice ref} & \np{आपूर्तिकर्ताको मूल बिल नम्बर। सोही आपूर्तिकर्ताका लागि दोहोरिनु हुँदैन।} & \textcolor{sea}{HS101}\\[3pt]
+\textbf{Order} & \np{खर्च स्वीकृत गर्ने खरिद आदेश।} & \textcolor{sea}{P01}\\[3pt]
+\textbf{Receipt} & \np{सामान बुझेको प्रमाण दिने प्राप्ति पुर्जा।} & \textcolor{sea}{G01}\\[3pt]
+\textbf{Decision} & \np{भुक्तानी गर्न अनुमति दिने वा जाँचका लागि रोक्ने निर्णय।} & \textcolor{sea}{Release}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Entries}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Item} & \np{बिलसँग मिलाइएको खरिद वस्तु।} & \textcolor{sea}{BLOCK}\\[3pt]
+\textbf{Ordered} & \np{खरिद आदेशमा स्वीकृत परिमाण।} & \textcolor{sea}{3}\\[3pt]
+\textbf{Accepted} & \np{सम्बन्धित प्राप्ति पुर्जाहरूमा जाँचपछि स्वीकार भएको जम्मा परिमाण।} & \textcolor{sea}{3}\\[3pt]
+\textbf{Billed} & \np{यस बिलमा दाबी गरिएको एकाइ। अघिल्ला बिल पनि जाँच्नुहोस्।} & \textcolor{sea}{3}\\[3pt]
+\textbf{Rate NPR} & \np{आपूर्तिकर्ताको प्रति एकाइ दर। आदेशको दरसँग दाँज्नुहोस्।} & \textcolor{sea}{1200}\\[3pt]
+\textbf{Total NPR} & \np{यस पङ्क्तिको बिल परिमाण र दरको गुणनफल।} & \textcolor{sea}{3600}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Check the example}\textbf{Example serial V001.} 3 \np{एकाइको बिल र स्वीकृति मिले। यही प्राप्ति अर्को बिलमा परेको छैन भनी जाँच्नुहोस्।}
+\clearpage\titleline{P06  /  Material requisition}\par \textbf{Storekeeper}\quad \np{आंशिक निकासापिच्छे समय र प्रापक लेख्नुहोस्। बाँकी माग सार्नुहोस्। फिर्ता अलग लेख्नुहोस्।}\footnote{M01 \npnote{बाट} R1 \npnote{को एक ब्लक निकालिन्छ। मर्मतमा} J01 \npnote{को सट्टा मर्मत आदेश राख्नुहोस्।}}
+\band{Details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Department} & \np{सामान माग गर्ने विभाग वा खर्च केन्द्र।} & \textcolor{sea}{Cutting}\\[3pt]
+\textbf{Job or work order} & \np{सामान खपत हुने उत्पादन वा मर्मत आदेश।} & \textcolor{sea}{J01}\\[3pt]
+\textbf{Batch} & \np{लागू भए उत्पादन समूह। मर्मतका लागि खाली छोड्नुहोस्।} & \textcolor{sea}{B01}\\[3pt]
+\textbf{Requested by} & \np{माग पेस गर्ने कर्मचारी।} & \textcolor{sea}{Mina}\\[3pt]
+\textbf{Approved by} & \np{सामान दिनुअघि निकासा स्वीकृत गर्ने व्यक्ति।} & \textcolor{sea}{Asha}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Entries}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Item} & \np{माग गरिएको सामग्री वा पार्टपुर्जा।} & \textcolor{sea}{BLOCK}\\[3pt]
+\textbf{Lot} & \np{वास्तवमा बुझाइएको सामानको लट।} & \textcolor{sea}{L01}\\[3pt]
+\textbf{Unit} & \np{माग, निकासा र फिर्तामा एउटै मौज्दात एकाइ।} & \textcolor{sea}{pc}\\[3pt]
+\textbf{Asked} & \np{सुरुमा विभागले माग गरेको परिमाण।} & \textcolor{sea}{1}\\[3pt]
+\textbf{Issued} & \np{यस पटक हस्तान्तरण गरिएको परिमाण।} & \textcolor{sea}{1}\\[3pt]
+\textbf{Returned} & \np{यही निकासाबाट वास्तवमा फिर्ता आएको परिमाण।} & \textcolor{sea}{0}\\[3pt]
+\textbf{From} & \np{उपलब्ध सामान निकाल्ने भण्डारण स्थान।} & \textcolor{sea}{R1}\\[3pt]
+\textbf{To} & \np{सामान बुझ्ने भण्डारण स्थान वा कार्यक्षेत्र।} & \textcolor{sea}{W1}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Check the example}\textbf{Example serial M01.} \np{माग} 1 \np{बाट निकासा} 1 \np{घटाउँदा बाँकी शून्य।}
+\clearpage\titleline{P07  /  Bin and stock card}\par \textbf{Storekeeper}\quad \np{हरेक स्थान र लटको अलग कार्ड राख्नुहोस्। प्राप्ति जोडेर निकासा घटाउनुहोस्। भण्डार खातासँग दाँज्नुहोस्।}\footnote{\npnote{प्रत्यक्ष गणनाबाट खाताको मौज्दात घटाउँदा फरक देखिन्छ।} W1 \npnote{मा पनि प्राप्ति लेख्नुहोस्। फरक एकाइ नजोड्नुहोस्।}}
+\band{Details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Item} & \np{यस कार्डमा मौज्दात राखिने वस्तु।} & \textcolor{sea}{BLOCK}\\[3pt]
+\textbf{Lot} & \np{यस स्थानमा अलग्गै हिसाब राखिने उत्पादन समूह।} & \textcolor{sea}{L01}\\[3pt]
+\textbf{Bin} & \np{गणना गरिने वास्तविक भण्डारण स्थान।} & \textcolor{sea}{R1}\\[3pt]
+\textbf{Unit} & \np{सबै आवतजावतमा प्रयोग हुने मौज्दात एकाइ।} & \textcolor{sea}{pc}\\[3pt]
+\textbf{Opening} & \np{अघिल्लो अवधिको प्रमाणित अन्तिम मौज्दात।} & \textcolor{sea}{0}\\[3pt]
+\textbf{Physical count} & \np{हिसाब बन्द गर्ने समयमा प्रत्यक्ष गनेको परिमाण।} & \textcolor{sea}{2}\\[3pt]
+\textbf{Ledger close} & \np{सुरुको मौज्दातमा आम्दानी जोडेर निकासा घटाउँदा आउने परिमाण।} & \textcolor{sea}{2}\\[3pt]
+\textbf{Variance} & \np{प्रत्यक्ष गणनाबाट खाताको मौज्दात घटाउनुहोस्। ऋणात्मक भए कमी छ।} & \textcolor{sea}{0}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Entries}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Time} & \np{सामान सरेको स्थानीय समय।} & \textcolor{sea}{08:00}\\[3pt]
+\textbf{Source} & \np{प्राप्ति, निकासा वा स्थानान्तरण स्वीकृत गर्ने कागजात।} & \textcolor{sea}{G01}\\[3pt]
+\textbf{From} & \np{पहिलेको स्थान वा बाहिरबाट सामान बुझ्ने ठाउँ।} & \textcolor{sea}{Dock}\\[3pt]
+\textbf{To} & \np{सामान पुग्ने स्थान।} & \textcolor{sea}{R1}\\[3pt]
+\textbf{In} & \np{यस पङ्क्तिमा यो स्थानमा थपिएको परिमाण।} & \textcolor{sea}{3}\\[3pt]
+\textbf{Out} & \np{यस पङ्क्तिमा यहाँबाट बाहिरिएको परिमाण।} & \textcolor{sea}{0}\\[3pt]
+\textbf{Balance} & \np{अघिल्लो बाँकीमा आएको जोडेर गएको घटाउनुहोस्।} & \textcolor{sea}{3}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Check the example}\textbf{Example serial K01.} \np{दोस्रो पङ्क्तिमा} 08:30 \np{मा} 1 \np{ब्लक निकासा भयो।} 3 \np{बाट} 1 \np{घटाउँदा} 2 \np{बाँकी।}
+\clearpage\titleline{P08  /  Production batch}\par \textbf{Production lead}\quad \np{खपत र उत्पादन छुट्टाछुट्टै राख्नुहोस्। फोम ढलाइमा हस्ताक्षर गरिएको प्रक्रिया विवरण जोड्नुहोस्। असफल भए पनि खेर गएको मात्रा लेख्नुहोस्।}\footnote{W1 \npnote{को ब्लक एक पटक मात्र घटाउनुहोस्। जाँचपछि} L02 \npnote{लाई} F1 \npnote{मा राख्नुहोस्। नोक्सानी मूल एकाइमा राख्नुहोस्।}}
+\band{Details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Job} & \np{उत्पादन र मापदण्ड तोक्ने कार्यादेश।} & \textcolor{sea}{J01}\\[3pt]
+\textbf{Machine} & \np{काममा प्रयोग भएको मेसिनको सम्पत्ति कोड।} & \textcolor{sea}{CUT1}\\[3pt]
+\textbf{Input lot} & \np{निकासा पुर्जामा रहेको कच्चा सामग्रीको लट।} & \textcolor{sea}{L01}\\[3pt]
+\textbf{Requisition} & \np{यस उत्पादन समूहका लागि स्वीकृत माग पुर्जा।} & \textcolor{sea}{M01}\\[3pt]
+\textbf{Target density} & \np{मापदण्डअनुसार प्रतिघनमिटर चाहिने तौल किलोग्राममा।} & \textcolor{sea}{23 kg per m3}\\[3pt]
+\textbf{Actual density} & \np{लागू भए उही एकाइमा नापिएको वास्तविक घनत्व।} & \textcolor{sea}{23 kg per m3}\\[3pt]
+\textbf{Start and end} & \np{काम सुरु र अन्त्यको समय। रात कटे दुवै मिति राख्नुहोस्।} & \textcolor{sea}{08:45 to 11:00}\\[3pt]
+\textbf{QC decision} & \np{गुणस्तर निरीक्षकले स्वीकृत, रोक्का वा अस्वीकृत गरेको निर्णय।} & \textcolor{sea}{Pass}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Entries}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Stage} & \np{खपतमा} Used \np{र उत्पादनमा} Made \np{छान्नुहोस्।} & \textcolor{sea}{Used}\\[3pt]
+\textbf{Item} & \np{यस चरणको कच्चा पदार्थ वा तयार वस्तु।} & \textcolor{sea}{BLOCK}\\[3pt]
+\textbf{Lot} & \np{खपत भएको लट वा नयाँ उत्पादनको लट।} & \textcolor{sea}{L01}\\[3pt]
+\textbf{Bin} & \np{सामान निकाल्ने वा राख्ने स्थान।} & \textcolor{sea}{W1}\\[3pt]
+\textbf{Unit} & \np{सम्बन्धित वस्तुको मौज्दात एकाइ।} & \textcolor{sea}{pc}\\[3pt]
+\textbf{Qty} & \np{खपत गरिएको वा जाँचमा पास भएको परिमाण। अस्वीकृत नजोड्नुहोस्।} & \textcolor{sea}{1}\\[3pt]
+\textbf{Rejects} & \np{जाँचमा नपुगेको उत्पादन अलग्गै लेख्नुहोस्।} & \textcolor{sea}{0}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Check the example}\textbf{Example serial B01.} \np{दोस्रो पङ्क्तिमा} L02 \np{का} 10 \np{स्वीकृत प्याड} F1 \np{मा राखिएका छन्। ब्लक र प्याड अलग गन्नुहोस्।}
+\clearpage\titleline{P09  /  Shift and pay}\par \textbf{Supervisor}\quad \np{प्रत्येक पालोमा कर्मचारीपिच्छे पाना राख्नुहोस्। रात कटे अन्तिम मिति लेख्नुहोस्। विश्राम एक पटक घटाई घण्टा कामअनुसार बाँड्नुहोस्।}\footnote{\npnote{कामको मितिमा लागू दर लिनुहोस्। तलबअघि बिदा र छुटेको हाजिरी स्वीकृत गराउनुहोस्।}}
+\band{Details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Employee} & \np{छ अङ्कको कर्मचारी कोड। सुरुका शून्य नहटाउनुहोस्।} & \textcolor{sea}{000123}\\[3pt]
+\textbf{Name} & \np{कर्मचारी कोडसँग मिल्ने नाम।} & \textcolor{sea}{Mina}\\[3pt]
+\textbf{Shift} & \np{तोकिएको पालो। माथिको पालोभन्दा फरक भए कारण लेख्नुहोस्।} & \textcolor{sea}{Day}\\[3pt]
+\textbf{Rate ID} & \np{काम गरेको मितिमा लागू स्वीकृत ज्यालादरको कोड।} & \textcolor{sea}{R01}\\[3pt]
+\textbf{Effective AD} & \np{छानिएको दर लागू हुने पहिलो मिति।} & \textcolor{sea}{2026-12-01}\\[3pt]
+\textbf{Hourly NPR} & \np{सामान्य कामको प्रतिघण्टा आधारभूत ज्याला रुपैयाँमा।} & \textcolor{sea}{150}\\[3pt]
+\textbf{Overtime hours} & \np{कुल कार्यसमयभित्रका स्वीकृत अतिरिक्त घण्टा।} & \textcolor{sea}{0}\\[3pt]
+\textbf{Exception} & \np{हाजिरी छुटेको, बिदा वा पालो फेरिएको कारण।} & \textcolor{sea}{None}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Entries}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Job} & \np{यस अवधिको श्रम खर्च लाग्ने काम।} & \textcolor{sea}{J01}\\[3pt]
+\textbf{In} & \np{यस अवधिमा काम थालेको स्थानीय समय।} & \textcolor{sea}{08:00}\\[3pt]
+\textbf{Break min} & \np{यही अवधिको ज्याला नलाग्ने विश्राम मिनेटमा।} & \textcolor{sea}{30}\\[3pt]
+\textbf{Out} & \np{काम सकेको समय। रात कटे मिति पनि लेख्नुहोस्।} & \textcolor{sea}{16:30}\\[3pt]
+\textbf{Hours} & \np{कुल मिनेटबाट बेतलबी विश्राम घटाएर} 60 \np{ले भाग गर्नुहोस्।} & \textcolor{sea}{8}\\[3pt]
+\textbf{Gross NPR} & \np{सामान्य घण्टा र आधारदरको गुणनफलमा स्वीकृत अतिरिक्त ज्याला जोड्नुहोस्।} & \textcolor{sea}{1200}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Check the example}\textbf{Example serial T01.} 08:00 \np{देखि} 16:30 \np{सम्मबाट} 30 \np{मिनेट घटाउँदा} 8 \np{घण्टा हुन्छ। प्रतिघण्टा} NPR 150 \np{ले} NPR 1200 \np{हुन्छ।}
+\clearpage\titleline{P10  /  Delivery challan}\par \textbf{Dispatch}\quad \np{हरेक लट छुट्टै लेख्नुहोस्। प्रापकबाट परिमाण र अवस्था पुष्टि गराउनुहोस्। कमी भए जानकारी दिनुहोस्।}\footnote{\npnote{चलानले} F1 \npnote{बाट} 10 \npnote{प्याड एक पटक घटाउँछ। पास र बिलले यही चलान जनाउँछन्।}}
+\band{Details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Customer} & \np{अर्डरअनुसार सामान बुझ्ने ग्राहक।} & \textcolor{sea}{C01}\\[3pt]
+\textbf{Job} & \np{यस खेपको सामान उत्पादन गर्ने कार्यादेश।} & \textcolor{sea}{J01}\\[3pt]
+\textbf{Destination} & \np{सामान झार्ने ठाउँसहित वास्तविक ठेगाना।} & \textcolor{sea}{Patan}\\[3pt]
+\textbf{Driver} & \np{ढुवानीको जिम्मा लिने चालक।} & \textcolor{sea}{Biru}\\[3pt]
+\textbf{Vehicle} & \np{सवारी दर्ता नम्बर वा कम्पनीको गाडी कोड।} & \textcolor{sea}{Van 4}\\[3pt]
+\textbf{Receipt time} & \np{प्रापकले बुझेको समय। पुष्टि नभएसम्म खाली राख्नुहोस्।} & \textcolor{sea}{14:00}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Entries}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Item} & \np{पठाउन लागेको तयार वस्तु।} & \textcolor{sea}{PAD}\\[3pt]
+\textbf{Lot} & \np{जाँचमा पास भएको उत्पादन लट।} & \textcolor{sea}{L02}\\[3pt]
+\textbf{From} & \np{सामान निकालिएको स्थान।} & \textcolor{sea}{F1}\\[3pt]
+\textbf{Unit} & \np{ग्राहकसँग सहमत ढुवानी एकाइ।} & \textcolor{sea}{pc}\\[3pt]
+\textbf{Sent} & \np{यस खेपमा गाडीमा राखिएको परिमाण।} & \textcolor{sea}{10}\\[3pt]
+\textbf{Received} & \np{प्रापकले बुझिलिएको परिमाण। फरक भए कारण लेख्नुहोस्।} & \textcolor{sea}{10}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Check the example}\textbf{Example serial D01.} 10 \np{पठाएर} 10 \np{बुझेपछि कमी शून्य हुन्छ।}
+\clearpage\titleline{P11  /  Gate pass}\par \textbf{Security}\quad \np{गाडी र सामान स्वीकृत पुर्जासँग मिलाउनुहोस्। फिर्ता आउनेमा म्याद र हरेक फिर्ता यही पासमा लेख्नुहोस्।}\footnote{\npnote{सबै फिर्ताको हिसाब नमिलेसम्म पास खुला राख्नुहोस्। ढोकामा फेरि मौज्दात नघटाउनुहोस्।}}
+\band{Details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Type} & \np{फिर्ता आउनेमा} Returnable \np{र स्थायी निकासामा} Non-returnable \np{छान्नुहोस्।} & \textcolor{sea}{Non-returnable}\\[3pt]
+\textbf{Source} & \np{बाहिर लैजान अनुमति दिने चलान वा अन्य कागजात।} & \textcolor{sea}{D01}\\[3pt]
+\textbf{To party} & \np{ग्राहक, मर्मतकर्ता वा अन्य प्रापक।} & \textcolor{sea}{C01}\\[3pt]
+\textbf{Vehicle} & \np{ढोकामा जाँचिएको सवारी दर्ता नम्बर।} & \textcolor{sea}{Van 4}\\[3pt]
+\textbf{Exit time} & \np{वास्तवमा बाहिरिएको स्थानीय समय।} & \textcolor{sea}{13:30}\\[3pt]
+\textbf{Expected back} & \np{फिर्ता आउने वस्तु बुझाउनुपर्ने मिति मात्र।} & \textcolor{sea}{N/A}\\[3pt]
+\textbf{Actual return} & \np{हरेक पटक फिर्ता आउँदाको मिति र समय।} & \textcolor{sea}{N/A}\\[3pt]
+\textbf{Guard} & \np{आवतजावत जाँच्ने सुरक्षाकर्मी।} & \textcolor{sea}{Dev}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Entries}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Item} & \np{ढोका पार गर्ने वस्तु वा उपकरण।} & \textcolor{sea}{PAD}\\[3pt]
+\textbf{Lot or serial} & \np{लट वा उपकरणको छुट्टै क्रम सङ्ख्या।} & \textcolor{sea}{L02}\\[3pt]
+\textbf{Unit} & \np{बाहिर पठाउँदा र फिर्ता गन्दा प्रयोग हुने एकाइ।} & \textcolor{sea}{pc}\\[3pt]
+\textbf{Out} & \np{यो पासबाट बाहिर गएको परिमाण।} & \textcolor{sea}{10}\\[3pt]
+\textbf{Back} & \np{फिर्ता आउन बाँकीमध्ये अहिले प्राप्त परिमाण।} & \textcolor{sea}{0}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Check the example}\textbf{Example serial GP01.} \np{यो खेप फिर्ता आउँदैन। दुवै फिर्ता मितिमा लागू नहुने जनाउनुहोस्।}
+\clearpage\titleline{P12  /  Customer bill}\par \textbf{Cashier}\quad \np{हरेक शुल्क अलग राख्नुहोस्। परिमाण र दर गुणा गरी स्वीकृत छुट घटाउनुहोस्। करयोग्य रकममुनि कर जोड्नुहोस्।}\footnote{\npnote{अभ्यासमा मात्र कर शून्य राखिएको छ। जारी गर्नुअघि कर र नम्बर पुष्टि गर्नुहोस्। भुक्तानी} I01 \npnote{सँग जोड्नुहोस्।}}
+\band{Details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Client} & \np{बिल तिर्नुपर्ने ग्राहक।} & \textcolor{sea}{C01}\\[3pt]
+\textbf{Job} & \np{लागू भए सम्बन्धित उत्पादन कार्यादेश।} & \textcolor{sea}{J01}\\[3pt]
+\textbf{Dispatch} & \np{बिलमा रहेको सामान पठाएको चलान।} & \textcolor{sea}{D01}\\[3pt]
+\textbf{Session} & \np{काउन्टरमा चलिरहेको बिक्री सत्र।} & \textcolor{sea}{S01}\\[3pt]
+\textbf{Due AD} & \np{बिलको मितिमा सहमत भुक्तानी दिन जोड्दा आउने मिति।} & \textcolor{sea}{2027-01-02}\\[3pt]
+\textbf{VAT bill no.} & \np{जारी भएको आधिकारिक बिल नम्बर। आन्तरिक क्रमाङ्कसँग नमिसाउनुहोस्।} & \textcolor{sea}{Demo 01}\\[3pt]
+\textbf{Tax NPR} & \np{स्वीकृत कर व्यवस्थाअनुसार करयोग्य रकममा लाग्ने कर।} & \textcolor{sea}{0}\\[3pt]
+\textbf{Total NPR} & \np{सबै पङ्क्तिको जम्माबाट छुट घटाई कर जोडेको रकम। भुक्तानी नघटाउनुहोस्।} & \textcolor{sea}{7000}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Entries}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Particulars} & \np{वस्तु, नाप वा सेवाको स्पष्ट विवरण।} & \textcolor{sea}{D23 seat pad}\\[3pt]
+\textbf{Unit} & \np{बिलको एकाइ, जस्तै थान वा खेप।} & \textcolor{sea}{pc}\\[3pt]
+\textbf{Qty} & \np{शुल्क लाग्ने वस्तु वा सेवाको सङ्ख्या।} & \textcolor{sea}{10}\\[3pt]
+\textbf{Rate NPR} & \np{प्रति एकाइ बिक्री दर रुपैयाँमा।} & \textcolor{sea}{650}\\[3pt]
+\textbf{Amount NPR} & \np{करअघिको पङ्क्ति रकम। परिमाणलाई दरले गुणा गर्नुहोस्।} & \textcolor{sea}{6500}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Check the example}\textbf{Example serial I01.} \np{प्याडको} NPR 6500 \np{मा ढुवानी} NPR 500 \np{जोड्दा यो कररहित उदाहरणमा} NPR 7000 \np{हुन्छ।}
+\clearpage\titleline{P13  /  Bank and cash register}\par \textbf{Accounts}\quad \np{खातापिच्छे अलग पृष्ठ राख्नुहोस्। पुष्टि भएको रकम एक पक्षमा लेख्नुहोस्। स्थानान्तरणमा दुवैतिर एउटै सन्दर्भ राख्नुहोस्।}\footnote{I01 \npnote{मा} NPR 3000 \npnote{बाँकी छ। बैंक वा} QR \npnote{रकम पुष्टि भएपछि मात्र प्राप्ति लेख्नुहोस्। सानो आम्दानीमा पनि रसिद चाहिन्छ।}}
+\band{Details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Account} & \np{यस पृष्ठका लागि एउटा बैंक खाता, नगद बाकस वा काउन्टर।} & \textcolor{sea}{Bank 1}\\[3pt]
+\textbf{Type} & \np{छानिएको खाताको किसिम।} & \textcolor{sea}{Bank}\\[3pt]
+\textbf{Opening NPR} & \np{अघिल्लो हिसाब मिलाएर सारेको रकम।} & \textcolor{sea}{10000}\\[3pt]
+\textbf{Statement close} & \np{उही समयमा बैंक विवरणमा देखिएको वा प्रत्यक्ष गनेको नगद।} & \textcolor{sea}{14000}\\[3pt]
+\textbf{Book close} & \np{सुरुको रकममा प्राप्ति जोडेर भुक्तानी घटाउनुहोस्।} & \textcolor{sea}{14000}\\[3pt]
+\textbf{Gap} & \np{बैंक विवरण वा नगद गणनाबाट खाताको बाँकी घटाउनुहोस्। समयको फरक खुलाउनुहोस्।} & \textcolor{sea}{0}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Entries}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Reference} & \np{सेवाप्रदायकको नदोहोरिने कारोबार वा रसिद नम्बर।} & \textcolor{sea}{TX01}\\[3pt]
+\textbf{Linked ID} & \np{यस रकमसँग सम्बन्धित बिल, भौचर वा स्थानान्तरण।} & \textcolor{sea}{I01}\\[3pt]
+\textbf{Method} & \np{पुष्टि भएको माध्यम, जस्तै नगद, बैंक वा} QR\np{।} & \textcolor{sea}{Bank}\\[3pt]
+\textbf{In NPR} & \np{यस खातामा आएको रकम।} & \textcolor{sea}{4000}\\[3pt]
+\textbf{Out NPR} & \np{यस खाताबाट तिरेको रकम। एउटै पङ्क्तिमा एक पक्ष मात्र भर्नुहोस्।} & \textcolor{sea}{0}\\[3pt]
+\textbf{Balance} & \np{अघिल्लो बाँकीमा आएको रकम जोडेर गएको घटाउनुहोस्।} & \textcolor{sea}{14000}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Check the example}\textbf{Example serial A01.} NPR 10000 \np{मा} NPR 4000 \np{थप्दा} NPR 14000 \np{हुन्छ। ग्राहकले अझै} NPR 3000 \np{तिर्नुपर्छ।}
+\clearpage\titleline{P14  /  Drawer close}\par \textbf{Cashier}\quad \np{हुनुपर्ने नगद हेर्नुअघि गन्नुहोस्। सुरुको नगदमा प्राप्ति जोडी फिर्ता र निकासा घटाउनुहोस्। फरक खुलाउनुहोस्।}\footnote{TX01 \npnote{बैंकमा आएको हो। काउन्टरको नगदमा नजोड्नुहोस्। फरकमा सुपरिवेक्षकको हस्ताक्षर लिनुहोस्।}}
+\band{Details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Terminal} & \np{हिसाब मिलाउने काउन्टरको कोड।} & \textcolor{sea}{POS1}\\[3pt]
+\textbf{Cashier} & \np{नगदको जिम्मा लिने कर्मचारी।} & \textcolor{sea}{Nima}\\[3pt]
+\textbf{Opening float} & \np{पहिलो बिक्रीअघि गनेको खुद्रा रकम।} & \textcolor{sea}{2000}\\[3pt]
+\textbf{Cash receipts} & \np{यस सत्रमा नगदमै उठेको पुष्टि भएको बिक्री रकम।} & \textcolor{sea}{0}\\[3pt]
+\textbf{Refunds} & \np{ग्राहकलाई नगदमै फिर्ता दिएको रकम।} & \textcolor{sea}{0}\\[3pt]
+\textbf{Drops} & \np{सुरक्षित ठाउँमा राख्न काउन्टरबाट निकालेको रकम।} & \textcolor{sea}{0}\\[3pt]
+\textbf{Counted NPR} & \np{गनिएका सबै नोट र सिक्काको कुल मूल्य।} & \textcolor{sea}{2000}\\[3pt]
+\textbf{Variance} & \np{गनेकोबाट हुनुपर्ने नगद घटाउनुहोस्। सुरुको रकम र प्राप्तिको योगबाट फिर्ता र निकासा घटाउँदा हुनुपर्ने नगद आउँछ।} & \textcolor{sea}{0}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Entries}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Denomination} & \np{एउटा नोट वा सिक्कामा लेखिएको मूल्य।} & \textcolor{sea}{500}\\[3pt]
+\textbf{Count} & \np{त्यो मूल्यका नोट वा सिक्काको सङ्ख्या।} & \textcolor{sea}{4}\\[3pt]
+\textbf{Value NPR} & \np{अङ्कित मूल्य र सङ्ख्याको गुणनफल।} & \textcolor{sea}{2000}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Check the example}\textbf{Example serial S01.} NPR 500 \np{का} 4 \np{नोट सुरुको} NPR 2000 \np{सँग मिल्छन्।}
+\clearpage\titleline{P15  /  Petty cash voucher}\par \textbf{Custodian}\quad \np{रसिद जोड्नुहोस्। तिर्नुअघि रकमअनुसार स्वीकृति लिनुहोस्। प्रापकको हस्ताक्षर लिएर नगद गन्नुहोस्।}\footnote{PC01 \npnote{लाई} Box 1 \npnote{मा एक पटक लेख्नुहोस्। स्वीकृत रकम स्रोत खाताबाट स्थानान्तरण गरी कोष भर्नुहोस्।}}
+\band{Details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Cashbox} & \np{भुक्तानी दिने सानो नगद कोष।} & \textcolor{sea}{Box 1}\\[3pt]
+\textbf{Department} & \np{खर्च लेखिने विभाग।} & \textcolor{sea}{Cutting}\\[3pt]
+\textbf{Payee} & \np{रकम पाउने व्यक्ति वा व्यवसाय।} & \textcolor{sea}{Mina}\\[3pt]
+\textbf{Requested by} & \np{खर्च फिर्ता वा भुक्तानी माग्ने कर्मचारी।} & \textcolor{sea}{Mina}\\[3pt]
+\textbf{Receipt} & \np{संलग्न प्रमाणसँग मिल्ने रसिद नम्बर।} & \textcolor{sea}{R53}\\[3pt]
+\textbf{Approver} & \np{उक्त रकम स्वीकृत गर्न अधिकार पाएको स्वतन्त्र जाँचकर्ता।} & \textcolor{sea}{Asha}\\[3pt]
+\textbf{Opening NPR} & \np{तिर्नुभन्दा ठीक अघिको उपलब्ध नगद।} & \textcolor{sea}{1000}\\[3pt]
+\textbf{Closing NPR} & \np{सुरुको नगदबाट तिरिएका सबै पङ्क्तिको योग घटाउनुहोस्।} & \textcolor{sea}{880}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Entries}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Purpose} & \np{के किनियो र किन आवश्यक थियो भन्ने विवरण।} & \textcolor{sea}{Local courier}\\[3pt]
+\textbf{Category} & \np{प्रतिवेदनमा प्रयोग हुने स्वीकृत खर्च समूह।} & \textcolor{sea}{Postage}\\[3pt]
+\textbf{Job} & \np{एउटै काममा खर्च लागे सम्बन्धित कार्यादेश।} & \textcolor{sea}{J01}\\[3pt]
+\textbf{NPR} & \np{यो खर्चको रकम रुपैयाँमा।} & \textcolor{sea}{120}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Check the example}\textbf{Example serial PC01.} NPR 1000 \np{बाट} NPR 120 \np{तिर्दा बाकसमा} NPR 880 \np{बाँकी रहन्छ।}
+\clearpage\titleline{P16  /  Maintenance work order}\par \textbf{Technician}\quad \np{मेसिन रोकिएको र प्राविधिकले काम गरेको समय छुट्याउनुहोस्। हरेक काम अलग लेख्नुहोस्। पार्टपुर्जा स्वीकृत निकासासँग जोड्नुहोस्।}\footnote{\npnote{मेसिन} 30 \npnote{मिनेट रोकियो। श्रम} 20 \npnote{मिनेट लाग्यो। नियोजित काम तालिकासँग जोडेर पुनः सञ्चालनको स्वीकृति लिनुहोस्।}}
+\band{Details}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Asset} & \np{कारखानाको सम्पत्ति सूचीमा भएको उपकरण कोड।} & \textcolor{sea}{CUT1}\\[3pt]
+\textbf{Type} & \np{खराबी सुधार, रोकथाम वा आकस्मिक मर्मत छान्नुहोस्।} & \textcolor{sea}{Corrective}\\[3pt]
+\textbf{Reported} & \np{समस्या जानकारी दिएको मिति र समय।} & \textcolor{sea}{16:30}\\[3pt]
+\textbf{Restored} & \np{सेवा फेरि सुरु भएको मिति र समय। नचलेसम्म खाली राख्नुहोस्।} & \textcolor{sea}{17:00}\\[3pt]
+\textbf{Fault} & \np{देखिएको समस्या वा निर्धारित काम।} & \textcolor{sea}{Loose guide}\\[3pt]
+\textbf{Action} & \np{गरेको काम र परीक्षणको नतिजा।} & \textcolor{sea}{Guide aligned}\\[3pt]
+\textbf{Accepted by} & \np{उपकरण फेरि चलाउन अनुमति दिने व्यक्ति।} & \textcolor{sea}{Asha}\\[3pt]
+\textbf{Next review} & \np{आवश्यक भए अर्को निरीक्षणको मिति।} & \textcolor{sea}{2026-12-21}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Entries}{\small\renewcommand{\arraystretch}{1.23}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{33mm}@{}}\toprule\textbf{Field} & \textbf{Meaning and checks} & \textbf{Example}\\\midrule
+\textbf{Technician} & \np{यो मर्मत गर्ने प्राविधिक।} & \textcolor{sea}{Hari}\\[3pt]
+\textbf{Start} & \np{प्राविधिकले काम थालेको समय।} & \textcolor{sea}{16:35}\\[3pt]
+\textbf{End} & \np{काम सकेको समय। पछिको प्रतीक्षा नजोड्नुहोस्।} & \textcolor{sea}{16:55}\\[3pt]
+\textbf{Spare} & \np{प्रयोग भएको नयाँ पार्टपुर्जा भए उल्लेख गर्नुहोस्।} & \textcolor{sea}{None}\\[3pt]
+\textbf{MRN} & \np{पार्टपुर्जा निकासाको आधार बनेको माग पुर्जा।} & \textcolor{sea}{Nil}\\[3pt]
+\textbf{Qty} & \np{निकासाबाट फिर्ता घटाएको परिमाण। पार्टपुर्जा नलागे शून्य।} & \textcolor{sea}{0}\\[3pt]
+\bottomrule\end{tabularx}}\par
+\band{Check the example}\textbf{Example serial WO01.} \np{उपकरण} 30 \np{मिनेट अनुपलब्ध थियो। प्राविधिकले} 20 \np{मिनेट काम गरे।}
+\end{document}

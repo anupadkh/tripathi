@@ -1,0 +1,618 @@
+﻿Enterprise Operations Digitization Blueprint: Manpower, Cash, Store, and Maintenance
+This report provides a complete operational and technical blueprint for digitizing a large-scale manufacturing enterprise across four core pillars: Manpower, Cash, Store, and Maintenance. It opens with a concise background overview and a formal System Requirements Document (SRD), then defines standardized manual form designs, a normalized relational database schema mapped to role-specific user forms and field hardware (biometric attendance terminals, thermal barcode printers, scanners, and Android POS devices), end-to-end business flows, and a dual technical-software and business architecture.
+Because specific corporate headcount, site count, and product line figures were not supplied in your query, this blueprint uses a flexible polyurethane (PU) slabstock foam manufacturing plant in Nepal as its working reference model, with hardware pricing, digital payment rails, and power-resilience guidance reflecting the Nepali market as of 2026. All core forms, relational tables, and workflows are modular and apply directly to any multi-shift manufacturing company managing raw materials, petty cash, shift labor, and industrial machinery.
+General Overview and Background
+Large manufacturing operations generate continuous, high-frequency handoffs across people, money, materials, and machinery. When those handoffs rely on disconnected paper registers and end-of-month spreadsheets, four structural failure modes emerge: attendance records lag behind payroll cutoffs, store ledgers drift away from physical bin balances, supplier invoices are paid without verifying what actually arrived at the dock, and equipment breakdowns are logged days after repairs finish. Digitizing these four domains into a unified operational platform eliminates transcription delays while preserving paper-ready fallback forms for dock checks, power outages, and audit signatures.
+In a Nepali manufacturing context—particularly one handling bulk chemical inputs such as polyether polyol, polymer polyol (POP), toluene diisocyanate (TDI 80/20), catalysts, and blowing agents—three local realities shape system design1. First, power fluctuations and intermittent connectivity mean attendance devices, label printers, and POS counters require battery backup or UPS protection and push-based or offline-tolerant sync1. Second, human resources and accounting workflows benefit from dual Bikram Sambat (BS) and Gregorian (AD) date support alongside Nepal-standard payment infrastructure such as Fonepay interoperable QR and IRD e-billing readiness1. Third, enforcing segregation of duties—separating whoever requests materials, counts stock, updates the ledger, and authorizes cash—provides basic internal control against shrinkage and unapproved spending9.
+System Requirements Document
+The System Requirements Document establishes the functional scope, non-functional guardrails, and field hardware baseline required to connect shop-floor activity to a central operational database.
+Functional Requirements
+
+
+Module
+	Requirement ID
+	Core Functional Capability
+	Primary Hardware / Integration
+	Manpower
+	FR-MP-01
+	Capture employee check-in, check-out, and shift breaks across multi-shift schedules with duplicate-punch protection and overtime calculation.
+	ZKTeco biometric terminals (ADMS / PushSDK)1
+	Manpower
+	FR-MP-02
+	Map 6-digit device user IDs directly to HR employee codes, supporting both BS and AD date conventions and multi-branch assignments.
+	Cloud HRMS / central Postgres API1
+	Manpower
+	FR-MP-03
+	Manage leave requests, shift rosters, contractor headcounts, and attendance exception overrides with supervisor audit trails.
+	Web / mobile manager portal
+	Cash
+	FR-CS-01
+	Record factory-outlet/direct sales, generate serialized receipts, and track daily opening float, cash drops, and drawer variance.
+	Touch or handheld Android POS + cash drawer11
+	Cash
+	FR-CS-02
+	Accept digital payments via static QR for counter collections and per-transaction Dynamic QR tied to specific invoice references.
+	Fonepay Business / Dynamic QR API8
+	Cash
+	FR-CS-03
+	Digitize petty cash voucher entry, imprest replenishment, multi-tier approval thresholds, and receipt attachment uploads.
+	Web form / mobile camera upload
+	Store
+	FR-ST-01
+	Enforce three-way matching linking Purchase Orders (PO), Goods Received Notes (GRN), and supplier invoices prior to payment release.
+	Barcode scanner + desktop / tablet dock terminal15
+	Store
+	FR-ST-02
+	Maintain real-time stock ledger balances alongside physical bin-level quantities, batch/lot numbers, expiry dates, and quarantine HOLD statuses.
+	Thermal barcode label printer + 1D/2D scanner9
+	Store
+	FR-ST-03
+	Process Material Requisition Notes (MRN), partial issues, department transfers, returns, and returnable/non-returnable Gate Passes.
+	Handheld scanner / security gate tablet21
+	Store
+	FR-ST-04
+	Log chemical raw material receipts and slabstock production batch logs (polyol, TDI index, density, cream/rise/cure times) for yield tracking.
+	Weighing scale entry / production floor tablet2
+	Maintenance
+	FR-MN-01
+	Issue Corrective, Preventive (PM), and Emergency Work Orders linked to unique asset codes, technicians, and timestamps.
+	Mobile CMMS view / shop-floor tablet25
+	Maintenance
+	FR-MN-02
+	Deduct spare parts directly from Store via linked MRN/work-order references and record client/supervisor completion approval.
+	Store issue desk / barcode scanner25
+	Maintenance
+	FR-MN-03
+	Auto-compute MTBF, MTTR, Asset Availability, PM Compliance, Planned Maintenance %, and overdue PM aging alerts.
+	BI / executive dashboard26
+	Non-Functional Requirements
+The platform must meet four operational resilience, security, and usability guardrails before rollout:
+* Availability and Offline Tolerance: Cloud production services should maintain continuous availability with automated daily backups (minimum 7-day retention) rather than free-tier auto-pausing databases29. Attendance terminals must store transactions locally in onboard flash memory (50,000–200,000 records depending on model) during internet outages and push queued logs upon reconnection1.
+* Security and Access Control: Every biometric terminal requires replacing box-default admin credentials, assigning a static LAN IP, and permitting outbound HTTPS (port 443) to the backend endpoint1. Database access must enforce role-based access control (RBAC) and row-level security (RLS) so storekeepers, cashiers, technicians, and executives see only authorized records31.
+* Auditability and Immutability: Stock movements, GRN numbers, gate passes, petty cash vouchers, and work orders must use sequential, non-reusable identifiers16. Corrections must be recorded as appended adjustment rows referencing an approval ID rather than overwriting historical balances9.
+* Environmental and Power Resilience: Every biometric unit, router, and POS counter in Nepal should operate behind a surge protector and UPS (for example, a 650VA unit priced around NPR 4,800 at Nepali retail) to prevent data corruption or missed shift punches during grid dips1.
+Nepal Hardware Procurement Baseline (2026)
+Hardware pricing varies by retailer, stock availability, and warranty terms; the table below summarizes representative 2026 Nepali retail vendor listings and technical capabilities.
+
+
+Category
+	Representative Model
+	Key Specs / Capabilities
+	Indicative Price (NPR)
+	Best Deployment Location
+	Biometric Attendance
+	ZKTeco K406
+	500 fingerprint/card, 80,000 logs, 2.8" TFT, lock/bell interface
+	13,600 – 16,5006
+	Small office / satellite store (≤500 staff)36
+	Biometric Attendance
+	ZKTeco K40 Pro10
+	3,000 users/finger/card/PIN, 200,000 logs, TCP/IP + ADMS push, battery backup
+	11,500 – 19,60037
+	Main factory gate / shift floors10
+	Face + Finger Terminal
+	ZKTeco SenseFace 2A / 3A5
+	Touchless face + finger + RFID; 3–4 hr backup battery; 3A water resistant
+	17,936 – 23,7005
+	High-traffic chemical/dusty factory gates5
+	High-Cap Face Terminal
+	ZKTeco MB2000 / SpeedFace-V4L-Pro35
+	Multi-biometric identification and door access control
+	25,500 – 35,55035
+	Restricted chemical store / executive block
+	Thermal Label Printer
+	x-Lab XBLP-409B / XBLP-365T7
+	203 DPI, 127 mm/s, direct thermal, 80–82 mm media
+	11,350 – 15,5007
+	Receiving dock / bin labeling
+	Heavy-Duty Label Printer
+	Zebra ZD230TA / TSC TE24420
+	4" width, 203 DPI, thermal transfer + direct thermal (ZD230TA is USB-only, tear-off)
+	24,499 – 30,70020
+	Durable asset/chemical drum tags
+	Barcode Scanner
+	XBS-763L / Desktop 1D–2D Wired7
+	Handheld 1D wired (5,500) or hands-free desktop 1D/2D (6,440–15,000)
+	5,500 – 15,0007
+	Store counter & dispatch desk
+	Android Handheld POS
+	Sunmi 4G 5.5" / Generic 5.5"–6.5"11
+	Android terminal, built-in printer/camera, optional 1D/NFC
+	27,370 – 36,57012
+	Mobile gate pass / field dispatch / cash van
+	Desktop Touch POS
+	Single / Dual Screen i5–i7 Touch12
+	15.6" touch (optional 11.6"–12" customer screen), SSD
+	50,370 – 76,82012
+	Factory sales outlet / main cash counter
+	Cash Drawer
+	Automatic Drawer (7 Note + 5 Coin)12
+	Triggered via POS/receipt printer kick-out
+	5,960 – 10,00012
+	Main cash counter
+	Older Sunmi V2 listings in Nepal reference Android 6.041; confirm OS version, battery health, and SDK compatibility with your chosen software vendor before bulk purchasing.
+Manual Form Designs and Field Specifications
+Even in a heavily digitized factory, standardized manual forms remain essential for physical verification, supplier sign-offs, ISO 9001-aligned documented evidence (verification of externally provided products and control of nonconforming outputs), and outage fallback17. Below are eight copy-ready form specifications synthesized from standard manufacturing and warehousing templates, detailing the exact header fields, line-item columns, and sign-off blocks required before digital entry.
+1. Goods Received Note (GRN)
+The GRN is created by the buyer at the receiving dock and serves as independently verified proof of physical arrival—distinct from the supplier's delivery note (which is a claim) and the Purchase Order (which records what was requested)15. It is the third document in three-way invoice matching15.
+
+
+Section
+	Required Fields
+	Document Header
+	Sequential GRN Number; Receipt Date & Time; Receiving Location / Warehouse; Purchase Order (PO) Number & PO Date; Supplier Name, Address & Contact; Supplier Delivery Note / Consignment No.; Carrier / Haulier Name & Vehicle No.; Receiver Name15
+	Packaging & Docs Check
+	Number of Packages; Package Type; Seal/Package Condition; Attachments Collected (Safety Data Sheets, Certificates of Conformity, Test Certificates, Manuals)16
+	Line-Item Table
+	SKU / Part Code; Item Description; Unit of Measure (matching PO unit); Batch / Lot / Serial No.; Expiry Date (if applicable); Qty Ordered; Qty Received (Physical Count); Qty Accepted; Qty Rejected; Variance (Short / Over / Backorder Qty); Condition Status (OK, Damaged, Short, Over); Quarantine / Put-Away Bin Location; Discrepancy Notes & Action Taken15
+	Sign-Off Block
+	Prepared / Checked By (Name, Signature, Date); Supplier Representative / Driver (Name, Signature, Date); Quality Inspector (if held for inspection); Authorized Receiver / Accounts Release Approval16
+	2. Bin Card and Stock Card Comparison
+Warehouses separate physical shelf control from item-level costing using two complementary cards9. One SKU stored across three physical bins requires three bin cards but only one stock card9.
+
+
+Field Group
+	Bin Card (Attached to Physical Shelf/Bin)
+	Stock Card / Stores Ledger (Central / Costing Record)
+	Primary Scope
+	One item, one bin/rack location, one stock status (USABLE vs. HOLD)19
+	One SKU across warehouse(s), tracking both quantities and valuation9
+	Header Fields
+	Item Code & Description; Unit of Measure; Bin / Rack / Shelf Code; Min, Max & Reorder Level; Card Sequence No.; Opening Balance Brought Forward19
+	Item Name & SKU; Unit of Measure; Reorder Point & Reorder Qty; Storage Location(s); Costing Method Reference9
+	Movement Table
+	Sequence No.; Actual Movement Date/Time & Entry Time; Movement Type; Source Document No. (GRN / MRN / Transfer / Return); Counterparty / Dept; Qty In; Qty Out (never both on one line); Calculated Running Balance; Recorder Initials & Signature19
+	Date; Reference Doc No.; Description (Supplier/Dept); In Qty; Out Qty; Unit Cost (optional/advanced); Running Balance; Adjustment Remarks9
+	Exception Rule
+	Never erase or overwrite errors; append an adjustment line with reviewer approval and physical count ref9.
+	Reconcile monthly/on cycle counts against bin cards and physical shelves9.
+	3. Material Requisition Note (MRN)
+The MRN authorizes the release of raw materials, consumables, or spare parts from Store to an internal department or production batch19. It is distinct from the Bin Card, which records the resulting physical deduction19.
+* Header: Sequential MRN No.; Request Date & Time; Requesting Department / Cost Center; Linked Production Batch ID or Maintenance Work Order No.; Required-By Date; Priority (Routine / Urgent).
+* Line-Item Table: Line No.; Item Code / SKU; Description; Unit of Measure; Qty Requested; Qty Actually Issued (entered by storekeeper—never post requested qty as issued34); Source Bin No.; Remarks.
+* Sign-Off Block: Requested By (Name, Signature, Date); Approved / Instructed By (Department Head / HOD); Issued By (Storekeeper); Received By (Line Operator / Technician)23.
+4. Gate Pass (Returnable and Non-Returnable)
+Used by factory security to control outbound materials, samples, scrap, finished foam blocks, or machinery sent out for external calibration/repair22.
+* Header: Company Name & Address; Sequential Gate Pass No.; Date & Time Out; Pass Type Checkbox (RETURNABLE / NON-RETURNABLE); If Returnable: Expected Return Date & Actual Return Date; Linked Invoice / Delivery Challan / Work Order Ref22.
+* Party Details: FROM (Department / Plant, Name, Phone); TO (Recipient / Vendor Name, Address, Phone); Vehicle No. & Driver Name; Purpose of Removal22.
+* Line-Item Table: S. No.; Details / Description of Items; Unit; Quantity; Remarks / Serial No.22.
+* Sign-Off Block: Requested By; Authorized By (Manager/Store Head); Material Taken By (Carrier/Recipient); Security Gate Seal, Out-Time Verification & Signature (plus Security In-Time signature upon return for returnable passes)22.
+5. Maintenance Work Order
+Captures corrective breakdowns, scheduled preventive maintenance (PM), and emergency repairs, feeding MTBF, MTTR, and spare-parts costing25.
+* Header: Project / Plant; Sequential Work Order Ref No.; Date; System / Line; Status Flag (New / Follow-up); Maintenance Type (Corrective / Preventive / Emergency); Scope (Under Scope / Out of Scope); Asset Location; Asset Code; Complaint / Visit No.25.
+* Failure & Execution Details: Issue / Symptom Description; Action Taken; Remarks; Failure Timestamp (Downtime Start) & Restored Timestamp (Downtime End)25; Work Status (Completed / Pending)25; Maintenance In-Charge Sign-off.
+* Technical Team Details: Technician Name; Profession / Trade; Time From; Time To; Active Repair Hours; Signature25.
+* Spare Parts Used Table: Linked MRN No.; Part Code; Spare Parts Specifications; Quantity Issued & Returned25.
+* Completion Approval: Client / Production Supervisor Name, Date, Contact No., Signature, Comments25.
+6. Petty Cash Voucher
+Controls small, immediate operational disbursements (local hardware runs, tea/refreshments, emergency fasteners, courier charges) before ledger posting.
+* Header: Sequential Voucher No.; Voucher Date; Cost Center / Department; Payee Name (who receives payment)47; Currency (NPR).
+* Line-Item Table: Expense Category / GL Code; Item / Purchase Description; Receipt / Bill Attached? (Yes/No + Bill No.); Amount47.
+* Totals & Sign-Off: Total Amount (in figures and words)47; Requested By; Approved By (Manager / Accounts); Disbursed By (Cashier); Received By (Payee Signature & Date).
+7. Delivery Challan
+Accompanies dispatched finished goods or inter-branch transfers when goods move prior to or separately from a final tax invoice.
+* Header: Company Name, Address & PAN/VAT No.; Challan No. & Date; Reference Order / PO No.; Mode of Transport & Vehicle No.48.
+* Shipping Details: Consignor (Dispatch Site) and Consignee (Customer / Receiving Branch Name, Address, Contact)48.
+* Line-Item Table: S. No.; Item Description; HSN Code48; Unit; Quantity Dispatched; Number of Bundles / Blocks / Rolls; Remarks.
+* Sign-Off Block: Prepared By; Security Gate Pass Ref; Driver Signature; Consignee Receipt Acknowledgment & Stamp.
+8. Polyurethane (PU) Foam Production / Batch Log
+No standardized third-party printable PU foam log template was found in public template repositories; therefore, the field design below is synthesized directly from technical flexible slabstock foaming chemistry and equipment guidelines2. One-step continuous slabstock foaming reacts polyether polyol with toluene diisocyanate (TDI 80/20) alongside water (chemical blowing agent) and optional methylene chloride (physical blowing agent), forming foam that rises rapidly and requires controlled curing before trimming2.
+In chemical balancing, the exothermic gelation reaction is    and the endothermic blowing reaction is   3. Standard TDI 80/20 dosage per 100 parts of polyol follows the guideline formula published by Sabtech24:
+  
+
+Embedding this calculation (where 48.3 corresponds to the NCO % factor for TDI 80/20) lets the system automatically flag variance between recipe targets and actual metered chemical draw24.
+* Header: Batch / Run ID; Date & Shift; Production Line / Foaming Machine ID; Target Grade & Density (kg/m³)24; Ambient Temp (°C, target 23 ± 1°C) & Relative Humidity (%, target ~50%)24; Operator & QC Chemist.
+* Chemical Metering & Formulation (pphp & kg/min): Polyether Triol (e.g., MW 3000)2; Polymer Polyol / POP (rigidity/load)3; Filler Powder (if used, typically ≤30% PPG)3; Water (chemical blowing)2; Methylene Chloride / MC (physical blowing)3; Silicone Stabilizer (typically 1–2%)3; Amine Catalyst (e.g., A33 / TEDA)2; Organotin Catalyst (e.g., T9 / stannous octoate or DBTDL)2; TDI 80/20 Dosage & TDI Index (typical 98–104 for low-smoke/slabstock stability)2; Pigment/Additive; Raw Material Temp (target 22–25°C)3; Air Nucleation Flow (target 100–150 L/h)3.
+* Machine & Reaction Kinetics: Mixing Head Speed (4,000–6,000 RPM)3; Conveyor Inclination Angle (4°–9°) & Belt Speed (1.5–3.0 m/min)2; Distance to Whitening Line (30–60 cm)2; Cream Time (5–10 s)3; Rise Time (40–80 s) / Total Foaming Time (80–160 s)2; Peak Core Exotherm Temp (°C)49.
+* Curing, Yield & Defect Log: Block/Bun ID & Dimensions (L × W × H); Stabilization Hold Start & Minimum Cure Release Time (3–6 hr room temp cure / 24–72 hr stabilization before slicing/trimming)3; Measured Density vs. Target; Defect Check (Scorching, Cracks, Shrinkage, Closed Cells)3; Trim/Scrap Weight (kg); Net Good Block Weight (kg).
+Database Schema Design
+The schema below uses normalized PostgreSQL tables designed to run on Supabase Postgres or an equivalent self-hosted Postgres instance32. Primary keys (PK) use UUIDs or BIGSERIAL integers alongside human-readable sequential business numbers (e.g., GRN-0231, WO-1042) for audit integrity and printed barcodes.
+Manpower Tables
+
+
+Table Name
+	Primary Key
+	Key Columns & Foreign Keys
+	Purpose & Constraints
+	departments
+	dept_id
+	dept_code (UNIQUE), name, cost_center_code, hod_employee_id
+	Maps organizational units for MRN, payroll, and petty cash costing.
+	employees
+	employee_id
+	emp_code (VARCHAR(6), UNIQUE), full_name, dept_id (FK), role_title, shift_id (FK), employment_type (PERM/CONT), base_pay_npr, status
+	emp_code matches the 6-digit ID enrolled on ZKTeco terminals for auto-linking1.
+	shifts
+	shift_id
+	shift_name, start_time, end_time, grace_minutes, crosses_midnight (BOOL)
+	Defines factory day/night rotations and late-arrival rules.
+	biometric_devices
+	device_id
+	serial_number (UNIQUE), device_name, model, location, static_ip, default_shift_id (FK), last_heartbeat_at, is_active
+	Tracks ZKTeco terminals pushing via ADMS / PushSDK1.
+	attendance_logs
+	log_id
+	device_id (FK), emp_code, punched_at (TIMESTAMPTZ), verify_mode (FACE/FINGER/CARD/PIN), punch_state (IN/OUT/BREAK), raw_payload (JSONB), synced_at
+	Immutable raw punch ledger; UNIQUE index on (device_id, emp_code, punched_at) prevents duplicate sync entries.
+	daily_attendance
+	daily_id
+	employee_id (FK), work_date_ad, work_date_bs, shift_id (FK), first_in, last_out, worked_hours, overtime_hours, status (P/A/L/HD), approved_by (FK)
+	Aggregated shift record exported to payroll.
+	Cash and Sales Tables
+
+
+Table Name
+	Primary Key
+	Key Columns & Foreign Keys
+	Purpose & Constraints
+	pos_terminals
+	terminal_id
+	terminal_code (UNIQUE), location, hardware_type (DESKTOP/HANDHELD), assigned_cashier_id (FK)
+	Registers physical POS counters and handheld Android units11.
+	pos_sessions
+	session_id
+	terminal_id (FK), cashier_id (FK), opened_at, closed_at, opening_float_npr, expected_cash_npr, counted_cash_npr, variance_npr, status
+	Enforces blind end-of-shift cash counts and variance tracking.
+	sales_invoices
+	invoice_id
+	invoice_no (UNIQUE), session_id (FK), customer_id, subtotal_npr, vat_13_npr, total_npr, payment_method (CASH/FONEPAY_QR/MIXED/CREDIT), ird_sync_status
+	Tracks outlet sales with 13% VAT separation and Nepal IRD e-billing status6.
+	payment_transactions
+	txn_id
+	invoice_id (FK), gateway (FONEPAY_STATIC/FONEPAY_DYNAMIC/CASH), prn_ref (UNIQUE), qr_payload, amount_npr, status (PENDING/PAID/EXPIRED/FAILED), confirmed_at
+	Stores Dynamic QR per-bill confirmation references from Fonepay13.
+	petty_cash_vouchers
+	voucher_id
+	voucher_no (UNIQUE), dept_id (FK), requested_by (FK), payee_name, expense_category, description, amount_npr, receipt_url, approved_by (FK), disbursed_by (FK), status
+	Full audit trail for petty cash disbursements with photo attachment47.
+	Store, Inventory, and Production Tables
+
+
+Table Name
+	Primary Key
+	Key Columns & Foreign Keys
+	Purpose & Constraints
+	items
+	item_id
+	sku (UNIQUE), name, category (CHEMICAL/PACKAGING/SPARE/FG/CONSUMABLE), uom, reorder_point, min_level, max_level, track_batch (BOOL), hsn_code
+	Master item catalog serving both raw materials, spares, and finished foam18.
+	bins
+	bin_id
+	bin_code (UNIQUE), warehouse_zone, rack_shelf, stock_status (USABLE/QUARANTINE_HOLD)
+	Physical storage locations keeping usable stock separated from held/rejected goods18.
+	purchase_orders
+	po_id
+	po_no (UNIQUE), supplier_id, po_date, status (OPEN/PARTIAL/CLOSED), total_amount_npr, created_by (FK)
+	Purchase order header for three-way matching15.
+	po_lines
+	po_line_id
+	po_id (FK), item_id (FK), qty_ordered, unit_price_npr, qty_accepted_to_date
+	Tracks open/backordered balances across partial deliveries16.
+	grns / grn_lines
+	grn_id / grn_line_id
+	grn_no (UNIQUE), po_id (FK), delivery_note_no, carrier, received_by (FK), sds_collected (BOOL); line cols: item_id, batch_no, expiry_date, qty_received, qty_accepted, qty_rejected, condition, bin_id (FK), photo_url
+	Immutable receiving verification; qty_rejected never increments USABLE stock18.
+	stock_ledger
+	event_id
+	item_id (FK), bin_id (FK), doc_type (GRN/MRN/ADJ/PROD_IN/PROD_OUT/RET), doc_ref_no, qty_in, qty_out, running_bin_balance, unit_cost_npr, event_time, recorded_by (FK)
+	Single source of truth mirroring Bin Card + Stock Card; CHECK constraint enforces ((qty_in > 0 AND qty_out = 0) OR (qty_out > 0 AND qty_in = 0))9.
+	mrns / mrn_lines
+	mrn_id / mrn_line_id
+	mrn_no (UNIQUE), dept_id (FK), linked_wo_id (FK, null), linked_batch_id (FK, null), requested_by, approved_by, issued_by, received_by; line cols: item_id, qty_requested, qty_issued, bin_id
+	Authorizes and logs stock issues without conflating requested vs. issued counts19.
+	gate_passes / gate_pass_lines
+	pass_id / line_id
+	pass_no (UNIQUE), pass_type (RETURNABLE/NON_RETURNABLE), from_dept, to_party, vehicle_no, expected_return_date, actual_return_date, security_out_by, security_in_by, status
+	Controls physical outbound/returnable plant movements22.
+	foam_batches
+	batch_id
+	batch_code (UNIQUE), run_date, machine_id, target_density_kgm3, polyol_kg, pop_kg, water_kg, mc_kg, silicone_kg, amine_kg, tin_kg, tdi_kg, tdi_index, cream_time_s, rise_time_s, measured_density_kgm3, cure_ready_at, scrap_kg, good_output_kg
+	Links chemical formulation consumption to finished slabstock blocks2.
+	Maintenance and Security Tables
+
+
+Table Name
+	Primary Key
+	Key Columns & Foreign Keys
+	Purpose & Constraints
+	assets
+	asset_id
+	asset_code (UNIQUE), asset_name, location, criticality (A/B/C), replacement_value_npr, duty_type (CONT/STANDBY), status
+	Master equipment registry enabling RAV % and critical-asset MTBF filtering46.
+	pm_schedules
+	pm_id
+	asset_id (FK), task_title, interval_days, tolerance_days (10% rule26), next_due_date, checklist_json
+	Generates scheduled Preventive Maintenance work orders automatically.
+	work_orders
+	wo_id
+	wo_no (UNIQUE), asset_id (FK), pm_id (FK, null), wo_type (CORRECTIVE/PREVENTIVE/EMERGENCY), failure_detected_at, restored_at, active_repair_hours, issue_desc, action_taken, status, supervisor_approved_by
+	Tracks repair lifecycle and feeds MTBF/MTTR/Availability metrics25.
+	wo_technicians / wo_parts
+	composite / wo_part_id
+	Technician assignment hours (from_time, to_time) and spare-part quantities linked to mrn_line_id (FK)
+	Measures technician wrench time and maintenance part costs25.
+	audit_log
+	audit_id
+	table_name, record_id, action (INSERT/UPDATE/DELETE), old_data (JSONB), new_data (JSONB), actor_id, created_at
+	Append-only governance log for financial, store, and attendance overrides.
+	Role-Specific User Forms and Device Assignment
+Different roles interact with constrained UI views—preventing cross-department tampering while matching device ergonomics to the shop floor.
+
+
+User Role
+	Assigned Forms / Screens
+	Primary Input Device
+	Key Permission Boundary
+	Factory Worker / Staff
+	Biometric Punch (no login screen)
+	ZKTeco K40 Pro / SenseFace 2A/3A10
+	Punch-in/out only; cannot view or alter logs.
+	Security Guard
+	Gate Pass Out/In Verification, Delivery Vehicle Log
+	Rugged Android Handheld POS / Tablet12
+	Read approved Gate Passes; stamp actual out/in times & seals22.
+	Dock Receiver / Storekeeper
+	GRN Entry, Label Print, Bin Put-Away, MRN Issue
+	Desktop PC + Thermal Label Printer + 1D/2D Scanner7
+	Post movements tied to PO/MRN; cannot approve own adjustments or delete ledger rows9.
+	QC Chemist / Lab Tech
+	GRN Inspection Release/Reject, Foam Batch Log
+	Industrial Tablet
+	Move stock between QUARANTINE_HOLD and USABLE; log density & cure checks18.
+	Maintenance Technician
+	Assigned Work Orders, Spare Parts MRN Request, PM Checklist
+	Mobile App / Shop-Floor Tablet26
+	Update repair logs & request parts; cannot close out supervisor verification25.
+	Cashier / Sales Desk
+	POS Billing, Dynamic QR Display, Petty Cash Entry, Shift Close
+	Dual/Single Screen Touch POS + Cash Drawer + Fonepay QR8
+	Process sales and vouchers within threshold; cannot edit historical invoices.
+	Accounts / Finance
+	Three-Way Match Approval, Petty Cash Approval, Bank QR Recon
+	Desktop Web App
+	Approve supplier invoices only when PO = GRN Accepted = Invoice15.
+	HR / Payroll Officer
+	Shift Roster, Attendance Exception Approval, Payroll Export
+	Desktop Web App
+	Approve manual punch corrections (with audit reason) and run payroll1.
+	Plant Head / Director
+	Executive KPI Dashboard (MTBF, MTTR, Stock, Cash, Attendance)
+	Desktop / Mobile Read-Only BI View27
+	Full read access + high-value override approvals; no routine transactional entry.
+	End-to-End Business Flows
+Each operational pillar operates as a closed-loop workflow with explicit control gates and mandatory document links.
+1. Manpower and Shift Attendance Flow
+1. Enrollment and Master Sync: HR creates the employee profile with a unique 6-digit emp_code and assigns a default shift and branch; the employee's fingerprint or face is enrolled on the assigned ZKTeco terminal using that exact 6-digit ID1.
+2. Real-Time Punch Capture: At shift start, break, and shift end, staff scan at the gate terminal. Under Push mode (ADMS / PushSDK), the device immediately sends the log over HTTPS to the central API; during power or internet outages, punches cache locally on flash memory and battery backup1.
+3. Shift Matching and Exception Flagging: The backend matches raw logs against shifts, identifies missing check-outs or late arrivals beyond grace minutes, and posts exceptions to the supervisor's daily review queue.
+4. Approval and Payroll Cut-Off: Supervisors verify overtime and approve justified exceptions (recorded with audit reason codes). At month end (BS or AD), locked daily_attendance totals export directly to payroll calculations1.
+2. Cash, Sales Collection, and Petty Cash Flow
+1. Shift Float Initialization: The cashier logs into the POS terminal, verifies the opening cash float, and opens a pos_session.
+2. Sale Execution and Payment: For each outlet or direct order, the cashier scans items or selects finished foam blocks. Cash payments trigger the automatic cash drawer12. Digital payments generate a unique Fonepay Dynamic QR containing the exact bill total; once the customer pays, real-time webhook/polling confirmation flips payment_transactions.status to PAID and issues the receipt13. Because Dynamic QR requires internet access, static QR stands serve as fallback during API or network downtime13.
+3. Petty Cash Imprest Disbursement: For urgent small purchases, the requester submits a Petty Cash Voucher with a receipt photo47. Vouchers below the manager threshold are approved by the department head; larger ones escalate to Accounts. The cashier disburses cash and logs the voucher against the imprest ledger.
+4. Blind Shift Reconciliation: At shift close, the cashier enters physical counted notes and coins without seeing expected system totals. Discrepancies automatically flag variance_npr for Accounts review alongside daily Fonepay bank settlement reports4.
+3. Store, Inventory, and Production Flow
+1. Purchase Requisition to PO: When a bin card/stock ledger hits its reorder_point, Store raises a purchase request, converted by Procurement into an approved Purchase Order (purchase_orders)21.
+2. Dock Arrival and GRN Inspection: Before unloading, the receiver matches the supplier's delivery note against the open PO, inspects seals, counts physically in PO units, collects Safety Data Sheets/test certificates, and records batch/serial numbers and photos16. Accepted units route to USABLE bins with freshly printed thermal barcode labels; damaged/short units route to QUARANTINE_HOLD and are flagged to the supplier the same day17.
+3. Three-Way Match and Payment Release: Accounts compares the PO price/qty, GRN qty_accepted, and Supplier Invoice before releasing payment—holding any invoice billed ahead of partial deliveries or against rejected quantities15.
+4. Material Requisition and Production Issue: Production or Maintenance submits an MRN; Store scans out the actual issued quantity (qty_issued), reducing the stock_ledger balance and updating the physical shelf bin reference21. For slabstock foaming, raw chemical draws feed foam_batches, where cured blocks (typically after 24–72 hours of stabilization52) are booked back into Finished Goods bins.
+5. Dispatch and Gate Pass Control: Finished goods ship with a Delivery Challan and Non-Returnable Gate Pass; repairable equipment leaves on a Returnable Gate Pass tracking expected return dates22. Security validates vehicle seals and quantities at the exit gate before logging release22.
+4. Maintenance and Asset Reliability Flow
+1. Trigger and Triage: Either a calendar-based pm_schedule automatically generates a Preventive Work Order, or an operator submits a Corrective/Emergency breakdown request naming the exact asset_code, location, and failure symptom25.
+2. Assignment and Parts Kitting: Maintenance In-Charge assigns technicians, prioritizes critical assets, and generates a linked MRN for required spare parts to reduce technician waiting time28.
+3. Execution and Restoration: Technicians perform isolation/lockout, diagnose, repair, and test. The system logs both failure_detected_at and restored_at (total downtime) separately from active_repair_hours (hands-on wrench time) so waiting-for-parts delays stay visible45.
+4. Supervisor Sign-Off and KPI Update: The Production Supervisor verifies equipment return-to-service and signs off the Work Order25. Completed records automatically refresh asset MTBF, MTTR, PM compliance (enforcing a strict ±10% interval window so late PMs are not falsely counted as compliant), and maintenance cost as a percentage of Replacement Asset Value (RAV)26.
+System Architecture: Technical Software and Business Layers
+Selecting the right software foundation determines total cost of ownership, offline resilience, and customization speed. Below is a 2026 platform comparison covering four widely used implementation paths.
+Software Stack Evaluation (2026)
+
+
+Platform Option
+	Pricing Model (2026)
+	Strengths for This Blueprint
+	Key Limitations / Caveats
+	Best Fit
+	ERPNext (Frappe Cloud or Self-Hosted)
+	Frappe Cloud Sites from $10/mo; dedicated VM Servers from $40/mo56
+	Complete open-source ERP covering HR, Accounting, Manufacturing, BOM, Store, Maintenance, and POS57.
+	Local partner ecosystem can be thinner than Odoo; requires Frappe/Python skills for custom biometric/PU log tuning57.
+	Integrated accounting + manufacturing ERP out of the box.
+	Supabase Postgres + Custom Frontend
+	Free $0 (pauses after 7d); Pro $25/mo (incl. $10 credit for 1 Micro 1 GB RAM, 8 GB DB, 100 GB files, 250 GB egress, daily backups)29
+	Full PostgreSQL relational control, native Row Level Security, Auth, Storage (photos/SDS), Realtime, Edge Functions31. Extra staging project adds ~$10/mo59.
+	Requires engineering effort to build UI screens, POS frontend, and ERP accounting rules from scratch.
+	Custom-built, high-control manufacturing apps with an in-house dev team.
+	NocoDB (Self-Hosted or Cloud)
+	Self-hosted Community: $0 forever (unlimited rows/seats, min 2 vCPU/2 GB, rec. 4 vCPU/8 GB RAM)32. Cloud Plus: $12/seat/mo (cap $108/mo unlimited seats, 50K rows); Business: $24/seat/mo (cap $216/mo, 300K rows, 10 external DBs)32.
+	Turns an existing PostgreSQL database into spreadsheet/grid/kanban/form views quickly; built-in REST API32.
+	Community edition uses Sustainable Use License 1.0 (fair-code, internal use only) and lacks SSO, audit logs, and dashboards60.
+	Paired on top of Supabase/Postgres as an admin/back-office data console.
+	Google AppSheet
+	Starter $5/user/mo; Core $10/user/mo ($3,600/yr for 30 users); Enterprise Plus $20/user/mo63
+	Fast mobile forms with offline sync directly on mobile devices.
+	Hard 2,500-row cap per AppSheet Database on Starter/Core (200K on Enterprise Plus); per-user cost scales steeply across large staff64.
+	Small field prototypes (<20 users) backed by external SQL/Sheets—not large-scale core ledgers.
+	Recommended Hybrid Technical Architecture
+For a large manufacturing company balancing rapid deployment, low recurring software cost, and data ownership, a five-layer technical architecture anchored on PostgreSQL (powering either ERPNext on a dedicated Frappe/VPS server, or Supabase Pro + custom web/mobile forms + NocoDB for back-office views) provides a scalable path forward:
+* Layer 1 — Edge & Hardware Ingestion: ZKTeco terminals connected via wired Ethernet (preferred over Wi-Fi for payroll-grade reliability1) with static LAN IPs behind a UPS, thermal barcode printers (USB/LAN), handheld 1D/2D scanners, Android handheld POS terminals, and desktop touch POS counters1.
+* Layer 2 — API Gateway & Protocol Adapters: A dedicated lightweight listener service parses ZKTeco ADMS/PushSDK HTTP POST payloads over port 443, deduplicates (device_id, emp_code, punched_at), and writes directly to attendance_logs1. Separate webhook/polling endpoints handle Fonepay Dynamic QR payment confirmations and bank reconciliation feeds13.
+* Layer 3 — Core Data & Transaction Layer: Managed PostgreSQL (Supabase Pro baseline starting at $25/month, upgrading compute from Micro 1 GB RAM to Small $5 extra or Medium $50 extra as concurrency grows29) enforcing foreign keys, stock-ledger CHECK constraints, Row Level Security (RLS), and append-only audit_log triggers31. Object storage holds GRN damage photos, SDS PDFs, and petty cash receipts17.
+* Layer 4 — Presentation & Role Apps: Responsive Progressive Web Apps (PWAs) with local offline queues for dock receivers, technicians, and security guards so transient plant Wi-Fi drops do not halt Gate Passes or MRNs. Back-office Finance, HR, and Store teams use structured desktop forms (ERPNext Desk or NocoDB grids/interfaces54).
+* Layer 5 — Analytics, Backups & DR: Automated daily encrypted database backups (minimum 7-day retention on Supabase Pro; Point-in-Time Recovery add-on starts at $100/month once live financial volume justifies restore-to-the-second protection29). Read-only SQL views feed executive KPI dashboards across Manpower, Cash, Store, and Maintenance.
+Business Architecture and Governance KPIs
+The technical platform delivers measurable value only when paired with clear business ownership, review cadences, and consistently defined KPIs across all four pillars. Every maintenance metric below requires locked asset populations and strict separation of planned PM outages from unplanned failure counts28.
+
+
+Pillar
+	Core KPI
+	Formula
+	Vendor / Industry Reference Target
+	Action Trigger
+	Maintenance
+	MTBF
+	Total Operating Hours ÷ Functional Failures28
+	Asset-class specific; trend upward month-over-month26
+	Declining 3 consecutive months → reassess PM scope26
+	Maintenance
+	MTTR
+	Total Repair Time ÷ Repair Events28
+	Under 4 hours for most assets26
+	Over 6 hours → audit spares kitting, SOPs, training26
+	Maintenance
+	Asset Availability
+	MTBF ÷ (MTBF + MTTR) × 10028
+	≥95% for critical production lines26
+	Below 90% → critical reliability review26
+	Maintenance
+	PM Compliance
+	On-Time PMs Completed ÷ PMs Scheduled × 10026
+	≥90% (within ±10% interval window)26
+	Below 85% → expect MTBF drop in 60–90 days26
+	Maintenance
+	Planned Maintenance %
+	Planned Maint. Hours ÷ Total Maint. Hours × 10046
+	80–85%+ planned (under 20% reactive)26
+	Below 70% → firefighting mode escalation26
+	Maintenance
+	Wrench Time
+	Hands-On Repair Hours ÷ Available Shift Hours × 10026
+	50%+ best-in-class (25–35% typical industry avg.)26
+	Below 35% → fix parts staging & mobile work orders26
+	Maintenance
+	Maint. Cost % of RAV
+	Annual Maint. Cost ÷ Replacement Asset Value × 10026
+	1–4% (1–3% cited for world-class; 2–4% mfg range)26
+	Over 5% → aging equipment or reactive spend leak26
+	Store
+	GRN-to-PO Complete %
+	Complete Receipt Lines ÷ Total Receipt Lines × 10016
+	Track monthly per supplier
+	Chronic short/over deliveries → vendor review
+	Store
+	MRO Inventory Turnover
+	COGS of Spare Parts ÷ Avg. Spare Parts Value26
+	2–4 turns/year26
+	<1 → obsolete stock; >6 → stockout risk26
+	Cash
+	Shift Drawer Variance
+	Counted Cash − Expected POS Cash
+	Zero (strict tolerance cap)
+	Repeat variance → audit cash drop & QR confirmation
+	Manpower
+	Attendance Sync Latency
+	Punch Time vs. Server Receipt Time
+	Near real time via ADMS Push1
+	Missing punches >15 min → check device LAN/UPS1
+	Caveat on KPI benchmarks: The maintenance targets listed above derive from CMMS vendor guides and industry syntheses rather than independent audited cross-plant studies26. Establish your own facility's baseline over the first 90 days of consistent Work Order logging before tying incentives or vendor penalties to fixed thresholds27.
+Indicative Phase-1 Rollout Budget (Reference Plant)
+For a single large factory site starting Phase 1 digitization (1 main gate, 1 chemical/general store, 1 sales/cash counter, 1 security gate), indicative upfront hardware and recurring cloud costs based on 2026 vendor listings break down as follows:
+
+
+Cost Component
+	Qty & Selection
+	Indicative Unit Cost
+	Estimated Total
+	Biometric Attendance Terminals
+	2× ZKTeco K40 or SenseFace 2A (gate + floor)5
+	NPR 13,600 – 23,7005
+	NPR 27,200 – 47,400
+	UPS Backup Units (650VA)
+	3× Prolink PRO700SFC (attendance + POS + router)6
+	NPR 4,8006
+	NPR 14,400
+	Thermal Label Printer
+	1× Zebra ZD230TA or TSC TE244 (heavy-duty labels)20
+	NPR 24,499 – 30,70020
+	NPR 24,499 – 30,700
+	Barcode Scanners
+	2× Wired 1D/2D Scanners (dock + store desk)7
+	NPR 5,500 – 8,7007
+	NPR 11,000 – 17,400
+	Cash Counter POS Setup
+	1× Touch POS + Automatic Cash Drawer12
+	NPR 56,330 – 86,82012
+	NPR 56,330 – 86,820
+	Mobile Security / Floor Device
+	1× Handheld Android POS Terminal (5.5")11
+	NPR 27,370 – 31,63012
+	NPR 27,370 – 31,630
+	Total Phase-1 Hardware (Excl. Cabling/Labels)
+	Core edge hardware bundle
+	—
+	NPR 160,799 – 228,350
+	Recurring Cloud Stack (Custom Path)
+	Supabase Pro (Micro + 1 staging optional)29
+	$25 – $35 / mo29
+	USD 300 – 420 / yr
+	Recurring Cloud Stack (ERPNext Path)
+	Frappe Cloud dedicated VM server56
+	$40+ / mo56
+	USD 480+ / yr
+	Rolling out in four 30-day waves helps manage change on the shop floor: begin with Store & GRN/Bin Cards (stabilizing physical stock and three-way matching), move second to Biometric Manpower (locking real-time ADMS attendance), deploy Cash & Fonepay Dynamic QR POS third, and layer in Maintenance Work Orders & PM KPIs once assets and spare-parts items master data are clean. This sequencing reduces data-entry friction before cross-department executive dashboards go live.
+Works cited
+1. How to Set Up Biometric Attendance in Nepal: ZKTeco and Hikvision, https://nepalhrm.com/blog/biometric-attendance-setup-nepal/
+2. Production Process of Flexible Polyurethane Slabstock Foam Products, https://www.sabtechmachine.com/production-process-of-flexible-polyurethane-slabstock-foam-products.html
+3. How Is Flexible Polyurethane Foam Produced? - Sabtech Machine, https://www.sabtechmachine.com/how-is-flexible-polyurethane-foam-produced.html
+4. How to Register and Get a Fonepay QR Code for Your Business in, https://fonepay.com/blogs/how-to-register-and-get-fonepay-qr-code
+5. ZKTeco Iface 702 Biometric Facial attendance price in Nepal, https://buddhatradeconcern.com/product/attendance-device/zkteco-iface-702/
+6. ZKTeco K40 Attendance Device Price in Nepal - Quality Computer, https://qualitycomputer.com.np/shop/zkteco-k40-attendance-device-47499
+7. Barcode Scanners & Thermal POS Printers in Nepal - Billtize, https://www.billtize.com/products
+8. Grow Your Business with Easy QR Payments in Nepal - Fonepay, https://fonepay.com/business
+9. Stock Card and Bin Card Templates (With Examples) - WhiteBox, https://whitebox.sg/stock-card-template/
+10. ZKTECO K40 Pro Biometric Fingerprint Time Attendance System, https://sltech.com.np/product/zkteco-k40-pro-biometric-fingerprint-time-attendance-system/
+11. POS System Price in Nepal, https://itshopnepal.com/desktop-computer/pos-system/
+12. POS System Price in Nepal 2026, https://goodgadgetsnepal.com/pos-system-price-in-nepal
+13. Fonepay Dynamic QR Code - Our Blogs, https://fonepay.com/blogs/fonepay-dynamic-qr-code
+14. Fonepay Merchant Registration: QR, Portal, API and Costs (2026), https://paybridgenp.com/blog/fonepay-merchant-registration-guide
+15. Free Goods Received Note Template (GRN) for Excel and PDF | Spark, https://sparkinventory.com/goods-received-note-template/
+16. Goods Received Note (GRN) Template: Excel, PDF | LeanSuite, https://www.theleansuite.com/templates/goods-received-note-template
+17. Goods Received Note Template | Free PDF - MapTrack, https://www.maptrack.com/templates/goods-received-note-template
+18. Free Goods Received Note (GRN) Template CSV | StockFlow, https://www.stockflowsystems.com/templates/goods-received-note-template
+19. Bin Card Template For Internal Stores - The Workhint Blog, https://blog.workhint.com/blog/bin-card-template-internal-stores/
+20. Zebra ZD230TA Thermal Transfer Barcode Printer Price in Nepal, https://qualitycomputer.com.np/shop/zebra-zd230ta-thermal-transfer-barcode-printer-51501
+21. Bin Card: Meaning, Format and Free Excel Template, https://warehousecalc.com/bin-card/
+22. Non-Returnable Gate Pass Format | PDF - Scribd, https://www.scribd.com/document/874671955/Gate-Pass-Format
+23. Material Request Note Template | PDF - Scribd, https://www.scribd.com/document/945347925/MRN-edit
+24. Flexible Polyurethane Foam Formulation Guide | PDF - Scribd, https://www.scribd.com/document/966816076/How-to-Design-Formulations-for-Flexible-Polyurethane-Foam-Sabtech
+25. Maintenance Work Order Template | PDF - Scribd, https://www.scribd.com/document/846464196/Maintenance-Work-Order
+26. Maintenance KPIs: The 15 Metrics That Prove Reliability Is Improving, https://ifactoryapp.com/blog/maintenance-kpis-metrics
+27. The Ultimate Guide To Maintenance KPIs In Manufacturing - MaintainX, https://www.getmaintainx.com/blog/guide-to-maintenance-kpis-in-manufacturing
+28. MTBF & MTTR Explained: Maintenance KPIs and Formulas | Steady, https://steadysolutions.sa/resources/maintenance-kpis-mtbf-mttr/
+29. Supabase Pricing 2026: Free Tier, Pro Plan Cost | StacksMesh, https://stacksmesh.com/resources/supabase-pricing
+30. Zkteco MB10 Biometric Face Attendance Price in Nepal | Muin Int'l, https://www.muinintl.com/product/zkteco-mb10-biometric-face-attendance
+31. Supabase Pricing Calculator (2026) — Estimate Your Monthly Bill, https://makerkit.dev/pricing-calculator/supabase
+32. NocoDB Pricing (2026): Free Plan, Self-Hosting, Cloud Plans, https://www.conversiongems.com/tools/nocodb
+33. Goods Received Note (GRN) Template Explained - Aviy, https://aviy.ai/blog/goods-received-note-template
+34. Stock Card Template (Bin Card) for Saudi Arabia, PDF, Word, https://microtec.com.sa/en/templates/stock-card-template/
+35. Buy ZKT Biometric & Attendance at Best Price in Nepal, https://www.firstaidnepal.com/product/brand/time-attendance-devices-nepal
+36. ZKTECO Attendance, Access Control - Planet Infosys, https://planetinfosys.com.np/service/zkteco-attendance-Device-access-control-device-in-Nepal
+37. Buy zkteco Online at Best Price in Nepal - Daraz.com.np, https://www.daraz.com.np/tag/zkteco/
+38. Thermal Printer Price in Nepal 2026, from Rs. 4,500 | Proud Nepal, https://proudnepal.com.np/categories/thermal-printer
+39. x-Lab XBLP-365T Thermal Barcode Label & POS Printer, https://qualitycomputer.com.np/shop/x-lab-xblp-365t-thermal-barcode-label-pos-printer-52410
+40. TSC Te 244 Barcode Label Printer price in nepal,Kathmandu, https://buddhatradeconcern.com/product/pos-system/barcode-label-printer/tsc/
+41. Sunmi 4G 5.5" Android Handheld POS Terminal - Total It Center, https://totalitcenter.com.np/product/sunmi-v2-pos-android-machine-price-in-nepal/
+42. POS System | Baleyo Store, https://baleyo.com/shop/category/billing-pos-device-and-systems-pos-system-1160
+43. Goods Received Note (GRN) - Document Template - Documentero, https://documentero.com/templates/operations-logistics/document/goods-received-note/
+44. Bin Card Inventory Template | PDF - Scribd, https://www.scribd.com/document/458549557/Bin-Card
+45. Maintenance KPIs: MTBF & MTTR Formulas + Calculator - Makula.io, https://www.makula.io/products/cmms/buying-guide/maintenance-kpis
+46. Maintenance KPI Dashboard: MTBF, MTTR & Excel Template, https://zoetalentsolutions.com/maintenance-kpi-dashboard-mtbf-mttr-availability/
+47. Petty Cash Voucher PDF Template - Jotform, https://www.jotform.com/pdf-templates/petty-cash-voucher
+48. Delivery Challan Format and Template | PDF - Scribd, https://es.scribd.com/document/648597054/Delivery-Challan-Format-01
+49. TDI in Flexible Polyurethane Foam: Applications and Grades - Haifeng, https://www.chinahaifeng.com/tdi-in-flexible-polyurethane-foam-applications-and-grades/
+50. TECHNICAL DATA SHEET PU foam, https://www.beorol.com/files/files/Dokumentacija_za_kupce/TDS%20-%20PP750P.pdf
+51. Flexible slabstock polyurethane foam formulation for a rapid-cool, https://patents.google.com/patent/EP0628581A2/en
+52. Guide to the Polyurethane Foam - Olmo Giuseppe S.p.A., https://www.olmogiuseppespa.com/public/pdf/Page/GuidaPoliuretano_2013-ENG.pdf
+53. Pricing & Fees - Supabase, https://supabase.com/pricing
+54. NocoDB Hosting: Managed, Flat Fee, No Per-Seat Pricing - Opsily, https://opsily.com/hosting/nocodb
+55. Maintenance Statistics - Tractian, https://tractian.com/en/glossary/maintenance-statistics
+56. Pricing - Frappe Cloud Classic, https://frappe.io/cloud/pricing
+57. Open Source ERP Compared: The 7 Systems That Matter in 2026, https://anexum.eu/en/blog/open-source-erp-vergleich/
+58. ERP Software Comparison 2026: Side-by-Side Chart + Free Tool, https://www.erpresearch.com/compare
+59. Supabase Pricing 2026: Free vs Pro (599), https://www.nocode.mba/articles/supabase-pricing
+60. Self-Hosting - NocoDB, https://nocodb.com/docs/self-hosting
+61. Pricing - NocoDB, https://nocodb.com/pricing
+62. Rowflare vs NocoDB: pricing, limits and license, https://rowflare.com/compare/nocodb/
+63. AppSheet Pricing 2026: Plans, Hidden Limits & Real Team Cost, https://www.youtube.com/watch?v=0etEsWCiA9s
+64. AppSheet Pricing, Limits and When to Move to a Real System, https://syncedge.tech/en/guides/appsheet-limits/
+65. Restrictions, limits, and known issues - AppSheet Help, https://support.google.com/appsheet/answer/12653576?hl=en
+66. Supabase Pricing: 2026 Guide to Plans, Limits, and Real-World Costs, https://www.jetadmin.io/blog/supabase-pricing-2026-guide-to-plans-limits-and-real-world-costs/
