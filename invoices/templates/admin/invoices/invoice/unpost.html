@@ -7,9 +7,9 @@
 <form method="post">
     {% csrf_token %}
     {{ form.as_p }}
-    <div class="submit-row">
-        <input type="submit" value="{% translate 'Unpost bill' %}" class="default">
-        <a href="{{ customer_url }}">{% translate "Cancel" %}</a>
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-warning">{% translate "Unpost bill" %}</button>
+        <a class="btn btn-outline-secondary" href="{{ customer_url }}">{% translate "Cancel" %}</a>
     </div>
 </form>
 {% endblock %}

@@ -30,7 +30,7 @@ if not DEBUG and not os.environ.get('DJANGO_SECRET_KEY'):
     raise ImproperlyConfigured('DJANGO_SECRET_KEY is required when DJANGO_DEBUG=0')
 
 ALLOWED_HOSTS = os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1,192.168.18.224').split(',')
-from .jazzmin_settings import *
+from .jazzmin_settings import JAZZMIN_SETTINGS, JAZZMIN_UI_TWEAKS
 
 
 # Application definition
@@ -42,8 +42,8 @@ INSTALLED_APPS = [
     # 'image_cropping',
     # 'django_ajax',
     # 'cruds_adminlte',
+    'jazzmin',
     'django.contrib.admin',
-    # 'jazzmin',
 
     # 'material.admin.default',
     # 'adminlte3',

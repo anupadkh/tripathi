@@ -45,14 +45,14 @@ class PaymentInline(admin.TabularInline):
     def edit_payment(self, obj):
         if obj.pk:
             url = reverse('admin:invoices_payment_change', args=[obj.pk])
-            return format_html('<a class="button" href="{}">{}</a>', url, _('Edit'))
+            return format_html('<a class="btn btn-sm btn-outline-primary" href="{}">{}</a>', url, _('Edit'))
         return ''
 
     @admin.display(description=_('Delete payment'), empty_value='')
     def delete_payment(self, obj):
         if obj.pk:
             url = reverse('admin:invoices_payment_delete', args=[obj.pk])
-            return format_html('<a class="button" href="{}">{}</a>', url, _('Delete'))
+            return format_html('<a class="btn btn-sm btn-outline-danger" href="{}">{}</a>', url, _('Delete'))
         return ''
 
     def nep_date(self, obj):
@@ -153,20 +153,20 @@ class InvoiceInline(admin.TabularInline):
             return reverse('invoices:index_id_csid', kwargs={"id": 0, "cs_id":obj.issued_for.id})
 
     def Invoice(self, obj):
-        return mark_safe("<a href=\"%s\"> View </a>" % self.url(obj) )
+        return format_html('<a class="btn btn-sm btn-outline-secondary" href="{}">{}</a>', self.url(obj), _('View'))
 
     @admin.display(description=_('Edit bill'), empty_value='')
     def edit_bill(self, obj):
         if not obj.pk:
             return ''
         if is_legacy_invoice_draft(obj):
-            return format_html('<a class="button" href="{}">{}</a>', self.url(obj), _('Edit'))
+            return format_html('<a class="btn btn-sm btn-outline-primary" href="{}">{}</a>', self.url(obj), _('Edit'))
         if obj.source == 'api':
             return _('Desktop invoice')
         if obj.is_posted:
             if can_unpost_legacy_invoice(obj):
                 url = reverse('admin:invoices_invoice_unpost', args=[obj.pk])
-                return format_html('<a class="button" href="{}">{}</a>', url, _('Unpost'))
+                return format_html('<a class="btn btn-sm btn-outline-warning" href="{}">{}</a>', url, _('Unpost'))
             return _('Posted bill')
         return obj.get_status_display().capitalize()
 
@@ -174,7 +174,7 @@ class InvoiceInline(admin.TabularInline):
     def delete_bill(self, obj):
         if obj.pk and is_legacy_invoice_draft(obj):
             url = reverse('admin:invoices_invoice_delete', args=[obj.pk])
-            return format_html('<a class="button" href="{}">{}</a>', url, _('Delete'))
+            return format_html('<a class="btn btn-sm btn-outline-danger" href="{}">{}</a>', url, _('Delete'))
         return ''
 
     def get_form(self, request, obj=None, **kwargs):
@@ -236,6 +236,7 @@ class VatInline(InvoiceInline):
 
 class OpeningInline(admin.TabularInline):
     model = apps.get_model('invoices', model_name='OpeningBalance')
+    verbose_name_plural = _('Opening balances')
     # fields = '__all__'
     extra = 0
     classes = ["tab-opening-inline", "collapse"]
@@ -366,13 +367,13 @@ class CustomerAdmin(admin.ModelAdmin):
     ordering = ('name',)
     list_display = ['name', 'phone', 'pan', 'address', 'remaining_pay', 'arthik_pending']
     inlines = [InvoiceInline, VatInline, PaymentInline, OpeningInline]
-    readonly_fields = ('addInvoice', )
+    readonly_fields = ('outstanding_balance', 'addInvoice')
     search_fields = ('name','address', 'phone','pan')
     classes = ('extrapretty',)
     admin_order_field = ('remaining_pay',)
     fieldsets = (
-        (None,
-            { "fields": ('name', 'addInvoice' ),
+        (_("Customer"),
+            { "fields": ('name', 'outstanding_balance', 'addInvoice'),
             "classes": ["tab-basic",],}
         ),
         ("Other Details",
@@ -391,11 +392,16 @@ class CustomerAdmin(admin.ModelAdmin):
     ]
 
 
+    @admin.display(description=_('Outstanding balance'), empty_value='')
+    def outstanding_balance(self, obj):
+        return obj.arthik_pending if obj and obj.pk else ''
+
+    @admin.display(description=_('New invoice'))
     def addInvoice(self, obj):
-        try:
-            return format_html("<a class='button' href='%s'>Add New Invoice</a>" % reverse('invoices:index_id_csid', kwargs={"id": 0, "cs_id":obj.id}))
-        except:
-            return "Save the customer first"
+        if not obj or not obj.pk:
+            return _('Save the customer first')
+        url = reverse('invoices:index_id_csid', kwargs={'id': 0, 'cs_id': obj.pk})
+        return format_html('<a class="btn btn-sm btn-primary" href="{}">{}</a>', url, _('Add invoice'))
 
 
 # Register your models here.

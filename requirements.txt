@@ -1,4 +1,5 @@
 Django==5.2.18
+django-jazzmin==4.4.0
 djangorestframework==3.18.3
 django-inline-actions==3.0.0
 nepali-datetime==1.0.8.5
