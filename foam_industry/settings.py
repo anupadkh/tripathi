@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'drf_spectacular',
     'operations',
+    'operations.stock',
     # 'django_admin_row_actions',
     "inline_actions",
 ]

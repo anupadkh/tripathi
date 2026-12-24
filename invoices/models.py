@@ -1,4 +1,5 @@
 from django.db import models
+from django.core.exceptions import ValidationError as ModelValidationError
 from django.contrib.auth.models import User
 # from nepali_date.date import NepaliDate
 import nepali_datetime as NepDate
@@ -30,6 +31,11 @@ class CustomerMeta(models.Model):
         abstract = True
 
 class Customer(CustomerMeta):
+    class Type(models.TextChoices):
+        COMPANY = "company", "Company"
+        INDIVIDUAL = "individual", "Individual"
+
+    customer_type = models.CharField(max_length=10, choices=Type.choices, default=Type.COMPANY)
 
     def posted_invoices(self):
         return self.invoice_set.filter(status='posted')
@@ -156,6 +162,21 @@ class Owner(CustomerMeta):
 class UserSystem(models.Model):
     user = models.OneToOneField(User, on_delete=models.SET_NULL, null=True)
     owner = models.ForeignKey(Owner, on_delete=models.SET_NULL, null=True)
+    preferred_warehouse = models.ForeignKey(
+        "stock.Warehouse", on_delete=models.SET_NULL, null=True, blank=True
+    )
+
+    def clean(self):
+        if self.preferred_warehouse_id and self.preferred_warehouse.owner_id != self.owner_id:
+            raise ModelValidationError({"preferred_warehouse": "Select a warehouse for this owner."})
+
+    @property
+    def default_warehouse(self):
+        if not self.owner_id:
+            return None
+        if self.preferred_warehouse_id:
+            return self.preferred_warehouse
+        return self.owner.warehouses.get(code="DEFAULT")
     default_term = models.IntegerField(
         choices=((0, "Yes"), (1, "No")), default = 0
     )

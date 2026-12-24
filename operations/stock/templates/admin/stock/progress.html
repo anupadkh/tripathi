@@ -1,0 +1,71 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="col-12">
+    <div class="card">
+        <div class="card-body">
+            <form method="get" class="d-flex gap-2 align-items-center mb-3">
+                <label for="as-of">Progress through</label>
+                <input id="as-of" name="date" type="date" value="{{ day|date:'Y-m-d' }}"
+                       max="{{ today|date:'Y-m-d' }}" required>
+                <button class="btn btn-outline-primary" type="submit">Show</button>
+                <a href="{% url 'admin:stock_order_changelist' %}">All orders</a>
+            </form>
+            <h2 class="h5">{{ order }} · {% if completed %}Completed{% else %}Incomplete{% endif %}</h2>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>Item</th><th>Unit</th><th>Ordered</th><th>Completed</th><th>Remaining</th><th>Status</th></tr></thead>
+                    <tbody>
+                    {% for line in lines %}
+                        <tr>
+                            <td>{{ line.item.sku }} · {{ line.item.name }}</td>
+                            <td>{{ line.item.unit }}</td>
+                            <td>{{ line.quantity|floatformat:"-4" }}</td>
+                            <td>{{ line.completed|floatformat:"-4" }}</td>
+                            <td>{{ line.remaining|floatformat:"-4" }}</td>
+                            <td>{% if line.remaining %}Incomplete{% else %}Completed{% endif %}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% if form and not order.incomplete and not form.errors %}
+        <p>All ordered quantities have entered stock.</p>
+    {% elif form %}
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h5">Record completion</h2>
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn btn-primary">Move to stock</button>
+                </form>
+            </div>
+        </div>
+    {% endif %}
+    <div class="card">
+        <div class="card-body">
+            <h2 class="h5">Stock entries through {{ day }}</h2>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>Date</th><th>Item</th><th>Quantity</th><th>Destination</th><th>Recorded by</th></tr></thead>
+                    <tbody>
+                    {% for entry in entries %}
+                        <tr>
+                            <td>{{ entry.date }}</td><td>{{ entry.line.item }}</td>
+                            <td>{{ entry.quantity|floatformat:"-4" }} {{ entry.line.item.unit }}</td>
+                            <td>{{ entry.section }}</td><td>{{ entry.recorded_by }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5">No completions through this date.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

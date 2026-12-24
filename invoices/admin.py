@@ -361,10 +361,33 @@ class MyInvoiceAdmin(admin.ModelAdmin):
     #     return qs[:100]
 
 
+class CustomerTypeFilter(admin.SimpleListFilter):
+    title = _("Customer type")
+    parameter_name = "customer_type"
+
+    def lookups(self, request, model_admin):
+        return [*model_admin.model.Type.choices, ("all", _("All customers"))]
+
+    def choices(self, changelist):
+        selected = self.value() or "company"
+        for value, label in self.lookup_choices:
+            yield {
+                "selected": value == selected,
+                "query_string": changelist.get_query_string({self.parameter_name: value}),
+                "display": label,
+            }
+
+    def queryset(self, request, queryset):
+        if self.value() == "all":
+            return queryset
+        return queryset.filter(customer_type=self.value() or "company")
+
+
 @admin.register(apps.get_model('invoices', model_name='Customer'))
 class CustomerAdmin(admin.ModelAdmin):
     model = apps.get_model('invoices', model_name='Customer')
     ordering = ('name',)
+    list_filter = (CustomerTypeFilter,)
     list_display = ['name', 'phone', 'pan', 'address', 'remaining_pay', 'arthik_pending']
     inlines = [InvoiceInline, VatInline, PaymentInline, OpeningInline]
     readonly_fields = ('outstanding_balance', 'addInvoice')
@@ -373,7 +396,7 @@ class CustomerAdmin(admin.ModelAdmin):
     admin_order_field = ('remaining_pay',)
     fieldsets = (
         (_("Customer"),
-            { "fields": ('name', 'outstanding_balance', 'addInvoice'),
+            { "fields": ('name', 'customer_type', 'outstanding_balance', 'addInvoice'),
             "classes": ["tab-basic",],}
         ),
         ("Other Details",
@@ -401,7 +424,7 @@ class CustomerAdmin(admin.ModelAdmin):
         if not obj or not obj.pk:
             return _('Save the customer first')
         url = reverse('invoices:index_id_csid', kwargs={'id': 0, 'cs_id': obj.pk})
-        return format_html('<a class="btn btn-sm btn-primary" href="{}">{}</a>', url, _('Add invoice'))
+        return format_html('<a class="btn btn-sm btn-primary" href="{}">{}</a>', url, _('Add New Invoice'))
 
 
 # Register your models here.

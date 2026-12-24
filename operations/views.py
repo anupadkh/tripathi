@@ -499,6 +499,10 @@ class CustomerViewSet(MasterViewSet):
 
     def get_queryset(self):
         queryset = super().get_queryset().order_by("name", "pk")
+        if self.action == "list":
+            customer_type = self.request.query_params.get("customer_type", Customer.Type.COMPANY)
+            if customer_type != "all":
+                queryset = queryset.filter(customer_type=customer_type)
         search = self.request.query_params.get("search", "").strip()
         if search:
             queryset = queryset.filter(
