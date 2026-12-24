@@ -1,0 +1,14 @@
+<div class="mb-3">
+    <p><strong>Role</strong> means a Django group. Assign groups on each user's profile.
+        Set one rule per group for this company.</p>
+    <p>When <strong>Save &amp; Print</strong> would take more stock than a warehouse section holds,
+        the rule for the user posting the invoice applies.</p>
+    <ul>
+        <li><strong>Stop</strong> blocks posting until enough stock is available.</li>
+        <li><strong>Warn</strong> asks for confirmation before allowing negative stock.</li>
+        <li><strong>Ignore</strong> allows negative stock without a prompt.</li>
+    </ul>
+    <p>With no matching rule, the default is <strong>Stop</strong>.
+        If several rules match, the strictest wins. Stop takes priority over Warn, then Ignore.</p>
+</div>
+{% include "admin/edit_inline/tabular.html" %}

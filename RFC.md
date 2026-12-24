@@ -48,7 +48,7 @@ Saving inventory is separate from editing the item's description and rates. Each
 
 The **Inventory history** table below the form shows the selected item's manual additions and job or purchase completions across the company's warehouses. The newest entries appear first. Each row shows the date, quantity, type, JobID where applicable, and warehouse section. A JobID links to the job's progress page.
 
-**Unpost** requires a reason. It records a compensating withdrawal in the original section on today's date and keeps the original row, operator and reason in history. It restores the outstanding quantity on a linked order from that date onward. A reversal is allowed only once and requires sufficient stock in that section. Enter a corrected quantity as a new addition.
+**Unpost** requires a reason and the company's PIN. It records a compensating withdrawal in the original section on today's date and keeps the original row, operator and reason in history. It restores the outstanding quantity on a linked order from that date onward. A reversal is allowed only once and requires sufficient stock in that section. Enter a corrected quantity as a new addition.
 
 ## 3. Customers
 
@@ -125,7 +125,7 @@ Each editable row in the [invoice editor](invoices/templates/invoice/index.html)
 
 ## 5. Availability and accounting
 
-Configure the shortage policy for each user role on the **Owner** model. Default to **Stop** when the owner has no rule for the role. The server checks the combined demand for each item and section against locked balances when posting. The draft screen shows availability, but the posting check is authoritative.
+Superusers manage stock policies on the **Owner** page. Each role is a Django group assigned on the user's profile. Set one shortage rule per company and group. Staff with Stock Policy permissions can manage their company's rules directly at `/stock/stockpolicy/`. Default to **Stop** when no rule applies. The server checks the combined demand for each item and section against locked balances when posting. The draft screen shows availability, but the posting check is authoritative.
 
 | Policy | Insufficient stock |
 | --- | --- |
@@ -136,6 +136,14 @@ Configure the shortage policy for each user role on the **Owner** model. Default
 The posting service permits negative balances only for authorized legacy invoice sales. Ordinary transfers and material issues remain subject to availability checks. If multiple group policies apply, use the strictest one. Configure policies under **Admin → Invoices → Owners**.
 
 **Save & Print** posts the bill and automatically deducts the selected quantities for coded lines from their warehouse sections in the same transaction. This is the requested double accounting behavior. A retry or reprint must never deduct stock twice.
+
+### Unpost permissions and PIN
+
+Only Django superusers can create, edit or delete an **Owner** and its payment accounts and stock policies. Staff with Owner view permission can read their assigned company's details. A superuser sets the company's **Unpost PIN** on the Owner page. Use 4 to 8 digits, including leading zeros. Leave the field blank when editing an Owner to keep its current PIN. Store only the hash and keep the PIN out of audit records.
+
+The signed-in user must enter the issuing company's PIN and a reason each time they unpost an invoice, VAT invoice or Store inventory entry. This includes manual additions and job or purchase completions. A missing, unset or incorrect PIN blocks the reversal before any bill, stock or order changes.
+
+For invoices and VAT invoices, **Deny** hides Unpost and blocks direct requests. **Approve** is the default and requires invoice view and change permissions. Store unposting requires item change permission and, for linked completions, order view and completion add permissions.
 
 **Unpost** and **Delete** offer a stock return only for invoice lines with a warehouse code, a matching allocation and an outstanding deduction. Return at most the quantity deducted for each item and section. Manual lines never add stock. A bill with no eligible lines shows the normal confirmation without a stock choice.
 

@@ -1,6 +1,7 @@
 from django.db import models
 from django.core.exceptions import ValidationError as ModelValidationError
 from django.contrib.auth.models import User
+from django.contrib.auth.hashers import check_password, make_password
 # from nepali_date.date import NepaliDate
 import nepali_datetime as NepDate
 from django.db.models import CheckConstraint, Q, F
@@ -186,6 +187,19 @@ class Owner(CustomerMeta):
     )
     info = models.CharField(max_length=100, null=True, blank=True)
     email = models.EmailField(null=True, blank=True)
+    unpost_pin_hash = models.CharField(max_length=128, blank=True, editable=False)
+
+    def set_unpost_pin(self, pin):
+        if not re.fullmatch(r"[0-9]{4,8}", pin):
+            raise ModelValidationError("Enter 4 to 8 digits for the unpost PIN.")
+        self.unpost_pin_hash = make_password(pin)
+
+    def unpost_pin_error(self, pin):
+        if not self.unpost_pin_hash:
+            return "Ask an administrator to set the company's unpost PIN first."
+        if not check_password(pin, self.unpost_pin_hash):
+            return "Incorrect unpost PIN."
+        return None
 
 class InvoiceAccount(models.Model):
     class Kind(models.TextChoices):
@@ -220,8 +234,16 @@ class InvoiceAccount(models.Model):
 
 
 class UserSystem(models.Model):
+    class InvoiceUnpost(models.TextChoices):
+        DENY = "deny", "Deny"
+        APPROVE = "approve", "Approve"
+
     user = models.OneToOneField(User, on_delete=models.SET_NULL, null=True)
     owner = models.ForeignKey(Owner, on_delete=models.SET_NULL, null=True)
+    invoice_unpost = models.CharField(
+        "Unpost invoices and VAT invoices", max_length=7,
+        choices=InvoiceUnpost.choices, default=InvoiceUnpost.APPROVE,
+    )
     preferred_warehouse = models.ForeignKey(
         "stock.Warehouse", on_delete=models.SET_NULL, null=True, blank=True
     )

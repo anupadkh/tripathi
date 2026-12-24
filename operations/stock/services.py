@@ -22,7 +22,7 @@ def inventory_entries(item_type):
 
 
 @transaction.atomic
-def unpost_inventory(*, user, item_type_id, entry_id, reason):
+def unpost_inventory(*, user, item_type_id, entry_id, reason, pin):
     if not user.has_perm("stock.change_itemtype"):
         raise PermissionDenied
     reason = reason.strip()
@@ -30,6 +30,8 @@ def unpost_inventory(*, user, item_type_id, entry_id, reason):
         raise ValidationError("Enter a reason of up to 500 characters.")
     profile = UserSystem.objects.select_for_update().get(user=user, owner__isnull=False)
     item_type = ItemType.objects.get(pk=item_type_id, owner_id=profile.owner_id)
+    if error := item_type.owner.unpost_pin_error(pin):
+        raise ValidationError(error)
     entry = inventory_entries(item_type).select_for_update(of=("self",)).get(pk=entry_id)
     if InventoryReversal.objects.filter(entry=entry).exists():
         raise ValidationError("This entry has already been unposted.")

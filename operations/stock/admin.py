@@ -12,8 +12,9 @@ from django.urls import path, reverse
 from django.utils import timezone
 from django.utils.html import format_html
 
+from invoices.forms import UnpostPinField
 from invoices.models import UserSystem
-from .models import Completion, ItemRate, ItemType, Order, OrderLine, Section, Warehouse, WarehouseBalance
+from .models import Completion, ItemRate, ItemType, Order, OrderLine, Section, StockPolicy, Warehouse, WarehouseBalance
 from .services import add_inventory, complete_job, inventory_entries, record_completion, transfer_stock, unpost_inventory
 
 
@@ -44,6 +45,31 @@ class OwnerAdmin(admin.ModelAdmin):
             field.initial = profile.owner_id if profile else None
             field.disabled = True
         return field
+
+
+@admin.register(StockPolicy)
+class StockPolicyAdmin(OwnerAdmin):
+    list_display = ("owner", "role", "policy")
+    list_filter = ("policy",)
+    search_fields = ("owner__name", "role__name")
+    list_select_related = ("owner", "role")
+    ordering = ("owner__name", "role__name")
+
+    def get_queryset(self, request):
+        if request.user.is_superuser:
+            return admin.ModelAdmin.get_queryset(self, request)
+        return super().get_queryset(request)
+
+    def has_add_permission(self, request):
+        return request.user.is_superuser or super().has_add_permission(request)
+
+    def has_delete_permission(self, request, obj=None):
+        return admin.ModelAdmin.has_delete_permission(self, request, obj)
+
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        if request.user.is_superuser:
+            return admin.ModelAdmin.formfield_for_foreignkey(self, db_field, request, **kwargs)
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
 
 
 class WarehouseForm(forms.ModelForm):
@@ -238,6 +264,7 @@ class InventoryForm(forms.Form):
 
 
 class InventoryUnpostForm(forms.Form):
+    unpost_pin = UnpostPinField()
     reason = forms.CharField(label="Reason", max_length=500, widget=forms.Textarea(attrs={"rows": 3}))
 
 
@@ -273,6 +300,7 @@ class ItemTypeAdmin(OwnerAdmin):
             try:
                 unpost_inventory(
                     user=request.user, item_type_id=item_type.pk, entry_id=entry.pk,
+                    pin=form.cleaned_data["unpost_pin"],
                     reason=form.cleaned_data["reason"],
                 )
             except ValidationError as error:

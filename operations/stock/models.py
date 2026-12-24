@@ -156,9 +156,13 @@ class StockPolicy(models.Model):
     policy = models.CharField(max_length=6, choices=[("stop", "Stop"), ("warn", "Warn"), ("ignore", "Ignore")])
 
     class Meta:
+        verbose_name_plural = "Stock policies"
         constraints = [
             models.UniqueConstraint(fields=["owner", "role"], name="stock_owner_role_policy"),
         ]
+
+    def __str__(self):
+        return f"{self.owner} · {self.role} · {self.get_policy_display()}"
 
 
 class InvoiceAllocation(models.Model):

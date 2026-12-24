@@ -3,7 +3,7 @@ from hashlib import sha256
 import json
 from django.db import transaction
 from rest_framework import serializers
-from .models import Invoice, InvoiceAccount, Items, InvoiceCounter, InvNum, Term
+from .models import Invoice, InvoiceAccount, Items, InvoiceCounter, InvNum, Term, UserSystem
 from operations.models import IdempotencyRecord, PostingLock
 from operations.stock.billing import reconcile
 from operations.stock.models import InvoiceAllocation, ItemType, Section
@@ -18,6 +18,14 @@ PRODUCT_FIELDS = {
 }
 
 
+def unpost_profile(user, owner_id):
+    if owner_id and user.has_perms(("invoices.view_invoice", "invoices.change_invoice")):
+        return UserSystem.objects.filter(
+            user=user, owner_id=owner_id, invoice_unpost=UserSystem.InvoiceUnpost.APPROVE
+        ).first()
+    return None
+
+
 def can_unpost_legacy_invoice(invoice):
     return (
         invoice.source == "legacy"
@@ -29,8 +37,13 @@ def can_unpost_legacy_invoice(invoice):
 
 
 @transaction.atomic
-def unpost_legacy_invoice(invoice_id, user, reason, return_items=False):
+def unpost_legacy_invoice(invoice_id, user, reason, return_items=False, *, pin):
     invoice = Invoice.objects.select_for_update().get(pk=invoice_id)
+    profile = unpost_profile(user, invoice.owner_id)
+    if not profile:
+        raise serializers.ValidationError("You do not have permission to unpost this bill.")
+    if error := invoice.owner.unpost_pin_error(pin):
+        raise serializers.ValidationError(error)
     if not can_unpost_legacy_invoice(invoice):
         raise serializers.ValidationError(
             "Only posted legacy bills without payments or active allocations can be unposted."

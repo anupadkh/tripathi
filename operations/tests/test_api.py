@@ -1008,6 +1008,9 @@ class OperationsApiTests(APITestCase):
         from operations.stock.models import ItemType
 
         self.client.force_login(self.user)
+        self.owner.set_unpost_pin("0123")
+        self.owner.save(update_fields=["unpost_pin_hash"])
+        unpost = {"reason": "Correction", "unpost_pin": "0123"}
         section = self.owner.warehouses.get().sections.get()
         balance = m.StockBalance.objects.create(item=self.foam, location=section.ledger_location, quantity=10)
         ItemType.objects.create(
@@ -1030,9 +1033,9 @@ class OperationsApiTests(APITestCase):
             self.assertEqual(balance.quantity, 8)
             url = f"/invoices/invoice/{bill.pk}/{action}/"
             if action == "delete":
-                self.client.post(f"/invoices/invoice/{bill.pk}/unpost/", {"reason": "Correction", "stock_choice": "keep"})
+                self.client.post(f"/invoices/invoice/{bill.pk}/unpost/", {**unpost, "stock_choice": "keep"})
             self.assertContains(self.client.get(url), "Return items with warehouse codes")
-            response = self.client.post(url, {"post": "yes", "reason": "Correction", "stock_choice": "return"})
+            response = self.client.post(url, {"post": "yes", **unpost, "stock_choice": "return"})
             self.assertEqual(response.status_code, 302)
             balance.refresh_from_db()
             self.assertEqual(balance.quantity, 10)
@@ -1043,7 +1046,7 @@ class OperationsApiTests(APITestCase):
         bill = Invoice.objects.latest("pk")
         url = f"/invoices/invoice/{bill.pk}/unpost/"
         self.assertNotContains(self.client.get(url), "stock_choice")
-        self.client.post(url, {"reason": "Correction", "stock_choice": "return"})
+        self.client.post(url, {**unpost, "stock_choice": "return"})
         self.assertNotContains(self.client.get(f"/invoices/invoice/{bill.pk}/delete/"), "stock_choice")
         balance.refresh_from_db()
         self.assertEqual(balance.quantity, 10)

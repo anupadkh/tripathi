@@ -16,9 +16,10 @@ from django.utils.safestring import mark_safe
 from django.views.decorators.http import require_http_methods
 from rest_framework.exceptions import ValidationError
 from .ownership import for_owner, owner_id_for, require_owner
+from .forms import UnpostPinField
 from operations.stock.billing import reconcile, returnable_stock
 from operations.services import audit
-from .services import can_unpost_legacy_invoice, unpost_legacy_invoice
+from .services import can_unpost_legacy_invoice, unpost_profile, unpost_legacy_invoice
 # from nepali_date.date import NepaliDate
 import nepali_datetime as NepDate
 
@@ -137,6 +138,7 @@ def is_legacy_invoice_draft(invoice):
 
 
 class InvoiceInline(CustomerHistoryInline):
+    allow_unpost = False
     model = apps.get_model('invoices', model_name='Invoice')
     can_delete = False
     fields = ('Invoice','nep_date','is_posted', 'to_pay', 'total',)
@@ -156,6 +158,7 @@ class InvoiceInline(CustomerHistoryInline):
     def get_fields(self, request, obj=None):
         fields = list(super().get_fields(request, obj))
         if request.user.has_perms(('invoices.view_invoice', 'invoices.change_invoice')):
+            self.allow_unpost = bool(unpost_profile(request.user, owner_id_for(request)))
             fields.append('edit_bill')
         if request.user.has_perm('invoices.delete_invoice'):
             fields.append('delete_bill')
@@ -181,7 +184,7 @@ class InvoiceInline(CustomerHistoryInline):
         if obj.source == 'api':
             return _('Desktop invoice')
         if obj.is_posted:
-            if can_unpost_legacy_invoice(obj):
+            if self.allow_unpost and can_unpost_legacy_invoice(obj):
                 url = reverse('admin:invoices_invoice_unpost', args=[obj.pk])
                 return format_html('<a class="btn btn-sm btn-outline-warning" href="{}">{}</a>', url, _('Unpost'))
             return _('Posted bill')
@@ -240,6 +243,7 @@ class InvoiceNumInline(admin.TabularInline):
 
 
 class UnpostInvoiceForm(forms.Form):
+    unpost_pin = UnpostPinField()
     reason = forms.CharField(label=_('Reason'), max_length=500, widget=forms.Textarea(attrs={'rows': 3}))
     stock_choice = forms.ChoiceField(
         label="Warehouse stock", choices=[("return", "Return items with warehouse codes"), ("keep", "Keep deductions")],
@@ -266,11 +270,9 @@ class MyInvoiceAdmin(OwnerScopedAdmin, admin.ModelAdmin):
 
     @method_decorator(require_http_methods(['GET', 'POST']))
     def unpost_view(self, request, object_id):
-        if not request.user.has_perms((
-            'invoices.view_invoice', 'invoices.change_invoice',
-        )):
-            raise PermissionDenied
         invoice = get_object_or_404(self.get_queryset(request), pk=object_id)
+        if not unpost_profile(request.user, invoice.owner_id):
+            raise PermissionDenied("You do not have permission to unpost this bill.")
         customer_url = (
             reverse('admin:invoices_customer_change', args=[invoice.issued_for_id])
             if invoice.issued_for_id
@@ -286,6 +288,7 @@ class MyInvoiceAdmin(OwnerScopedAdmin, admin.ModelAdmin):
             try:
                 unpost_legacy_invoice(
                     invoice.pk, request.user, form.cleaned_data['reason'],
+                    pin=form.cleaned_data["unpost_pin"],
                     return_items=form.cleaned_data.get("stock_choice") == "return",
                 )
             except self.model.DoesNotExist as error:
@@ -468,12 +471,46 @@ class InvoiceAccountInline(admin.TabularInline):
 class StockPolicyInline(admin.TabularInline):
     model = StockPolicy
     extra = 0
+    template = "admin/invoices/owner/stock_policies.html"
+    verbose_name = "Stock policy"
+    verbose_name_plural = "Stock policies"
+
+    def get_formset(self, request, obj=None, **kwargs):
+        kwargs["help_texts"] = {
+            "role": "A Django group assigned to users under Users → Groups.",
+            "policy": "What happens when Save & Print would leave a warehouse section with negative stock.",
+        }
+        return super().get_formset(request, obj, **kwargs)
+
+
+class OwnerForm(forms.ModelForm):
+    unpost_pin = UnpostPinField(
+        required=False, help_text="Enter 4 to 8 digits. Leave blank to keep the current PIN."
+    )
+
+    def save(self, commit=True):
+        if self.cleaned_data.get("unpost_pin"):
+            self.instance.set_unpost_pin(self.cleaned_data["unpost_pin"])
+        return super().save(commit=commit)
 
 
 @admin.register(Owner)
 class CompanyAdmin(admin.ModelAdmin):
+    form = OwnerForm
     list_display = ("name", "invoice_layout")
     inlines = [InvoiceAccountInline, StockPolicyInline]
+
+    def has_add_permission(self, request):
+        return request.user.is_superuser
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def get_inlines(self, request, obj):
+        return self.inlines if request.user.is_superuser else []
 
     def get_queryset(self, request):
         queryset = super().get_queryset(request)
@@ -484,6 +521,11 @@ admin.site.unregister(User)
 
 class UserTypeInline( admin.StackedInline ):
     model = apps.get_model('invoices', model_name="UserSystem")
+
+    def get_exclude(self, request, obj=None):
+        if not request.user.is_superuser:
+            return ("invoice_unpost",)
+        return super().get_exclude(request, obj)
 
 class UserAdmin(BaseUserAdmin):
     inlines=(UserTypeInline, )

@@ -6,7 +6,7 @@ JAZZMIN_SETTINGS = {
     "copyright": "Tripathi Foam Industry",
     "search_model": ["invoices.Customer"],
     "hide_apps": ["operations"],
-    "hide_models": ["invoices.customer", "stock.itemtype", "stock.warehousebalance"],
+    "hide_models": ["invoices.customer", "stock.itemtype", "stock.warehousebalance", "stock.stockpolicy"],
     "order_with_respect_to": ["Workspace", "stock", "invoices"],
     "custom_links": {
         "Workspace": [
