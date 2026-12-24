@@ -80,15 +80,15 @@ def move_money(account, amount, date, reference, description=""):
     )
 
 
-def move_stock(item, location, qty, date, kind, reference):
+def move_stock(item, location, qty, date, kind, reference, *, allow_shortage=False):
     item = m.StockItem.objects.select_for_update().get(pk=item.pk)
     if not item.active:
         raise ValidationError("Stock item is inactive.")
     balance, _ = m.StockBalance.objects.get_or_create(item=item, location=location)
     balance = m.StockBalance.objects.select_for_update().get(pk=balance.pk)
-    if balance.quantity + qty < 0:
+    if qty < 0 and balance.quantity + qty < 0 and not (allow_shortage and kind == "legacy_sale"):
         raise ValidationError(f"Insufficient stock for {item.sku} at {location.name}.")
-    if balance.quantity + qty >= Decimal("100000000000000"):
+    if abs(balance.quantity + qty) >= Decimal("100000000000000"):
         raise ValidationError("Stock quantity exceeds the supported precision.")
     balance.quantity += qty
     balance.save(update_fields=["quantity"])
@@ -260,6 +260,7 @@ def settle_receipt(receipt, date):
         "Customer receipt",
     )
     receipt.legacy_payment = Payment.objects.create(
+        owner_id=receipt.owner_id,
         customer=receipt.customer,
         amount=receipt.amount,
         payment_mode={"cash": 2, "cheque": 1, "mobile": 4, "bank": 3}[receipt.method],
@@ -289,7 +290,10 @@ def allocate_receipt(receipt, allocations):
         if invoice.pk in seen:
             raise ValidationError("Duplicate invoice allocation.")
         seen.add(invoice.pk)
-        if invoice.status != "posted" or invoice.issued_for_id != receipt.customer_id:
+        if (
+            invoice.status != "posted" or invoice.issued_for_id != receipt.customer_id
+            or not receipt.owner_id or invoice.owner_id != receipt.owner_id
+        ):
             raise ValidationError(
                 "Allocation must reference a posted invoice for this customer."
             )

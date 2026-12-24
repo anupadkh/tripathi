@@ -20,10 +20,14 @@
 
 table.inventory.grouped-items { margin-bottom: 1em; }
 table.inventory.grouped-items td { width: auto; text-align: right; }
-table.inventory.grouped-items td:nth-child(3) { text-align: left; }
-.grouped-items th:nth-child(1), .grouped-items th:nth-child(2) { width: 8%; }
-.grouped-items th:nth-child(4) { width: 10%; }
-.grouped-items th:nth-child(5), .grouped-items th:nth-child(6) { width: 15%; }
+table.inventory.grouped-items td.serial { text-align: center; }
+table.inventory.grouped-items td.description { text-align: left; }
+.grouped-items th.serial { width: 5%; }
+.grouped-items th.foam-value { width: 7%; }
+.grouped-items th.quantity { width: 8%; }
+.grouped-items th.rate { width: 11%; }
+.grouped-items th.price { width: 15%; }
+.grouped-items .description { line-height: 1.3; }
 .line-description { white-space: pre-line; }
 .line-details { margin-top: .25em; }
 .line-details li { line-height: 1.25; }
@@ -59,7 +63,7 @@ table.inventory.grouped-items td:nth-child(3) { text-align: left; }
     th, td { padding: .17em .35em; }
     th { font-weight: 600; }
     .grouped-items td, .balance td { font-variant-numeric: tabular-nums lining-nums; }
-    .grouped-items :is(th, td):nth-child(n+3),
+    .grouped-items :is(th, td):not(.serial, .foam-value),
     table.balance { font-size: 9.5pt; }
     .line-details li { font-size: 9pt; line-height: 1.1; }
     .key-total th, .key-total td { font-size: 10pt; font-weight: 700; }

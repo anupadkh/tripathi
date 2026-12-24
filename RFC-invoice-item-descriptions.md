@@ -1,6 +1,6 @@
 # RFC — Product-specific invoice item descriptions
 
-**Status** — Proposed. This extends the [owner-specific invoice layouts](RFC.md#4-owner-specific-invoices--proposed).
+**Status** — Implemented for the legacy editor and grouped print bill. The desktop API uses its existing density-group pricing. See [owner-specific invoice layouts](RFC.md#4-owner-specific-invoices).
 
 ## Decision
 
@@ -25,13 +25,13 @@ Every populated object has a `version`, a stable `family` identifier and a `deta
 
 For Foam, the existing [invoice editor](invoices/templates/invoice/index.html) already displays density, length, breadth, height, MM and base rate. Those columns remain authoritative. The optional grade supplements them. The [legacy save service](invoices/services.py) calculates MM from the dimensions using the existing divisor of 2592. Do not reinterpret those inputs as millimetres or apply that formula to another family.
 
-For Tripathi Foam, a warehouse lookup fills **R** (`rate`). When MM × R is positive, the calculated **Rate** (`calculated_rate`) is MM × R. Preserve the existing fallback when the product is zero. Verify that Fetch and modal selection give the same result after saving and reopening the bill.
+For Tripathi Foam, a warehouse lookup fills **R** (`rate`). When MM × R is positive, the calculated **Rate** (`calculated_rate`) is MM × R. Preserve the existing fallback when the product is zero. Verify that the rate fetched in the search modal survives saving and reopening the bill.
 
 For a PE Foam roll, `roll_length_m` describes one roll. An order of three rolls uses `qty=3` and the configured stock unit. Any conversion to metres belongs to the stock allocation rules.
 
 ## Mattress pricing
 
-The quality name identifies the combination of height in inches, fabric weave and material design. The example name above is illustrative. Selecting a quality supplies those details and its dated rate per sq ft. Length and width determine the area of one mattress. The proposed input unit for both is inches.
+The quality name identifies the combination of height in inches, fabric weave and material design. The example name above is illustrative. Selecting a quality supplies those details and its dated rate per sq ft. Length and width determine the area of one mattress. The editor uses inches for both dimensions.
 
 - Area per mattress in sq ft = length in inches × width in inches ÷ 144.
 - Price per mattress = area × rate per sq ft.
@@ -42,7 +42,7 @@ For example, a 72 × 60 inch mattress has an area of 30 sq ft. At रु 200 per
 ## Entry and printing
 
 1. The owner's layout selects the initial product form. A manual line can contain only a description and the usual pricing fields. When a [warehouse item code](RFC.md#warehouse-item-codes-and-rates) is chosen, copy its descriptive attributes into the line. Keep the item type's catalogue `meta_json` separate from the invoice's saved `meta_description`. Allow staff to adjust the displayed details before posting.
-2. Send a named `meta_description` object with each line. Validate it in the server-side serializer used by the editor and API. Require a supported version and family, reject unknown keys and enforce positive dimensions. Require the three mattress dimensions, fabric weave and material design for a coded mattress. Require the PE Foam thickness and width, the sofa configuration and roll length for rolls. Grade, sofa fabric and finish are optional.
+2. Send a named `meta_description` object with each line. Validate it in the server-side serializer used by the editor and API. Require a supported version and family, reject unknown keys and enforce positive dimensions. Require length, width and height for a coded mattress. The invoice editor has no separate fabric weave or material design inputs. Require the PE Foam thickness and width, the sofa configuration and roll length for rolls. Grade, sofa fabric and finish are optional.
 3. Render details in a consistent order using a family-specific template fragment. Escape user-entered text and omit missing optional values. For example, a mattress line prints **6-inch Jacquard Foam Core · 72 × 60 in · 30 sq ft · रु 200/sq ft**. Use the same formatter for previews, grouped bills and PDFs.
 4. Keep the current Foam grouping rules. For other families, retain separate lines whenever their descriptions or specifications differ. Two mattresses with the same price and different sizes must remain distinguishable.
 

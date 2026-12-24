@@ -1,0 +1,26 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<div class="col-12">
+  <div class="card card-body">
+    {% if perms_lacking or protected %}
+      <p>This bill has protected records or requires additional permissions.</p>
+      <ul>{{ protected|unordered_list }}{{ perms_lacking|unordered_list }}</ul>
+    {% else %}
+      <p>Delete bill {{ object.invnum.num|default:object.pk }} for {{ object.issued_for }}?</p>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="post" value="yes">
+        {% if has_stock %}
+          <fieldset class="mb-3">
+            <legend>Warehouse stock</legend>
+            <label><input type="radio" required name="stock_choice" value="return"> Return items with warehouse codes to their original sections</label>
+            <label><input type="radio" required name="stock_choice" value="keep"> Keep deductions</label>
+          </fieldset>
+        {% endif %}
+        <button class="btn btn-danger" type="submit">Delete bill</button>
+        <a class="btn btn-outline-secondary" href="{% url 'admin:invoices_customer_change' object.issued_for_id %}">Cancel</a>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

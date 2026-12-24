@@ -81,7 +81,7 @@ function generateTableRow() {
 		'<td class="right"><span data-prefix>रु</span><span>0.00</span></td>' +
     '<td class="center"><span contenteditable>x</span></td>' +
     '<td class="center"><span contenteditable></span></td>' +
-		'<td width="0" style="visibility:collapse;"><span></span></td>'
+		'<td hidden><span></span></td>'
     ;
 
 
@@ -139,37 +139,28 @@ function updateInvoice() {
 
 	for (var a = document.querySelectorAll('table.inventory tbody tr'), i = 0; a[i]; ++i) {
 		// get inventory row cells
-		cells = a[i].querySelectorAll('span:last-child');
+		cells = a[i].querySelectorAll('td > span:last-child');
     cells[0].innerHTML = i + 1;
     var price_sub = 0;
 		// set price as cell[2] * cell[3]
-    mm = //parseFloatHTML(cells[1]) *
-		parseFloatHTML(cells[2])
-     * parseFloatHTML(cells[3])
-     * parseFloatHTML(cells[4])/2592
-
-	if (mm === 0){
-		if (parseFloatHTML(cells[5]) != 0){
-			mm = parseFloatHTML(cells[5]);
-		}
+	const layout = document.body.dataset.layout;
+	const area = parseFloatHTML(cells[2]) * parseFloatHTML(cells[3]);
+	let mm = 0;
+	if (layout === "foam") {
+		mm = area * parseFloatHTML(cells[4]) / 2592 || parseFloatHTML(cells[5]);
+	} else if (layout === "mattress") {
+		mm = area / 144;
+	} else {
+		mm = 1;
 	}
-
-	j=1;
-
-	if (mm !== 0 ){
-		if (mm !== parseFloatHTML(cells[5])){ // To handle manual insertion in MM
-			cells[5].innerText = mm.toFixed(2);
-		}
-
-		mm_new = (mm * parseFloatHTML(cells[8 + j]));
-		cells[6 + j].innerText =  mm_new.toFixed(2) + ' mm';
+	const j = 1;
+	if (layout === "foam" || layout === "mattress") {
+		cells[5].innerText = mm ? Number(mm.toFixed(4)) : "";
 	}
-
-
-	price_sub = mm * parseFloatHTML(cells[5 + j])
+	price_sub = mm * parseFloatHTML(cells[6]);
 
     if (price_sub > 0){
-      cells[7 + j].innerText = price_sub.toFixed(2);
+      cells[7 + j].innerText = price_sub.toFixed(4);
     } else{
       price_sub = parseFloatHTML(cells[7 + j])
     }
@@ -177,7 +168,6 @@ function updateInvoice() {
 		// add price to total
 		total += price;
     if (cells[10 + j].innerText.toUpperCase() == 'X'){
-      console.log(price,taxable);
       if (cells[11 + j].innerText.toUpperCase() == "X"){
         tax = price / 1.13 * .13;
         taxable += tax;
@@ -205,7 +195,8 @@ function updateInvoice() {
 				"price":  parseFloatHTML(cells[10]),
 				"taxable":  cells[11].innerText.toUpperCase() === "X",
 				"tax_include":  cells[12].innerText.toUpperCase() ==="X",
-				"id": cells[13].innerHTML
+				"id": cells[13].innerHTML,
+				...(window.stockDetails ? window.stockDetails(a[i]) : {})
 			}
 		)
 	}
@@ -234,7 +225,6 @@ function updateInvoice() {
 	invoice['tax'] = parseFloatHTML(cells[2]) * 0.13;
 	invoice['discount'] = parseFloatHTML(cells[1]);
 	invoice['to_pay'] = invoice['total'] - invoice['paid'];
-	console.log(items_obj, invoice)
 	document.getElementById('invoice').value = JSON.stringify(invoice);
 	document.getElementById('items').value = JSON.stringify(items_obj);
 
@@ -266,7 +256,9 @@ function onContentLoad() {
 		element && e.target != document.documentElement && e.target != document.body && element.focus();
 
 		if (e.target.matchesSelector('.add')) {
-			document.querySelector('table.inventory tbody').appendChild(generateTableRow());
+			const row = generateTableRow();
+			document.querySelector('table.inventory tbody').appendChild(row);
+			if (window.attachStockControls) window.attachStockControls(row);
 		}
 		else if (e.target.className == 'cut') {
 			row = e.target.ancestorQuerySelector('tr');
@@ -317,6 +309,7 @@ function onContentLoad() {
 		document.addEventListener('keydown', updateInvoice);
 		document.addEventListener('keyup', updateInvoice);
 
+		if (!image) return;
 		input.addEventListener('focus', onEnterCancel);
 		input.addEventListener('mouseover', onEnterCancel);
 		input.addEventListener('dragover', onEnterCancel);

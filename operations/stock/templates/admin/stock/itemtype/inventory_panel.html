@@ -1,0 +1,76 @@
+<div class="col-12">
+  <div class="card card-body mb-3">
+    <h2 class="h5">Add inventory · {{ inventory_item.display_name }}</h2>
+    <p>{{ inventory_section }} · In stock {{ inventory_qty|floatformat:"-4" }} {{ inventory_item.item.unit }}</p>
+    <form method="post" action="{% url 'admin:stock_itemtype_change' inventory_item.pk %}">
+      {% csrf_token %}
+      {{ inventory_form.non_field_errors }}
+      <div class="row g-3 align-items-end">
+        {% for field in inventory_form.visible_fields %}
+          <div class="col-md-3">
+            {{ field.label_tag }}
+            {{ field }}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+      </div>
+      {% for field in inventory_form.hidden_fields %}
+        {{ field }}
+        {{ field.errors }}
+      {% endfor %}
+      <div class="mt-3">
+        <button type="submit" name="_add_inventory" value="1" class="btn btn-primary">Add inventory</button>
+        {% if inventory_form.errors %}
+          <a href="{% url 'admin:stock_itemtype_change' inventory_item.pk %}">Cancel</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+  <div class="card card-body">
+    <h2 class="h5">Inventory history</h2>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr><th>Date</th><th>Qty</th><th>Type</th><th>JobID</th><th>Warehouse / section</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          {% for entry in inventory_history %}
+            <tr>
+              <td>{{ entry.date|date:"Y-m-d" }}</td>
+              <td>{{ entry.quantity|floatformat:"-4" }} {{ inventory_item.item.unit }}</td>
+              <td>{% if entry.kind == "manual_entry" %}Manual{% elif entry.kind == "stock_job" %}From Job Order{% else %}From Purchase Order{% endif %}</td>
+              <td>
+                {% if entry.job %}
+                  <a href="{% url 'admin:stock_order_progress' entry.job.pk %}">{{ entry.job.pk }} · {{ entry.job.number }}</a>
+                {% else %}—{% endif %}
+              </td>
+              <td>{{ entry.location.section.warehouse.name }} / {{ entry.location.section.name }}</td>
+              <td>
+                {% if entry.inventory_reversal %}
+                  <strong>Unposted {{ entry.inventory_reversal.date|date:"Y-m-d" }}</strong>
+                  <div>{{ entry.inventory_reversal.reason }}</div>
+                {% elif entry.kind == "manual_entry" or can_unpost_orders %}
+                  <a class="btn btn-sm btn-outline-warning"
+                     href="{% url 'admin:stock_itemtype_unpost' inventory_item.pk entry.pk %}">Unpost</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6">No inventory added yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if inventory_history.has_other_pages %}
+      <nav class="d-flex align-items-center gap-3" aria-label="Inventory history pages">
+        {% if inventory_history.has_previous %}
+          <a href="?tab=inventory&amp;history_page={{ inventory_history.previous_page_number }}">Previous</a>
+        {% endif %}
+        <span>Page {{ inventory_history.number }} of {{ inventory_history.paginator.num_pages }}</span>
+        {% if inventory_history.has_next %}
+          <a href="?tab=inventory&amp;history_page={{ inventory_history.next_page_number }}">Next</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  </div>
+</div>

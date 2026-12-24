@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Job order {{ order.number }}</title>
+  <style>
+    @page { size: A4; margin: 16mm; }
+    body { max-width: 178mm; margin: 2rem auto; font: 14px/1.45 Arial, sans-serif; color: #182832; }
+    header { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 2px solid; padding-bottom: 1rem; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: 22px; }
+    h2 { font-size: 18px; }
+    .details { text-align: right; }
+    .supplier { margin: 1rem 0; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { padding: 8px; border: 1px solid #94a3ad; text-align: left; vertical-align: top; }
+    th { background: #edf2f5; }
+    tr { break-inside: avoid; }
+    td { overflow-wrap: anywhere; }
+    .quantity { text-align: right; }
+    .remarks { white-space: pre-wrap; width: 40%; }
+    footer { display: flex; gap: 12%; margin-top: 4rem; break-inside: avoid; }
+    footer div { flex: 1; border-top: 1px solid; padding-top: 6px; }
+    button { padding: 8px 18px; margin-bottom: 1rem; cursor: pointer; }
+    @media print { button { display: none; } body { margin: 0; } }
+  </style>
+</head>
+<body>
+  <button type="button" onclick="window.print()">Print job order</button>
+  <header>
+    <div>
+      <h1>{{ order.owner.name }}</h1>
+      <p>{{ order.owner.address|default_if_none:"" }}</p>
+      <p>{{ order.owner.phone|default_if_none:"" }}</p>
+    </div>
+    <div class="details">
+      <h2>Job order {{ order.number }}</h2>
+      <p>{{ order.date|date:"Y-m-d" }}</p>
+    </div>
+  </header>
+  <p class="supplier"><strong>Supplier</strong> {{ order.performed_by }}</p>
+  <table>
+    <thead><tr><th>#</th><th>Item</th><th class="quantity">Qty</th><th>Unit</th><th>Remarks</th></tr></thead>
+    <tbody>
+      {% for line in lines %}
+        <tr>
+          <td>{{ forloop.counter }}</td><td>{{ line.item.name }}</td>
+          <td class="quantity">{{ line.quantity|floatformat:"-4" }}</td>
+          <td>{{ line.item.unit }}</td><td class="remarks">{{ line.remarks }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <footer><div>Authorized by</div><div>Received by</div></footer>
+</body>
+</html>

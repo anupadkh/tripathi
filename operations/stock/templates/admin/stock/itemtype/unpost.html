@@ -1,0 +1,18 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+  <div class="col-12">
+    <div class="card card-body">
+      <h2 class="h5">{{ item_type.display_name }} · {{ entry.date|date:"Y-m-d" }}</h2>
+      <p>Remove {{ entry.quantity|floatformat:"-4" }} {{ item_type.item.unit }} from {{ entry.location.section }}.</p>
+      {% if entry.kind != "manual_entry" %}
+        <p>This quantity will become outstanding on the order again.</p>
+      {% endif %}
+      <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="btn btn-warning" type="submit">Unpost</button>
+        <a class="btn btn-outline-secondary" href="{{ back }}">Cancel</a>
+      </form>
+    </div>
+  </div>
+{% endblock %}

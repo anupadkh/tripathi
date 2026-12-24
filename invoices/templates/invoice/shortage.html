@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Insufficient stock</title></head>
+<body>
+  <h1>Insufficient stock</h1>
+  <ul>{% for message in warning.messages %}<li>{{ message }}</li>{% endfor %}</ul>
+  <p>Posting this bill will leave negative stock.</p>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="items" value="{{ items }}">
+    <input type="hidden" name="invoice" value="{{ details }}">
+    <input type="hidden" name="shortage_confirmation" value="{{ warning.token }}">
+    <button type="submit">Post with negative stock</button>
+    <button type="button" onclick="history.back()">Cancel</button>
+  </form>
+</body>
+</html>

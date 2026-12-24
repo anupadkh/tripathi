@@ -1,0 +1,15 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<div class="col-12">
+  <div class="card card-body">
+    <h2 class="h5">{{ balance.item }} · {{ balance.quantity }} {{ balance.item.unit }}</h2>
+    <p>From {{ balance.location.section }}</p>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="btn btn-primary" type="submit">Transfer stock</button>
+      <a class="btn btn-outline-secondary" href="{% url 'admin:stock_warehousebalance_changelist' %}">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

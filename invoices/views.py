@@ -1,8 +1,14 @@
 from decimal import Decimal
 from html import unescape
+from uuid import uuid4
 
 from django.contrib.auth.decorators import login_required, permission_required
-from django.http import HttpResponseBadRequest, HttpResponseForbidden
+from django.http import HttpResponseBadRequest, HttpResponseForbidden, JsonResponse
+from django.db.models import Q, OuterRef, Subquery
+from django.utils.dateparse import parse_date
+from operations.stock.billing import ShortageWarning
+from operations.stock.models import ItemType, Section, ItemRate
+from operations.models import StockBalance
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -12,6 +18,7 @@ from rest_framework.exceptions import ValidationError
 import nepali_datetime
 from .models import *
 from .services import save_legacy_invoice
+from .ownership import for_owner, require_owner
 import json
 # from nepali_date import NepaliDate
 import nepali_datetime as NepDate
@@ -33,14 +40,61 @@ def has_invoice_notes(notes):
 
 
 @login_required
+@require_safe
+def catalogue(request):
+    if not any(request.user.has_perm(f"invoices.{action}_invoice") for action in ("add", "change")):
+        return HttpResponseForbidden()
+    owner_id = require_owner(request)
+    try:
+        day = parse_date(request.GET.get("date", ""))
+    except ValueError:
+        day = None
+    if not day:
+        return HttpResponseBadRequest("Choose an invoice date.")
+    items = ItemType.objects.filter(owner_id=owner_id, item__active=True).select_related("owner")
+    if "code" in request.GET:
+        items = items.filter(code=request.GET["code"].strip())
+    elif request.GET.get("q"):
+        search = request.GET["q"].strip()
+        items = items.filter(
+            Q(code__icontains=search) | Q(meta_json__name__icontains=search)
+            | Q(meta_json__description__icontains=search) | Q(item__name__icontains=search)
+        )
+    rates = ItemRate.objects.filter(
+        item_type_id=OuterRef("pk"), effective_from_date__lte=day
+    ).order_by("-effective_from_date")
+    items = items.annotate(
+        price=Subquery(rates.values("rate")[:1]),
+        effective=Subquery(rates.values("effective_from_date")[:1]),
+        rate_note=Subquery(rates.values("description")[:1]),
+    ).order_by("code")[:100]
+    results = [
+        {"code": item.code, "item_id": item.item_id, "meta_json": item.invoice_details(),
+         "price": item.price, "effective": item.effective, "rate_note": item.rate_note}
+        for item in items
+    ]
+    balances = StockBalance.objects.filter(
+        item_id__in=[item["item_id"] for item in results],
+        location__section__warehouse__owner_id=owner_id,
+    ).values_list("item_id", "location__section__pk", "quantity")
+    available = {}
+    for item_id, section_id, quantity in balances:
+        available.setdefault(item_id, {})[section_id] = quantity
+    for item in results:
+        item["available"] = available.get(item.pop("item_id"), {})
+    return JsonResponse({"items": results})
+
+
+@login_required
 def index(request, id=None, cs_id=None):
     if id == 0 and cs_id:
         if not request.user.has_perm('invoices.add_invoice'):
             return HttpResponseForbidden('Invoice creation permission is required.')
         customer = Customer.objects.get(pk=cs_id)
-        invoice = Invoice(issued_for=customer)
+        invoice = Invoice(issued_for=customer, owner_id=require_owner(request))
+        invoice.layout = invoice.owner.invoice_layout
     elif id:
-        invoice = Invoice.objects.select_related('issued_for').get(pk=id)
+        invoice = get_object_or_404(for_owner(Invoice.objects.select_related('issued_for'), request), pk=id)
         customer = invoice.issued_for
         if not request.user.has_perm('invoices.view_invoice'):
             return HttpResponseForbidden('Invoice viewing permission is required.')
@@ -56,17 +110,41 @@ def index(request, id=None, cs_id=None):
         if not can_write:
             return HttpResponseForbidden('Invoice write permission is required.')
         try:
-            invoice = save_legacy_invoice(invoice, year, request.user, json.loads(request.POST['items']), json.loads(request.POST['invoice']))
+            details = json.loads(request.POST['invoice'])
+            if request.POST.get("shortage_confirmation"):
+                details["shortage_confirmation"] = request.POST["shortage_confirmation"]
+            invoice = save_legacy_invoice(invoice, year, request.user, json.loads(request.POST['items']), details)
+        except ShortageWarning as warning:
+            return render(request, "invoice/shortage.html", {
+                "warning": warning, "items": request.POST["items"], "details": request.POST["invoice"],
+            }, status=409)
         except (ValidationError, ValueError, KeyError) as error:
             return HttpResponseBadRequest(str(error))
         if request.user.has_perm('invoices.view_invoice'):
             return redirect(reverse('invoices:grouped_bill', args=[invoice.pk]) + '?print=1')
     invnum = InvNum.objects.filter(invoice=invoice).first() if invoice.pk else None
-    owner = Owner.objects.filter(usersystem__user=request.user).first()
-    context = {'inv_no': invnum.num if invnum else 'Draft', 'id': invoice.pk or 0, 'invoice': invoice, 'user': request.user, 'owner': owner, 'items': invoice.items_set.all() if invoice.pk else [], 'customer': customer, 'unsaved': can_write and not invoice.is_posted, 'has_invoice_notes': has_invoice_notes(invoice.notes), 'due': customer.arthik_remaining_pay(end_date=invoice.date)}
+    context = {
+        'inv_no': invnum.num if invnum else 'Draft', 'id': invoice.pk or 0,
+        'invoice': invoice, 'user': request.user, 'owner': invoice.owner,
+        'items': invoice.items_set.all() if invoice.pk else [], 'customer': customer,
+        'unsaved': can_write and not invoice.is_posted,
+        'has_invoice_notes': has_invoice_notes(invoice.notes),
+        'due': customer.arthik_remaining_pay(end_date=invoice.date, owner_id=invoice.owner_id),
+    }
     bill_date = invoice.date or timezone.localdate()
     context['bill_date_ad'] = bill_date.isoformat()
     context['bill_date_bs'] = NepDate.date.from_datetime_date(bill_date).isoformat()
+    if context["unsaved"]:
+        context["request_id"] = uuid4()
+        context["sections"] = Section.objects.filter(
+            warehouse__owner=invoice.owner
+        ).select_related("warehouse__owner")
+        context["default_section"] = user_system.default_warehouse.default_section
+        context["allocations"] = {
+            str(item.pk): list(item.stock_allocations.values("section", "quantity"))
+            for item in context["items"]
+        }
+        context["metadata"] = {str(item.pk): item.meta_description for item in context["items"]}
     return render(request, 'invoice/index.html', context)
 
 
@@ -74,7 +152,7 @@ def grouped_bill_lines(items):
     groups = {}
     for position, item in enumerate(items):
         density = (item.density or '').strip().upper()
-        if density and item.rate:
+        if density and item.rate and item.invoice.layout == "foam" and not item.warehouse_code:
             key = (density, item.rate, item.taxable, item.taxable and item.tax_include)
         else:
             key = position
@@ -116,10 +194,10 @@ def grouped_bill_lines(items):
 @permission_required('invoices.view_invoice', raise_exception=True)
 @require_safe
 def grouped_bill(request, id):
-    invoice = get_object_or_404(Invoice.objects.select_related('issued_for'), pk=id)
+    invoice = get_object_or_404(for_owner(Invoice.objects.select_related('issued_for'), request), pk=id)
     if invoice.source == 'api':
         return redirect('invoices-pdf', pk=invoice.pk)
-    owner = Owner.objects.filter(usersystem__user_id=invoice.issued_by_id or request.user.pk).first()
+    owner = invoice.owner
     invoice_number = InvNum.objects.filter(invoice=invoice).values_list('num', flat=True).first()
     lines = list(grouped_bill_lines(invoice.items_set.order_by('pk')))
     taxable_amount = (
@@ -143,7 +221,7 @@ def grouped_bill(request, id):
 @login_required
 @permission_required(('invoices.view_invoice','invoices.view_payment','invoices.view_openingbalance'),raise_exception=True)
 def customer_details(request,id, vat=False):
-    openBal = OpeningBalance.objects.get(id=id)
+    openBal = get_object_or_404(for_owner(OpeningBalance.objects.all(), request), pk=id)
 
 
     context = {
@@ -165,7 +243,7 @@ def customer_details(request,id, vat=False):
 @permission_required(('invoices.view_invoice','invoices.view_payment','invoices.view_openingbalance'),raise_exception=True)
 def monthly_details(request, id, term, vat=False):
     customer = Customer.objects.get(id =id)
-    opening = OpeningBalance.objects.get(term__id = term, customer = customer)
+    opening = get_object_or_404(for_owner(OpeningBalance.objects.all(), request), term_id=term, customer=customer)
     nep_start = NepDate.date.from_datetime_date(opening.term.start_date)
     nep_end = NepDate.date.from_datetime_date(opening.term.end_date)
     if NepDate.date.today()< nep_end:
@@ -200,12 +278,12 @@ def monthly_details(request, id, term, vat=False):
         end_day = NepDate.date(current_year, current_month, month_days).to_datetime_date()
         opening_dates.append(start_day)
         monthly_opening = opening.amount + sum(opening.sales_until(start_day)) - sum(opening.payments_until(start_day))
-        monthly_invoices = Invoice.objects.filter(status='posted').filter(
+        monthly_invoices = customer.posted_invoices(opening.owner_id).filter(
             Q(date__gte = start_day) & Q(date__lte = end_day) & Q(issued_for=customer)
         )
         if vat:
             monthly_invoices = monthly_invoices.filter(is_vat=vat)
-        monthly_payments = Payment.objects.filter(
+        monthly_payments = Payment.objects.filter(owner_id=opening.owner_id).filter(
             Q(date__gte=start_day) & Q(date__lte=end_day) & Q(Q(term__isnull=True) | Q(term__id=term)) & Q(customer=customer)
         )
 
@@ -243,7 +321,8 @@ def update_loop(i, current_month, current_year, nep_end):
 @login_required
 @permission_required(('invoices.view_invoice','invoices.view_payment','invoices.view_openingbalance'),raise_exception=True)
 def term_monthly_details(request, term, vat=False):
-    opening_bals = OpeningBalance.objects.filter(term__id = term)
+    owner_id = require_owner(request)
+    opening_bals = OpeningBalance.objects.filter(owner_id=owner_id, term_id=term)
     opening_term = Term.objects.get(id=term)
     monthly_opening = sum(opening_bals.values_list('amount', flat=True))
     nep_start = NepDate.date.from_datetime_date(opening_term.start_date)
@@ -271,10 +350,10 @@ def term_monthly_details(request, term, vat=False):
         start_day = NepDate.date(current_year, current_month, 1).to_datetime_date()
         end_day = NepDate.date(current_year, current_month, month_days).to_datetime_date()
         opening_dates.append(start_day)
-        monthly_invoices = Invoice.objects.filter(status='posted').filter(
+        monthly_invoices = Invoice.objects.filter(owner_id=owner_id, status='posted').filter(
             Q(date__gte = start_day) & Q(date__lte = end_day)
         ).prefetch_related('issued_for')
-        monthly_payments = Payment.objects.filter(
+        monthly_payments = Payment.objects.filter(owner_id=owner_id).filter(
             Q(date__gte=start_day) & Q(date__lte=end_day) & Q(Q(term__isnull=True) | Q(term__id=term))
         ).prefetch_related('customer')
 

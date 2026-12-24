@@ -4,7 +4,7 @@ from uuid import uuid4
 from django.contrib.auth.models import User
 from django.utils import timezone
 from rest_framework.test import APITestCase
-from invoices.models import Customer, Invoice, Term, Payment
+from invoices.models import Customer, Invoice, Term, Payment, Owner, UserSystem, OpeningBalance
 from operations import models as m
 from operations.services import account_balance
 
@@ -19,6 +19,8 @@ class OperationsApiTests(APITestCase):
         self.year = Term.objects.create(
             title="Test year", start_date=date(2026, 1, 1), end_date=date(2026, 12, 31)
         )
+        self.owner = Owner.objects.create(name="Tripathi Foam")
+        UserSystem.objects.create(user=self.user, owner=self.owner, billing_term=self.year)
         self.cash = m.PaymentAccount.objects.create(
             name="Cash", kind="cash", opening_balance=Decimal("10000")
         )
@@ -733,9 +735,6 @@ class OperationsApiTests(APITestCase):
         )
 
     def test_legacy_form_recalculates_and_rejects_posted_edits(self):
-        from invoices.models import UserSystem
-
-        UserSystem.objects.create(user=self.user, billing_term=self.year)
         self.client.force_login(self.user)
         import json
 
@@ -774,9 +773,8 @@ class OperationsApiTests(APITestCase):
         self.assertEqual(response.status_code, 400)
 
     def test_legacy_invalid_line_has_no_partial_invoice_or_counter(self):
-        from invoices.models import InvoiceCounter, UserSystem
+        from invoices.models import InvoiceCounter
 
-        UserSystem.objects.create(user=self.user, billing_term=self.year)
         self.client.force_login(self.user)
         import json
 
@@ -837,9 +835,6 @@ class OperationsApiTests(APITestCase):
         self.assertEqual(account_balance(self.bank), 0)
 
     def test_customer_search_and_default_fiscal_year_match_admin_flow(self):
-        from invoices.models import UserSystem
-
-        UserSystem.objects.create(user=self.user, billing_term=self.year)
         Customer.objects.create(name="Another customer", address="Remote road")
         response = self.client.get("/api/v1/customers/", {"search": "Customer A"})
         self.assertEqual(response.status_code, 200)
@@ -943,16 +938,14 @@ class OperationsApiTests(APITestCase):
         self.assertEqual(m.PaymentAllocation.objects.count(), 0)
 
     def test_readonly_payment_and_opening_history_are_customer_filtered(self):
-        from invoices.models import OpeningBalance
-
         second = Customer.objects.create(name="Other")
         Payment.objects.create(
-            customer=self.customer, amount=100, payment_mode=2, date="2026-10-10"
+            owner=self.owner, customer=self.customer, amount=100, payment_mode=2, date="2026-10-10"
         )
         Payment.objects.create(
-            customer=second, amount=200, payment_mode=2, date="2026-10-10"
+            owner=self.owner, customer=second, amount=200, payment_mode=2, date="2026-10-10"
         )
-        OpeningBalance.objects.create(customer=self.customer, term=self.year, amount=10)
+        OpeningBalance.objects.create(owner=self.owner, customer=self.customer, term=self.year, amount=10)
         self.assertEqual(
             self.client.get("/api/v1/payments/", {"customer": self.customer.pk}).data[
                 "count"
@@ -979,7 +972,78 @@ class OperationsApiTests(APITestCase):
         self.assertTrue(response.content.startswith(b"%PDF-"))
 
     def test_customer_admin_renders_without_optional_user_profile(self):
+        UserSystem.objects.filter(user=self.user).delete()
         self.client.force_login(self.user)
         response = self.client.get(f"/invoices/customer/{self.customer.pk}/change/")
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Add New Invoice")
+        self.assertContains(response, "Assign a company to create invoices.")
+
+    def test_shared_customer_history_is_scoped_to_the_current_company(self):
+        mattress = Owner.objects.create(name="Tripathi Mattress")
+        for owner, amount in ((self.owner, 100), (mattress, 900)):
+            OpeningBalance.objects.create(owner=owner, customer=self.customer, term=self.year, amount=10)
+            Payment.objects.create(owner=owner, customer=self.customer, amount=5, payment_mode=2, date="2026-10-01")
+            invoice = Invoice.objects.create(
+                owner=owner, issued_by=self.user, issued_for=self.customer, is_posted=True,
+                total=amount, to_pay=amount, date="2026-10-02", vat_bill_no="VAT-1",
+            )
+        statement_url = f"/api/v1/customers/{self.customer.pk}/statement/"
+        self.assertEqual(self.client.get(statement_url).data["balance"], 105)
+        self.assertEqual(self.client.get("/api/v1/reports/sales/").data["total"], 100)
+        self.assertEqual(self.client.get(f"/api/v1/invoices/{invoice.pk}/").status_code, 404)
+        self.client.force_login(self.user)
+        page = self.client.get(f"/invoices/customer/{self.customer.pk}/change/")
+        self.assertContains(page, "NPR 105.00")
+        self.assertNotContains(page, f"/invoice/invoice/{invoice.pk}")
+        self.assertEqual(self.client.get(f"/invoice/invoice/{invoice.pk}/grouped").status_code, 404)
+        UserSystem.objects.filter(user=self.user).update(owner=mattress)
+        self.assertEqual(self.client.get(statement_url).data["balance"], 905)
+        self.assertEqual(self.client.get(f"/api/v1/invoices/{invoice.pk}/").status_code, 200)
+        UserSystem.objects.filter(user=self.user).update(owner=None)
+        self.assertEqual(self.client.get("/api/v1/invoices/").data["count"], 0)
+        self.assertEqual(self.client.get(statement_url).status_code, 403)
+
+    def test_stock_returns_require_a_coded_line_and_outstanding_deduction(self):
+        import json
+        from operations.stock.models import ItemType
+
+        self.client.force_login(self.user)
+        section = self.owner.warehouses.get().sections.get()
+        balance = m.StockBalance.objects.create(item=self.foam, location=section.ledger_location, quantity=10)
+        ItemType.objects.create(
+            owner=self.owner, item=self.foam, code="F01",
+            meta_json={"name": "Foam", "description": "Foam", "measurement": {}},
+        )
+        manual = {"description": "Delivery", "qty": 3, "calculated_rate": 10, "taxable": False, "tax_include": False}
+        coded = {
+            **manual, "warehouse_code": "F01", "qty": 2,
+            "allocations": [{"section": section.pk, "quantity": 2}],
+        }
+        for action in ("unpost", "delete"):
+            response = self.client.post(f"/invoice/invoice/0/{self.customer.pk}", {
+                "items": json.dumps([manual, coded]),
+                "invoice": json.dumps({"date": "2026-10-10"}),
+            })
+            self.assertEqual(response.status_code, 302)
+            bill = Invoice.objects.latest("pk")
+            balance.refresh_from_db()
+            self.assertEqual(balance.quantity, 8)
+            url = f"/invoices/invoice/{bill.pk}/{action}/"
+            if action == "delete":
+                self.client.post(f"/invoices/invoice/{bill.pk}/unpost/", {"reason": "Correction", "stock_choice": "keep"})
+            self.assertContains(self.client.get(url), "Return items with warehouse codes")
+            response = self.client.post(url, {"post": "yes", "reason": "Correction", "stock_choice": "return"})
+            self.assertEqual(response.status_code, 302)
+            balance.refresh_from_db()
+            self.assertEqual(balance.quantity, 10)
+
+        self.client.post(f"/invoice/invoice/0/{self.customer.pk}", {
+            "items": json.dumps([manual]), "invoice": json.dumps({"date": "2026-10-10"}),
+        })
+        bill = Invoice.objects.latest("pk")
+        url = f"/invoices/invoice/{bill.pk}/unpost/"
+        self.assertNotContains(self.client.get(url), "stock_choice")
+        self.client.post(url, {"reason": "Correction", "stock_choice": "return"})
+        self.assertNotContains(self.client.get(f"/invoices/invoice/{bill.pk}/delete/"), "stock_choice")
+        balance.refresh_from_db()
+        self.assertEqual(balance.quantity, 10)

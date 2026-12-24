@@ -22,9 +22,11 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from drf_spectacular.utils import extend_schema, OpenApiTypes, OpenApiParameter
 from invoices.models import Customer, Invoice, Term, Payment, OpeningBalance, UserSystem
+from invoices.ownership import for_owner, owner_id_for, require_owner
 from . import models as m, serializers as s, services
 from .api_errors import Conflict
 from .permissions import ModelPermissions
+from .ownership import scoped_audit_events
 from .renderers import InvoicePDFRenderer, DecimalJSONRenderer
 
 
@@ -131,6 +133,8 @@ class BaseViewSet(viewsets.ModelViewSet):
         queryset = super().get_queryset().order_by("pk")
         if getattr(self, "swagger_fake_view", False):
             return queryset.none()
+        if queryset.model in (Invoice, m.CustomerReceipt):
+            queryset = for_owner(queryset, self.request)
         for param, field in self.filter_fields.items():
             value = self.request.query_params.get(param)
             if value is not None:
@@ -160,7 +164,7 @@ class BaseViewSet(viewsets.ModelViewSet):
         m.PostingLock.objects.select_for_update().get(pk=1)
         fingerprint = hashlib.sha256(
             json.dumps(
-                {"path": request.path, "data": request.data},
+                {"path": request.path, "data": request.data, "owner": owner_id_for(request)},
                 sort_keys=True,
                 default=str,
             ).encode()
@@ -288,7 +292,7 @@ class DocumentViewSet(BaseViewSet):
         get_user_model().objects.select_for_update().get(pk=request.user.pk)
         fingerprint = hashlib.sha256(
             json.dumps(
-                {"path": request.path, "data": request.data},
+                {"path": request.path, "data": request.data, "owner": owner_id_for(request)},
                 sort_keys=True,
                 default=str,
             ).encode()
@@ -337,7 +341,7 @@ class DocumentViewSet(BaseViewSet):
 class InvoiceViewSet(DocumentViewSet):
     queryset = (
         Invoice.objects.all()
-        .select_related("issued_for", "fiscal_year")
+        .select_related("issued_for", "fiscal_year", "owner")
         .prefetch_related("items_set", "density_groups", "allocations")
     )
     serializer_class = s.InvoiceSerializer
@@ -428,7 +432,7 @@ class InvoiceViewSet(DocumentViewSet):
 
         def heading():
             pdf.setFont("Helvetica-Bold", 18)
-            pdf.drawString(40, 795, settings.SITE_NAME)
+            pdf.drawString(40, 795, invoice.owner.name or settings.SITE_NAME)
             pdf.setFont("Helvetica", 11)
             pdf.drawString(
                 40,
@@ -525,10 +529,12 @@ class CustomerViewSet(MasterViewSet):
             raise PermissionDenied
         customer = self.get_object()
         year_id = request.query_params.get("fiscal_year")
-        invoices = customer.invoice_set.filter(status="posted")
-        payments = customer.payment_set.all()
+        owner_id = require_owner(request)
+        invoices = customer.posted_invoices(owner_id)
+        payments = customer.payment_set.filter(owner_id=owner_id)
+        openings = customer.openingbalance_set.filter(owner_id=owner_id)
         opening = (
-            customer.openingbalance_set.select_related("term")
+            openings.select_related("term")
             .order_by("-term__start_date")
             .first()
         )
@@ -536,7 +542,7 @@ class CustomerViewSet(MasterViewSet):
             year = get_object_or_404(
                 Term, pk=serializers.IntegerField().run_validation(year_id)
             )
-            opening = customer.openingbalance_set.filter(term=year).first()
+            opening = openings.filter(term=year).first()
             invoices = invoices.filter(date__range=(year.start_date, year.end_date))
             payments = payments.filter(date__range=(year.start_date, year.end_date))
         elif opening:
@@ -575,7 +581,7 @@ class ReceiptViewSet(DocumentViewSet):
     @action(detail=True, methods=["post"])
     def post(self, request, pk=None):
         allocations = s.AllocationInputSerializer(
-            data=request.data.get("allocations", []), many=True
+            data=request.data.get("allocations", []), many=True, context={"request": request}
         )
         allocations.is_valid(raise_exception=True)
 
@@ -590,7 +596,7 @@ class ReceiptViewSet(DocumentViewSet):
     @action(detail=True, methods=["post"])
     def allocate(self, request, pk=None):
         serializer = s.AllocationInputSerializer(
-            data=request.data.get("allocations", []), many=True
+            data=request.data.get("allocations", []), many=True, context={"request": request}
         )
         serializer.is_valid(raise_exception=True)
         return self.run_action(
@@ -749,6 +755,10 @@ class ReadOnlyViewSet(viewsets.ReadOnlyModelViewSet):
 
     def get_queryset(self):
         queryset = super().get_queryset().order_by("pk")
+        if queryset.model in (Payment, OpeningBalance):
+            queryset = for_owner(queryset, self.request)
+        elif queryset.model is m.AuditEvent:
+            queryset = scoped_audit_events(queryset, self.request)
         for key in ("item", "location", "account", "customer", "term"):
             if key in self.request.query_params and any(
                 f.name == key for f in queryset.model._meta.fields
@@ -893,6 +903,8 @@ class ReportsView(APIView):
             model, serializer, field = sources[report]
             self.require(request, model)
             rows = model.objects.filter(status="posted").order_by("-date", "-pk")
+            if model is Invoice:
+                rows = for_owner(rows, request)
             for param, lookup in [("from", "date__gte"), ("to", "date__lte")]:
                 if param in request.query_params:
                     rows = rows.filter(

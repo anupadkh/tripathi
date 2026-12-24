@@ -7,7 +7,7 @@ from django.contrib.auth.models import User
 from django.db import close_old_connections
 from django.test import TransactionTestCase
 from rest_framework.test import APIClient
-from invoices.models import Customer, Invoice, Items, Term
+from invoices.models import Customer, Invoice, Items, Term, Owner, UserSystem
 from operations.models import DensityGroup, DocumentSequence, PostingLock
 
 
@@ -21,8 +21,11 @@ class ConcurrentPostingTests(TransactionTestCase):
         )
         PostingLock.objects.create(pk=1)
         invoices = []
+        owner = Owner.objects.create(name="Tripathi Foam")
         for actor in [user, other]:
+            UserSystem.objects.create(user=actor, owner=owner)
             invoice = Invoice.objects.create(
+                owner=owner,
                 issued_for=customer,
                 issued_by=actor,
                 fiscal_year=year,

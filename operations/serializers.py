@@ -2,6 +2,7 @@ from decimal import Decimal
 from django.db import transaction
 from rest_framework import serializers
 from invoices.models import Customer, Term, Invoice, Items
+from invoices.ownership import for_owner, owner_id_for, require_owner
 from . import models as m
 from .services import draft
 
@@ -56,7 +57,9 @@ class CustomerSerializer(StrictSerializer):
                 "invoices.view_openingbalance",
             ]
         ):
-            return str(obj.arthik_remaining_pay())
+            owner_id = owner_id_for(request)
+            if owner_id is not None:
+                return str(obj.arthik_remaining_pay(owner_id=owner_id))
         return None
 
 
@@ -227,6 +230,7 @@ class InvoiceSerializer(StrictSerializer):
         model = Invoice
         fields = [
             "id",
+            "owner",
             "issued_for",
             "customer_name",
             "issued_by",
@@ -253,6 +257,7 @@ class InvoiceSerializer(StrictSerializer):
             "pending_payment",
         ]
         read_only_fields = [
+            "owner",
             "issued_by",
             "status",
             "source",
@@ -316,7 +321,8 @@ class InvoiceSerializer(StrictSerializer):
     def create(self, validated_data):
         lines = validated_data.pop("items_set", [])
         invoice = Invoice.objects.create(
-            source="api", issued_by=self.context["request"].user, **validated_data
+            source="api", issued_by=self.context["request"].user,
+            owner_id=require_owner(self.context["request"]), **validated_data
         )
         self.save_lines(invoice, lines)
         return invoice
@@ -426,7 +432,7 @@ def document_serializer(model, nested=None, readonly=()):
 
 
 ReceiptSerializer = document_serializer(
-    m.CustomerReceipt, readonly=("legacy_payment", "cheque_status", "clearance_date")
+    m.CustomerReceipt, readonly=("owner", "legacy_payment", "cheque_status", "clearance_date")
 )
 ReceiptSerializer._declared_fields["allocations"] = AllocationSerializer(
     many=True, read_only=True
@@ -436,6 +442,10 @@ _ReceiptSerializer = ReceiptSerializer
 
 class ReceiptSerializer(_ReceiptSerializer):
     unallocated_amount = serializers.SerializerMethodField()
+
+    def create(self, data):
+        data["owner_id"] = require_owner(self.context["request"])
+        return super().create(data)
 
     def get_unallocated_amount(self, obj) -> str:
         from .services import total
@@ -490,6 +500,12 @@ class AllocationInputSerializer(serializers.Serializer):
     amount = serializers.DecimalField(
         max_digits=18, decimal_places=2, min_value=Decimal(".01")
     )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        request = self.context.get("request")
+        if request:
+            self.fields["invoice"].queryset = for_owner(Invoice.objects.all(), request)
 
 
 class RevisionSerializer(serializers.Serializer):

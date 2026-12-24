@@ -192,9 +192,6 @@ class StockBalance(models.Model):
             models.UniqueConstraint(
                 fields=["item", "location"], name="unique_stock_balance"
             ),
-            models.CheckConstraint(
-                condition=Q(quantity__gte=0), name="stock_balance_nonnegative"
-            ),
         ]
 
 
@@ -215,6 +212,7 @@ class StockMovement(models.Model):
 
 
 class CustomerReceipt(Document):
+    owner = models.ForeignKey("invoices.Owner", on_delete=models.PROTECT, null=True, editable=False)
     customer = models.ForeignKey("invoices.Customer", on_delete=models.PROTECT)
     amount = money(validators=[MinValueValidator(Decimal("0.01"))])
     method = models.CharField(
@@ -236,6 +234,15 @@ class CustomerReceipt(Document):
         on_delete=models.PROTECT,
         related_name="receipt",
     )
+
+    def clean(self):
+        super().clean()
+        if self.legacy_payment_id and (
+            self.legacy_payment.owner_id != self.owner_id
+            or self.legacy_payment.customer_id != self.customer_id
+        ):
+            from django.core.exceptions import ValidationError
+            raise ValidationError("The linked payment must belong to the same company and customer.")
 
 
 class PaymentAllocation(models.Model):

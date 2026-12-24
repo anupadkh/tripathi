@@ -6,66 +6,105 @@
     <div class="card">
         <div class="card-body">
             <form method="get" class="d-flex gap-2 align-items-center mb-3">
+                <input type="hidden" name="tab" id="selected-tab" value="{{ active_tab }}">
                 <label for="as-of">Progress through</label>
                 <input id="as-of" name="date" type="date" value="{{ day|date:'Y-m-d' }}"
                        max="{{ today|date:'Y-m-d' }}" required>
                 <button class="btn btn-outline-primary" type="submit">Show</button>
                 <a href="{% url 'admin:stock_order_changelist' %}">All orders</a>
+                {% if order.kind == 'job' %}
+                    <a href="{% url 'admin:stock_order_print' order.pk %}" target="_blank">Print job order</a>
+                {% endif %}
             </form>
             <h2 class="h5">{{ order }} · {% if completed %}Completed{% else %}Incomplete{% endif %}</h2>
-            <div class="table-responsive">
-                <table class="table">
-                    <thead><tr><th>Item</th><th>Unit</th><th>Ordered</th><th>Completed</th><th>Remaining</th><th>Status</th></tr></thead>
-                    <tbody>
-                    {% for line in lines %}
-                        <tr>
-                            <td>{{ line.item.sku }} · {{ line.item.name }}</td>
-                            <td>{{ line.item.unit }}</td>
-                            <td>{{ line.quantity|floatformat:"-4" }}</td>
-                            <td>{{ line.completed|floatformat:"-4" }}</td>
-                            <td>{{ line.remaining|floatformat:"-4" }}</td>
-                            <td>{% if line.remaining %}Incomplete{% else %}Completed{% endif %}</td>
-                        </tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-    {% if form and not order.incomplete and not form.errors %}
-        <p>All ordered quantities have entered stock.</p>
-    {% elif form %}
-        <div class="card">
-            <div class="card-body">
-                <h2 class="h5">Record completion</h2>
-                <form method="post">
-                    {% csrf_token %}
-                    {{ form.as_p }}
-                    <button type="submit" class="btn btn-primary">Move to stock</button>
-                </form>
-            </div>
-        </div>
-    {% endif %}
-    <div class="card">
-        <div class="card-body">
-            <h2 class="h5">Stock entries through {{ day }}</h2>
-            <div class="table-responsive">
-                <table class="table">
-                    <thead><tr><th>Date</th><th>Item</th><th>Quantity</th><th>Destination</th><th>Recorded by</th></tr></thead>
-                    <tbody>
-                    {% for entry in entries %}
-                        <tr>
-                            <td>{{ entry.date }}</td><td>{{ entry.line.item }}</td>
-                            <td>{{ entry.quantity|floatformat:"-4" }} {{ entry.line.item.unit }}</td>
-                            <td>{{ entry.section }}</td><td>{{ entry.recorded_by }}</td>
-                        </tr>
-                    {% empty %}
-                        <tr><td colspan="5">No completions through this date.</td></tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
+            <p>Supplier: {{ order.performed_by }}</p>
+            <nav class="nav nav-tabs mb-3" role="tablist" aria-label="Order progress">
+                {% for key, label in tabs.items %}
+                    <button type="button" id="{{ key }}-tab" role="tab"
+                            class="nav-link{% if key == active_tab %} active{% endif %}"
+                            data-bs-toggle="tab" data-bs-target="#{{ key }}-panel"
+                            aria-controls="{{ key }}-panel"
+                            aria-selected="{% if key == active_tab %}true{% else %}false{% endif %}">
+                        {{ label }}
+                    </button>
+                {% endfor %}
+            </nav>
+            <div class="tab-content">
+                <div id="progress-panel" role="tabpanel" aria-labelledby="progress-tab"
+                     class="tab-pane{% if active_tab == 'progress' %} active{% endif %}">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead><tr><th>Item</th><th>Unit</th><th>Ordered</th><th>Completed</th><th>Remaining</th><th>Status</th></tr></thead>
+                            <tbody>
+                            {% for line in lines %}
+                                <tr>
+                                    <td>{{ line.item.name }}</td>
+                                    <td>{{ line.item.unit }}</td>
+                                    <td>{{ line.quantity|floatformat:"-4" }}</td>
+                                    <td>{{ line.completed|floatformat:"-4" }}</td>
+                                    <td>{{ line.remaining|floatformat:"-4" }}</td>
+                                    <td>{% if line.remaining %}Incomplete{% else %}Completed{% endif %}</td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if completed %}<p>All ordered quantities have entered stock.</p>{% endif %}
+                </div>
+                {% if 'finish' in tabs %}
+                <div id="finish-panel" role="tabpanel" aria-labelledby="finish-tab"
+                     class="tab-pane{% if active_tab == 'finish' %} active{% endif %}">
+                    <p>Add all remaining quantities to the selected section.</p>
+                    <form method="post">
+                        {% csrf_token %}
+                        {{ finish.as_p }}
+                        <button name="action" value="complete" type="submit" class="btn btn-primary">Mark complete</button>
+                    </form>
+                </div>
+                {% endif %}
+                {% if 'record' in tabs %}
+                <div id="record-panel" role="tabpanel" aria-labelledby="record-tab"
+                     class="tab-pane{% if active_tab == 'record' %} active{% endif %}">
+                    <form method="post">
+                        {% csrf_token %}
+                        {{ form.as_p }}
+                        <button type="submit" class="btn btn-primary">Move to stock</button>
+                    </form>
+                </div>
+                {% endif %}
+                <div id="history-panel" role="tabpanel" aria-labelledby="history-tab"
+                     class="tab-pane{% if active_tab == 'history' %} active{% endif %}">
+                    <h2 class="h5">Stock entries through {{ day }}</h2>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead><tr><th>Date</th><th>Item</th><th>Quantity</th><th>Destination</th><th>Recorded by</th></tr></thead>
+                            <tbody>
+                            {% for entry in entries %}
+                                <tr>
+                                    <td>{{ entry.date }}</td><td>{{ entry.line.item }}</td>
+                                    <td>{{ entry.quantity|floatformat:"-4" }} {{ entry.line.item.unit }}
+                                        {% if entry.inventory_reversal and entry.inventory_reversal.date <= day %}
+                                          <div>Unposted {{ entry.inventory_reversal.date }} · {{ entry.inventory_reversal.reason }}</div>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ entry.section }}</td><td>{{ entry.recorded_by }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr><td colspan="5">No completions through this date.</td></tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 </div>
+<script>
+    document.querySelectorAll('[role="tab"]').forEach(button => {
+        button.addEventListener("shown.bs.tab", () => {
+            document.getElementById("selected-tab").value = button.id.replace(/-tab$/, "");
+        });
+    });
+</script>
 {% endblock %}

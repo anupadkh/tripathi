@@ -1,0 +1,33 @@
+{% extends "admin/change_form.html" %}
+{% block content %}
+  {% if inventory_form %}
+    <div class="col-12">
+      <nav class="nav nav-tabs mb-3" role="tablist" aria-label="Store item">
+        <button id="rates-tab" type="button" role="tab" data-bs-toggle="tab"
+                data-bs-target="#rates-panel" aria-controls="rates-panel"
+                class="nav-link{% if not inventory_active %} active{% endif %}"
+                aria-selected="{% if inventory_active %}false{% else %}true{% endif %}">
+          Item &amp; rates
+        </button>
+        <button id="inventory-tab" type="button" role="tab" data-bs-toggle="tab"
+                data-bs-target="#inventory-panel" aria-controls="inventory-panel"
+                class="nav-link{% if inventory_active %} active{% endif %}"
+                aria-selected="{% if inventory_active %}true{% else %}false{% endif %}">
+          Add inventory
+        </button>
+      </nav>
+      <div class="tab-content">
+        <div id="rates-panel" role="tabpanel" aria-labelledby="rates-tab"
+             class="tab-pane{% if not inventory_active %} active{% endif %}">
+          {{ block.super }}
+        </div>
+        <div id="inventory-panel" role="tabpanel" aria-labelledby="inventory-tab"
+             class="tab-pane{% if inventory_active %} active{% endif %}">
+          {% include "admin/stock/itemtype/inventory_panel.html" %}
+        </div>
+      </div>
+    </div>
+  {% else %}
+    {{ block.super }}
+  {% endif %}
+{% endblock %}

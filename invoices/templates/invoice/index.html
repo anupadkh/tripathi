@@ -6,10 +6,14 @@
 		<link rel="stylesheet" href="{% static 'style.css' %}">
 		<link rel="license" href="https://www.opensource.org/licenses/mit-license/">
 		<link href="{% static 'nepali.datepicker.v5.0.6.min.css' %}" rel="stylesheet" type="text/css"/>
-		<script src="{% static 'run.js' %}"></script>
+		<script src="{% static 'run.js' %}?v=3"></script>
+		{% if unsaved %}
+		<script src="{% static 'invoice/catalogue.js' %}?v=3" defer></script>
+		<link rel="stylesheet" href="{% static 'invoice/catalogue.css' %}?v=3">
+		{% endif %}
 		<script src="{% static 'nepali.datepicker.v5.0.6.min.js' %}" type="text/javascript"></script>
 	</head>
-	<body>
+	<body data-layout="{{ invoice.layout }}" data-catalogue="{% url 'invoices:catalogue' %}">
 		<script type="text/javascript">
 			function convert(){
 				var input = document.getElementById('nepali-datepicker');
@@ -38,12 +42,15 @@
 			}
 			function beforeSubmit(){
 				if (!convert()) return false;
+				updateInvoice();
+				if (!validateStockRows()) return false;
 				invoice = document.getElementById("invoice");
 
 				invoice_details = JSON.parse(invoice.value)
 				invoice_details['vat'] = document.getElementById("vat_no").value
 				invoice_details['date'] = document.getElementById("engdate").value
 				invoice_details['notes'] = document.getElementById("notes").innerHTML
+				invoice_details['request_id'] = "{{ request_id }}"
 				invoice.value = JSON.stringify(invoice_details)
 
 
@@ -102,42 +109,69 @@
 					<td colspan="2"><span id="prefix" contenteditable>रु</span><span>{{due}}</span></td>
 				</tr>
 			</table>
+			{% if unsaved %}
+			{{ allocations|json_script:"saved-allocations" }}
+			{{ metadata|json_script:"saved-metadata" }}
+			<template id="stock-controls">
+				<td class="stock-controls">
+					<button type="button" class="search-item" aria-label="Search warehouse items" title="Search warehouse items">
+						<i aria-hidden="true">&#x1F50D;</i>
+					</button>
+					<div class="stock-message" role="status"></div>
+					<div class="product-details"></div>
+				</td>
+			</template>
+			<dialog id="catalogue">
+				<h2>Search warehouse items</h2>
+				<input id="catalogue-query" type="search" placeholder="Code, name or description" aria-label="Search catalogue">
+				<button type="button" id="close-catalogue">Close</button>
+				<label for="catalogue-section">Warehouse section</label>
+				<select id="catalogue-section">
+						{% for section in sections %}
+						<option value="{{ section.pk }}" {% if section.pk == default_section.pk %}selected{% endif %}>{{ section }}</option>
+						{% endfor %}
+				</select>
+				<button type="button" id="clear-catalogue" hidden>Use manual entry</button>
+				<div id="catalogue-results"></div>
+			</dialog>
+			{% endif %}
 			<table class="inventory">
 				<thead>
 					<tr>
 						<th width="20"><span contenteditable>N</span></th>
-						<th width="20"><spancontenteditable>D</span></th>
-						<th width="20"><spancontenteditable>L</span></th>
-						<th width="20"><spancontenteditable>B</span></th>
-						<th width="30"><spancontenteditable>H</span></th>
-						<th width="40"><spancontenteditable>MM</span></th>
-						<th width="20"><spancontenteditable>R</span></th>
+						<th width="20">D</th>
+						<th width="20">{% if invoice.layout == 'mattress' %}L (in){% elif invoice.layout == 'sofa' %}Width (mm){% else %}L{% endif %}</th>
+						<th width="20">{% if invoice.layout == 'mattress' %}W (in){% elif invoice.layout == 'sofa' %}Depth (mm){% else %}B{% endif %}</th>
+						<th width="30">{% if invoice.layout == 'mattress' %}H (in){% elif invoice.layout == 'sofa' %}Height (mm){% else %}H{% endif %}</th>
+						<th width="40">{% if invoice.layout == 'mattress' %}Sq ft{% else %}MM{% endif %}</th>
+						<th width="20">{% if invoice.layout == 'mattress' %}रु/sq ft{% else %}R{% endif %}</th>
 						<th width="100"><span contenteditable>Description</span></th>
 						<th width="60"><span contenteditable>Rate</span></th>
 						<th width="60"><span contenteditable>QTY</span></th>
 						<th width="90"><span contenteditable>Price</span></th>
 						<th width="15"><span contenteditable>Tax</span></th>
 						<th width="15"><span contenteditable>Inc</span></th>
-						<th width="0" style="visibility: hidden; display:none"></th>
+						<th hidden></th>
+						{% if unsaved %}<th class="stock-controls">Item</th>{% endif %}
 					</tr>
 				</thead>
 				<tbody>
 					{% for item in items %}
-					<tr>
+					<tr data-code="{{ item.warehouse_code }}" data-id="{{ item.pk }}">
 						<td><a class="cut">-</a><span contenteditable>1</span></td>
 						<td class="right"><span contenteditable>{{item.density}}</span></td>
-						<td class="right"><span contenteditable>{{item.length |floatformat }}</span></td>
-						<td class="right"><span contenteditable>{{item.breadth |floatformat }}</span></td>
-						<td class="right"><span contenteditable>{{item.height |floatformat }}</span></td>
-						<td class="right"><span contenteditable>{{item.mm |floatformat }}</span></td>
-						<td class="right"><span contenteditable>{{item.rate |floatformat }}</span></td>
+						<td class="right"><span contenteditable>{{item.length|floatformat:"-4u"}}</span></td>
+						<td class="right"><span contenteditable>{{item.breadth|floatformat:"-4u"}}</span></td>
+						<td class="right"><span contenteditable>{{item.height|floatformat:"-4u"}}</span></td>
+						<td class="right"><span contenteditable>{{item.mm|floatformat:"-4u"}}</span></td>
+						<td class="right"><span contenteditable>{{item.rate|floatformat:"-4u"}}</span></td>
 						<td><span contenteditable>{{item.description}}</span></td>
-						<td class="right"><span data-prefix>रु</span><span contenteditable>{{item.calculated_rate |floatformat }}</span></td>
-						<td class="right"><span contenteditable>{{item.qty|floatformat }}</span></td>
+						<td class="right"><span data-prefix>रु</span><span contenteditable>{{item.calculated_rate|floatformat:"-4u"}}</span></td>
+						<td class="right"><span contenteditable>{{item.qty|floatformat:"-4u"}}</span></td>
 						<td class="right"><span data-prefix>रु</span><span>{{item.price|floatformat }}</span></td>
 						<td class="center"><span contenteditable>{% if item.taxable %}x{% endif %}</span></td>
 						<td class="center"><span contenteditable>{% if item.tax_include %}x{% endif %}</span></td>
-						<td width="0" style="visibility:hidden; display:none"><span>{{item.id}}</span></td>
+						<td hidden><span>{{item.id}}</span></td>
 					</tr>
 					{% endfor %}
 				</tbody>
@@ -165,7 +199,7 @@
 					<td><span data-prefix>रु</span><span>600.00</span></td>
 				</tr>
 				<tr>
-					<th><span contenteditable>Paid in Cash</span></th>
+					<th><span>Paid</span></th>
 					<td><span data-prefix>रु</span><span contenteditable>{{invoice.paid_amount}}</span></td>
 				</tr>
 				<tr>

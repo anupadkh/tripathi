@@ -2,7 +2,7 @@ from django.apps import apps
 from django import forms
 from django.contrib import admin, messages
 from django.utils.html import format_html
-from django.urls import path, reverse, resolve
+from django.urls import path, reverse
 from django.conf import settings
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin, GroupAdmin as BaseGroupAdmin
 from django.contrib.auth.models import User, Group
@@ -15,16 +15,44 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.safestring import mark_safe
 from django.views.decorators.http import require_http_methods
 from rest_framework.exceptions import ValidationError
+from .ownership import for_owner, owner_id_for, require_owner
+from operations.stock.billing import reconcile, returnable_stock
+from operations.services import audit
 from .services import can_unpost_legacy_invoice, unpost_legacy_invoice
 # from nepali_date.date import NepaliDate
 import nepali_datetime as NepDate
 
 
 allowed_list = [
-    "ContactPerson", "Customer", "Owner", "InvoiceCounter"
+    "ContactPerson", "Customer", "InvoiceCounter"
     ]
 
-class PaymentInline(admin.TabularInline):
+class OwnerScopedAdmin:
+    def get_queryset(self, request):
+        return for_owner(super().get_queryset(request), request)
+
+    def has_add_permission(self, request, *args):
+        return owner_id_for(request) is not None and super().has_add_permission(request, *args)
+
+
+class CustomerHistoryInline(OwnerScopedAdmin, admin.TabularInline):
+    def get_queryset(self, request):
+        queryset = super().get_queryset(request)
+        profile = UserSystem.objects.filter(user=request.user).first()
+        customer_id = request.resolver_match.kwargs.get("object_id") if request.resolver_match else None
+        if not customer_id or not profile or profile.default_term == 1:
+            return queryset
+        opening = OpeningBalance.objects.filter(
+            customer_id=customer_id, owner_id=profile.owner_id
+        ).select_related("term").order_by("-term__start_date").first()
+        if not opening:
+            return queryset
+        if self.model is OpeningBalance:
+            return queryset.filter(pk=opening.pk)
+        return queryset.filter(date__gte=opening.term.start_date)
+
+
+class PaymentInline(CustomerHistoryInline):
     model = apps.get_model('invoices', model_name='Payment')
     extra = 1
     can_delete = False
@@ -65,22 +93,11 @@ class PaymentInline(admin.TabularInline):
         return
 
     def get_queryset(self, request):
-        qs = super().get_queryset(request).filter(receipt__isnull=True)
-        UserMode = apps.get_model('invoices', model_name='UserSystem')
-        profile = UserMode.objects.filter(user=request.user).first()
-        if profile is None or profile.default_term == 1:
-            return qs
-        a,b, object_id = resolve(request.path)
-        op_bal = apps.get_model('invoices', model_name='OpeningBalance')
-        try:
-            op_bal_reqd = op_bal.objects.filter(customer__id = object_id['object_id']).order_by('-term__start_date')[0]
-            return qs.filter(date__gte = op_bal_reqd.term.start_date)
-        except:
-            return qs
+        return super().get_queryset(request).filter(receipt__isnull=True)
 
 
 @admin.register(apps.get_model('invoices', model_name='Payment'))
-class PaymentAdmin(admin.ModelAdmin):
+class PaymentAdmin(OwnerScopedAdmin, admin.ModelAdmin):
     fields = ('customer', 'nepali_date', 'date', 'amount', 'payment_mode', 'term')
     readonly_fields = ('customer',)
 
@@ -103,7 +120,7 @@ class PaymentAdmin(admin.ModelAdmin):
         return response
 
     def delete_model(self, request, obj):
-        payment = self.model.objects.select_for_update().filter(pk=obj.pk).first()
+        payment = self.get_queryset(request).select_for_update(of=("self",)).filter(pk=obj.pk).first()
         if payment is None or hasattr(payment, 'receipt'):
             raise PermissionDenied
         request.deleted_payment_customer_id = payment.customer_id
@@ -119,7 +136,7 @@ def is_legacy_invoice_draft(invoice):
     return invoice.source == 'legacy' and invoice.status == 'draft' and not invoice.is_posted
 
 
-class InvoiceInline(admin.TabularInline):
+class InvoiceInline(CustomerHistoryInline):
     model = apps.get_model('invoices', model_name='Invoice')
     can_delete = False
     fields = ('Invoice','nep_date','is_posted', 'to_pay', 'total',)
@@ -191,25 +208,10 @@ class InvoiceInline(admin.TabularInline):
             return '-'
         return
 
+    is_vat = False
+
     def get_queryset(self, request):
-        qs = super(InvoiceInline, self).get_queryset(request).filter(is_vat=False)
-        UserMode = apps.get_model('invoices', model_name='UserSystem')
-        profile = UserMode.objects.filter(user=request.user).first()
-        if profile is None or profile.default_term == 1:
-            return qs
-        a,b, object_id = resolve(request.path)
-        op_bal = apps.get_model('invoices', model_name='OpeningBalance')
-        try:
-            op_bal_reqd = op_bal.objects.filter(customer__id = object_id['object_id']).order_by('-term__start_date')[0]
-            return qs.filter(date__gte = op_bal_reqd.term.start_date)
-        except:
-            return qs
-
-
-    # def view(self, request, obj, parent_obj=None):
-    #     url = "/hello"
-    #     return redirect(url)
-    # view.short_description = "Generate Items"
+        return super().get_queryset(request).filter(is_vat=self.is_vat)
 
 
 class VatInline(InvoiceInline):
@@ -218,23 +220,10 @@ class VatInline(InvoiceInline):
     fields = ('Invoice','nep_date','is_posted', 'total','to_pay', 'tax', 'vat_bill_no')
     readonly_fields = InvoiceInline.readonly_fields + ['tax', 'vat_bill_no']
 
-    def get_queryset(self, request):
-        qs = super(InvoiceInline, self).get_queryset(request)
-        qs = qs.filter(is_vat=True)
-        UserMode = apps.get_model('invoices', model_name='UserSystem')
-        profile = UserMode.objects.filter(user=request.user).first()
-        if profile is None or profile.default_term == 1:
-            return qs
-        a,b, object_id = resolve(request.path)
-        op_bal = apps.get_model('invoices', model_name='OpeningBalance')
-        try:
-            op_bal_reqd = op_bal.objects.filter(customer__id = object_id['object_id']).order_by('-term__start_date')[0]
-            return qs.filter(date__gte = op_bal_reqd.term.start_date)
-        except:
-            return qs
+    is_vat = True
 
 
-class OpeningInline(admin.TabularInline):
+class OpeningInline(CustomerHistoryInline):
     model = apps.get_model('invoices', model_name='OpeningBalance')
     verbose_name_plural = _('Opening balances')
     # fields = '__all__'
@@ -242,19 +231,7 @@ class OpeningInline(admin.TabularInline):
     classes = ["tab-opening-inline", "collapse"]
     show_change_link = True
 
-    def get_queryset(self, request):
-        qs = super().get_queryset(request)
-        UserMode = apps.get_model('invoices', model_name='UserSystem')
-        profile = UserMode.objects.filter(user=request.user).first()
-        if profile is None or profile.default_term == 1:
-            return qs
-        a,b, object_id = resolve(request.path)
-        op_bal = apps.get_model('invoices', model_name='OpeningBalance')
-        try:
-            op_bal_reqd = op_bal.objects.filter(customer__id = object_id['object_id']).order_by('-term__start_date')[0]
-            return qs.filter(id=op_bal_reqd.id)
-        except:
-            return qs
+
 
 class InvoiceNumInline(admin.TabularInline):
     model = apps.get_model('invoices', model_name='InvNum')
@@ -264,10 +241,15 @@ class InvoiceNumInline(admin.TabularInline):
 
 class UnpostInvoiceForm(forms.Form):
     reason = forms.CharField(label=_('Reason'), max_length=500, widget=forms.Textarea(attrs={'rows': 3}))
+    stock_choice = forms.ChoiceField(
+        label="Warehouse stock", choices=[("return", "Return items with warehouse codes"), ("keep", "Keep deductions")],
+        widget=forms.RadioSelect,
+    )
 
 
 @admin.register(apps.get_model('invoices', model_name='Invoice'))
-class MyInvoiceAdmin(admin.ModelAdmin):
+class MyInvoiceAdmin(OwnerScopedAdmin, admin.ModelAdmin):
+    delete_confirmation_template = "admin/invoices/invoice/delete_confirmation.html"
     model = apps.get_model('invoices', model_name='Invoice')
     list_display = ('date','issued_for','is_posted', 'to_pay', 'total',)
     readonly_fields = ( 'Bill',)
@@ -298,9 +280,14 @@ class MyInvoiceAdmin(admin.ModelAdmin):
             self.message_user(request, _('This bill cannot be unposted.'), messages.ERROR)
             return redirect(customer_url)
         form = UnpostInvoiceForm(request.POST if request.method == 'POST' else None)
+        if not returnable_stock(invoice):
+            form.fields.pop("stock_choice")
         if request.method == 'POST' and form.is_valid():
             try:
-                unpost_legacy_invoice(invoice.pk, request.user, form.cleaned_data['reason'])
+                unpost_legacy_invoice(
+                    invoice.pk, request.user, form.cleaned_data['reason'],
+                    return_items=form.cleaned_data.get("stock_choice") == "return",
+                )
             except self.model.DoesNotExist as error:
                 raise Http404 from error
             except ValidationError as error:
@@ -335,8 +322,20 @@ class MyInvoiceAdmin(admin.ModelAdmin):
         invoice = self.get_queryset(request).select_for_update().filter(pk=obj.pk).first()
         if invoice is None or not self.has_delete_permission(request, invoice):
             raise PermissionDenied
+        if returnable_stock(invoice):
+            choice = request.POST.get("stock_choice")
+            if choice not in ("return", "keep"):
+                raise PermissionDenied("Choose how to handle warehouse stock.")
+            stock = reconcile(invoice, request.user, [], returning=True) if choice == "return" else {}
+            audit(request.user, invoice, "legacy_delete", {"stock_choice": choice, **stock})
         request.deleted_invoice_customer_id = invoice.issued_for_id
         super().delete_model(request, invoice)
+
+    def delete_view(self, request, object_id, extra_context=None):
+        invoice = get_object_or_404(self.get_queryset(request), pk=object_id)
+        return super().delete_view(request, object_id, {
+            **(extra_context or {}), "has_stock": bool(returnable_stock(invoice)),
+        })
 
     def response_delete(self, request, obj_display, obj_id):
         response = super().response_delete(request, obj_display, obj_id)
@@ -388,7 +387,7 @@ class CustomerAdmin(admin.ModelAdmin):
     model = apps.get_model('invoices', model_name='Customer')
     ordering = ('name',)
     list_filter = (CustomerTypeFilter,)
-    list_display = ['name', 'phone', 'pan', 'address', 'remaining_pay', 'arthik_pending']
+    list_display = ['name', 'phone', 'pan', 'address', 'total_due', 'outstanding_balance']
     inlines = [InvoiceInline, VatInline, PaymentInline, OpeningInline]
     readonly_fields = ('outstanding_balance', 'addInvoice')
     search_fields = ('name','address', 'phone','pan')
@@ -415,14 +414,35 @@ class CustomerAdmin(admin.ModelAdmin):
     ]
 
 
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(
+            billing_owner_id=models.Value(owner_id_for(request), output_field=models.IntegerField())
+        )
+
+    def save_formset(self, request, form, formset, change):
+        if formset.model in (Payment, OpeningBalance):
+            for row in formset.forms:
+                if row.has_changed() and not row.instance.pk:
+                    row.instance.owner_id = require_owner(request)
+        super().save_formset(request, form, formset, change)
+
+    @admin.display(description=_('Total due'))
+    def total_due(self, obj):
+        if obj.billing_owner_id:
+            return obj.remaining_pay(owner_id=obj.billing_owner_id)
+
     @admin.display(description=_('Outstanding balance'), empty_value='')
     def outstanding_balance(self, obj):
-        return obj.arthik_pending if obj and obj.pk else ''
+        if obj and obj.pk and obj.billing_owner_id:
+            return 'NPR {:,.2f}'.format(obj.arthik_remaining_pay(owner_id=obj.billing_owner_id))
+        return ''
 
     @admin.display(description=_('New invoice'))
     def addInvoice(self, obj):
         if not obj or not obj.pk:
             return _('Save the customer first')
+        if not obj.billing_owner_id:
+            return _('Assign a company to create invoices.')
         url = reverse('invoices:index_id_csid', kwargs={'id': 0, 'cs_id': obj.pk})
         return format_html('<a class="btn btn-sm btn-primary" href="{}">{}</a>', url, _('Add New Invoice'))
 
@@ -430,6 +450,36 @@ class CustomerAdmin(admin.ModelAdmin):
 # Register your models here.
 from .models import *
 from django.apps import apps
+from operations.stock.models import StockPolicy
+
+
+class InvoiceAccountInline(admin.TabularInline):
+    model = InvoiceAccount
+    extra = 0
+
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        if db_field.name == "bank":
+            kwargs["queryset"] = InvoiceAccount.objects.filter(
+                owner_id=request.resolver_match.kwargs.get("object_id"), kind=InvoiceAccount.Kind.BANK
+            )
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
+
+
+class StockPolicyInline(admin.TabularInline):
+    model = StockPolicy
+    extra = 0
+
+
+@admin.register(Owner)
+class CompanyAdmin(admin.ModelAdmin):
+    list_display = ("name", "invoice_layout")
+    inlines = [InvoiceAccountInline, StockPolicyInline]
+
+    def get_queryset(self, request):
+        queryset = super().get_queryset(request)
+        return queryset if request.user.is_superuser else for_owner(queryset, request, "pk")
+
+
 admin.site.unregister(User)
 
 class UserTypeInline( admin.StackedInline ):
@@ -462,23 +512,34 @@ class TermAdmin(admin.ModelAdmin):
     list_display = ['title','start_date', 'end_date', 'total_due', 'total_sales', 'see_monthly_details', 'see_monthly_vat_details' ]
     readonly_fields = ('total_due', 'total_sales', 'see_monthly_details', 'total_vat_sales', 'see_monthly_vat_details')
 
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(
+            billing_owner_id=models.Value(owner_id_for(request), output_field=models.IntegerField())
+        )
+
     def total_due(self, obj):
+        if not obj.billing_owner_id:
+            return ''
         from operations.services import total
-        opening = total(OpeningBalance.objects.filter(term=obj), 'amount')
-        sales = total(Invoice.objects.filter(status='posted', date__range=(obj.start_date, obj.end_date)), 'to_pay')
-        payments = total(Payment.objects.filter(Q(date__range=(obj.start_date, obj.end_date), term__isnull=True) | Q(term=obj)), 'amount')
+        opening = total(OpeningBalance.objects.filter(owner_id=obj.billing_owner_id, term=obj), 'amount')
+        sales = total(Invoice.objects.filter(owner_id=obj.billing_owner_id, status='posted', date__range=(obj.start_date, obj.end_date)), 'to_pay')
+        payments = total(Payment.objects.filter(owner_id=obj.billing_owner_id).filter(Q(date__range=(obj.start_date, obj.end_date), term__isnull=True) | Q(term=obj)), 'amount')
         total_due_amount = opening + sales - payments
         return "NPR {:,.2f}".format(total_due_amount)
 
     def total_sales(self, obj):
-        balances = Invoice.objects.filter(status='posted').filter(Q(date__gte=obj.start_date) & Q(date__lte = obj.end_date) & Q(is_vat=False))
+        if not obj.billing_owner_id:
+            return ''
+        balances = Invoice.objects.filter(owner_id=obj.billing_owner_id, status='posted').filter(Q(date__gte=obj.start_date) & Q(date__lte = obj.end_date) & Q(is_vat=False))
         total_sales_amount = 0
         for x in balances:
             total_sales_amount += x.total
         return "NPR {:,.2f}".format(total_sales_amount)
 
     def total_vat_sales(self, obj):
-        balances = Invoice.objects.filter(status='posted').filter(Q(date__gte=obj.start_date) & Q(date__lte = obj.end_date) & Q(is_vat=True))
+        if not obj.billing_owner_id:
+            return ''
+        balances = Invoice.objects.filter(owner_id=obj.billing_owner_id, status='posted').filter(Q(date__gte=obj.start_date) & Q(date__lte = obj.end_date) & Q(is_vat=True))
         total_sales_amount = 0
         for x in balances:
             total_sales_amount += x.total
@@ -499,8 +560,13 @@ class TermAdmin(admin.ModelAdmin):
 
 
 @admin.register(apps.get_model('invoices', model_name='OpeningBalance'))
-class OpeningAdmin(admin.ModelAdmin):
+class OpeningAdmin(OwnerScopedAdmin, admin.ModelAdmin):
     list_display = ['customer', 'closing_due', 'term']
+
+    def save_model(self, request, obj, form, change):
+        if not change:
+            obj.owner_id = require_owner(request)
+        super().save_model(request, obj, form, change)
     readonly_fields = [ 'closing_due', 'term_start', 'term_end', 'print_statement','print_vat_statement', 'term', 'print_monthly_statement',  'print_monthly_vat_statement']
     list_filter = ['customer', 'term']
     search_fields = ('customer__name',)

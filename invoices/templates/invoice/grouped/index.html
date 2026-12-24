@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Print bill {{ invoice_number }}</title>
     <link rel="stylesheet" href="{% static 'style.css' %}">
-    <link rel="stylesheet" href="{% static 'invoice/grouped/style.css' %}">
+    <link rel="stylesheet" href="{% static 'invoice/grouped/style.css' %}?v=2">
 </head>
 <body>
     <main>
@@ -44,16 +44,26 @@
             <table class="inventory grouped-items" aria-label="Grouped bill items">
                 <thead>
                     <tr>
-                        <th scope="col">D</th><th scope="col">R</th><th scope="col">Description</th>
-                        <th scope="col">QTY</th><th scope="col">Rate</th><th scope="col">Price</th>
+                        <th scope="col" class="serial">S.No.</th>
+                        {% if invoice.layout == 'foam' %}
+                            <th scope="col" class="foam-value">D</th>
+                            <th scope="col" class="foam-value">R</th>
+                        {% endif %}
+                        <th scope="col" class="description">Description</th>
+                        <th scope="col" class="quantity">QTY</th>
+                        <th scope="col" class="rate">Rate</th>
+                        <th scope="col" class="price">Price</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for line in lines %}
                         <tr>
+                            <td class="serial">{{ forloop.counter }}</td>
+                            {% if invoice.layout == 'foam' %}
                             <td>{{ line.density|default_if_none:"" }}</td>
                             <td>{{ line.base_rate|floatformat:"-2" }}</td>
-                            <td>
+                            {% endif %}
+                            <td class="description">
                                 {% if line.details %}
                                     <strong>Total {{ line.mm|floatformat:2 }} mm</strong>
                                     <ul class="line-details">
@@ -66,7 +76,20 @@
                                     </ul>
                                 {% else %}
                                     <div class="line-description">{{ line.description|default_if_none:"" }}</div>
-                                    {% if line.item.length or line.item.breadth or line.item.height or line.item.mm %}
+                                    {% if line.item.warehouse_code %}<div>{{ line.item.warehouse_code }}</div>{% endif %}
+                                    {% if invoice.layout == 'mattress' and line.item.length and line.item.breadth %}
+                                        <div>{{ line.item.length|floatformat:"-4" }} × {{ line.item.breadth|floatformat:"-4" }} in · {{ line.item.mm|floatformat:"-4" }} sq ft · रु {{ line.item.rate|floatformat:"-4" }}/sq ft</div>
+                                        {% if line.item.height %}<div>Height {{ line.item.height|floatformat:"-4" }} in</div>{% endif %}
+                                    {% elif invoice.layout == 'sofa' %}
+                                        {% with details=line.item.meta_description.details %}
+                                        <div>{{ details.configuration }} {{ details.fabric }} {{ details.finish }}</div>
+                                        {% if details.width_mm %}<div>{{ details.width_mm }} × {{ details.depth_mm }} × {{ details.height_mm }} mm</div>{% endif %}
+                                        {% endwith %}
+                                    {% elif invoice.layout == 'pe_foam' %}
+                                        {% with details=line.item.meta_description.details %}
+                                        <div>{{ details.grade }} {% if details.thickness_mm %}{{ details.thickness_mm }} mm thick{% endif %} {% if details.width_mm %}{{ details.width_mm }} mm wide{% endif %} {% if details.roll_length_m %}{{ details.roll_length_m }} m per roll{% endif %}</div>
+                                        {% endwith %}
+                                    {% elif invoice.layout == 'foam' and line.item.length or invoice.layout == 'foam' and line.item.mm %}
                                         <div>{% include 'invoice/grouped/dimensions.html' with item=line.item only %}</div>
                                     {% endif %}
                                 {% endif %}
@@ -76,7 +99,7 @@
                             <td>{{ line.price|floatformat:2 }}</td>
                         </tr>
                     {% empty %}
-                        <tr><td colspan="6">No saved items.</td></tr>
+                        <tr><td colspan="{% if invoice.layout == 'foam' %}7{% else %}5{% endif %}">No saved items.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
@@ -86,7 +109,7 @@
                 <tr><th scope="row">Taxable Amount</th><td>रु {{ taxable_amount|floatformat:2 }}</td></tr>
                 <tr><th scope="row">TAX 13%</th><td>रु {{ invoice.tax|default_if_none:0|floatformat:2 }}</td></tr>
                 <tr class="key-total"><th scope="row">Grand Total</th><td>रु {{ invoice.total|default_if_none:0|floatformat:2 }}</td></tr>
-                <tr><th scope="row">Paid in Cash</th><td>रु {{ invoice.paid_amount|default_if_none:0|floatformat:2 }}</td></tr>
+                <tr><th scope="row">{{ invoice.payment_label|default:"Paid in Cash" }} {{ invoice.payment_reference }}</th><td>रु {{ invoice.paid_amount|default_if_none:0|floatformat:2 }}</td></tr>
                 <tr class="key-total"><th scope="row">Balance Due</th><td>रु {{ invoice.to_pay|default_if_none:0|floatformat:2 }}</td></tr>
             </table>
         </article>

@@ -6,6 +6,7 @@ import nepali_datetime as NepDate
 from django.db.models import CheckConstraint, Q, F
 from django.urls import reverse
 from decimal import Decimal
+import re
 # Create your models here.
 
 class ContactPerson(models.Model):
@@ -37,57 +38,36 @@ class Customer(CustomerMeta):
 
     customer_type = models.CharField(max_length=10, choices=Type.choices, default=Type.COMPANY)
 
-    def posted_invoices(self):
-        return self.invoice_set.filter(status='posted')
+    def posted_invoices(self, owner_id=None):
+        return self.invoice_set.filter(status='posted', owner_id=owner_id)
 
     def addInvoice(self):
         return "<a class=\"button\" href=\"%s\" target='_blank'>Add Invoice</a>" % reverse('invoices:index_id_csid', kwargs={"id": 0, "cs_id":self.pk})
 
     # @property
-    def remaining_pay(self):
-        try:
-            return round(
-                sum(self.posted_invoices().values_list("to_pay", flat=True)) - \
-                sum(self.payment_set.all().values_list('amount', flat=True)) + \
-                self.openingbalance_set.all().prefetch_related('term').order_by('term__start_date')[0].amount,
-            2)
-                # sum(self.openingbalance_set.all().values_list('amount', flat=True))
-        except:
-            return round(
-                sum(self.posted_invoices().values_list("to_pay", flat=True)) - \
-                sum(self.payment_set.all().values_list('amount', flat=True)),
-            2)
+    def remaining_pay(self, owner_id=None):
+        opening = self.openingbalance_set.filter(owner_id=owner_id).order_by("term__start_date").first()
+        sales = self.posted_invoices(owner_id).values_list("to_pay", flat=True)
+        payments = self.payment_set.filter(owner_id=owner_id).values_list("amount", flat=True)
+        return round(sum(value or 0 for value in sales) - sum(payments) + (opening.amount if opening else 0), 2)
 
-    @property
-    def arthik_barsa(self):
-        try:
-            return self.openingbalance_set.all().prefetch_related('term').order_by('-term__start_date')[0].term
-        except:
-            return None
+    def fiscal_term_for(self, owner_id):
+        opening = self.openingbalance_set.filter(owner_id=owner_id).select_related("term").order_by("-term__start_date").first()
+        return opening.term if opening else None
 
-    def arthik_remaining_pay(self, end_date=None):
-        try:
-            open_bal = self.openingbalance_set.all().prefetch_related('term').order_by('-term__start_date')[0]
-            if end_date:
-                exp = Q(date__gte=open_bal.term.start_date) & Q(date__lte=end_date)
-            else:
-                exp = Q(date__gte=open_bal.term.start_date)
-            return round(
-                sum(self.posted_invoices().filter(exp).values_list("to_pay", flat=True)) - \
-                sum(self.payment_set.filter(exp).filter(
-                Q(term__isnull=True) | Q(term = open_bal.term.id)
-                ).values_list('amount', flat=True)) + \
-                open_bal.amount,
-            2)
-        except:
-            if end_date:
-                exp = Q(date__lte=end_date)
-            else:
-                exp = Q()
-            return round(
-                sum(self.posted_invoices().filter(exp).values_list("to_pay", flat=True)) - \
-                sum(self.payment_set.filter(exp).values_list('amount', flat=True)),
-            2)
+    def arthik_remaining_pay(self, end_date=None, owner_id=None):
+        openings = self.openingbalance_set.filter(owner_id=owner_id).select_related("term")
+        if end_date:
+            openings = openings.filter(term__start_date__lte=end_date)
+        opening = openings.order_by("-term__start_date").first()
+        dates = Q(date__lte=end_date) if end_date else Q()
+        payments = self.payment_set.filter(owner_id=owner_id)
+        if opening:
+            dates &= Q(date__gte=opening.term.start_date)
+            payments = payments.filter(Q(term__isnull=True) | Q(term=opening.term))
+        sales = self.posted_invoices(owner_id).filter(dates).values_list("to_pay", flat=True)
+        received = payments.filter(dates).values_list("amount", flat=True)
+        return round(sum(value or 0 for value in sales) - sum(received) + (opening.amount if opening else 0), 2)
 
     @property
     def arthik_pending(self):
@@ -99,6 +79,11 @@ class Customer(CustomerMeta):
 
 
 class Invoice(models.Model):
+    owner = models.ForeignKey("Owner", on_delete=models.PROTECT, null=True, editable=False)
+    layout = models.CharField(max_length=16, default="foam", editable=False)
+    payment_account = models.ForeignKey("InvoiceAccount", on_delete=models.PROTECT, null=True, editable=False)
+    payment_reference = models.CharField(max_length=100, blank=True, editable=False)
+    payment_label = models.CharField(max_length=250, blank=True, editable=False)
     issued_for = models.ForeignKey(Customer, on_delete=models.PROTECT, null=True, blank=True)
     issued_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
     is_posted = models.BooleanField(default=False)
@@ -140,6 +125,8 @@ class Invoice(models.Model):
 
 
 class Items(models.Model):
+    meta_description = models.JSONField(default=dict, blank=True)
+    warehouse_code = models.CharField(max_length=80, blank=True)
     density = models.CharField(null=True, blank=True, max_length=30)
     length = models.FloatField(null=True, blank=True)
     breadth =models.FloatField(null=True, blank=True)
@@ -155,9 +142,82 @@ class Items(models.Model):
     tax_include = models.BooleanField()
     invoice = models.ForeignKey(Invoice, on_delete=models.CASCADE)
 
+def default_stock_description():
+    return {
+        "code": "string", "description": "string", "height": "number",
+        "display_as": "$code$ $height$",
+    }
+
+
+def validate_stock_description(value):
+    if not isinstance(value, dict) or value.get("code") != "string":
+        raise ModelValidationError('Include a "code" field of type "string".')
+    template = value.get("display_as")
+    if not isinstance(template, str) or not template.strip():
+        raise ModelValidationError("Provide a display_as template.")
+    for key, kind in value.items():
+        if key == "display_as":
+            continue
+        if not re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_]*", key) or key in {
+            "owner", "item", "meta_json", "id", "pk", "item_preview", "media",
+        }:
+            raise ModelValidationError(f"Invalid field name: {key}")
+        if kind not in ("string", "number"):
+            raise ModelValidationError(f"{key} must be string or number.")
+    placeholders = re.findall(r"\$([^$]+)\$", template)
+    if not placeholders or any(key not in value or key == "display_as" for key in placeholders):
+        raise ModelValidationError("Use defined field names between dollar signs in display_as.")
+    if "$" in re.sub(r"\$[^$]+\$", "", template):
+        raise ModelValidationError("Close each placeholder with a dollar sign.")
+
+
 class Owner(CustomerMeta):
+    class Layout(models.TextChoices):
+        FOAM = "foam", "Foam"
+        PE_FOAM = "pe_foam", "PE Foam"
+        MATTRESS = "mattress", "Mattress"
+        SOFA = "sofa", "Sofa / furniture"
+
+    invoice_layout = models.CharField(max_length=16, choices=Layout.choices, default=Layout.FOAM)
+    stock_item_description_field = models.JSONField(
+        default=default_stock_description, validators=[validate_stock_description],
+        help_text='Use "string" or "number" for each field. Example: '
+                  '{"code":"string","description":"string","height":"number","display_as":"$code$ $height$"}',
+    )
     info = models.CharField(max_length=100, null=True, blank=True)
     email = models.EmailField(null=True, blank=True)
+
+class InvoiceAccount(models.Model):
+    class Kind(models.TextChoices):
+        CASH = "cash", "Cash"
+        CREDIT = "credit", "Credit"
+        BANK = "bank", "Bank transfer"
+        QR = "qr", "Online / QR"
+
+    owner = models.ForeignKey(Owner, on_delete=models.PROTECT, related_name="invoice_accounts")
+    kind = models.CharField(max_length=10, choices=Kind.choices)
+    name = models.CharField(max_length=100)
+    bank = models.ForeignKey("self", null=True, blank=True, on_delete=models.PROTECT)
+    active = models.BooleanField(default=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["owner", "name"], name="unique_owner_invoice_account"),
+            models.UniqueConstraint(fields=["owner", "kind"], condition=Q(kind__in=["cash", "credit"]),
+                                    name="unique_owner_cash_credit"),
+        ]
+
+    def clean(self):
+        if self.kind == self.Kind.QR:
+            if not self.bank_id or self.bank.kind != self.Kind.BANK or self.bank.owner_id != self.owner_id:
+                raise ModelValidationError({"bank": "Choose a bank account from the same company."})
+        elif self.bank_id:
+            raise ModelValidationError({"bank": "Only online / QR channels link to a bank."})
+
+    def __str__(self):
+        label = f"{self.get_kind_display()} · {self.name}"
+        return f"{label} → {self.bank.name}" if self.bank_id else label
+
 
 class UserSystem(models.Model):
     user = models.OneToOneField(User, on_delete=models.SET_NULL, null=True)
@@ -183,6 +243,7 @@ class UserSystem(models.Model):
     billing_term = models.ForeignKey('invoices.Term', on_delete=models.SET_NULL, null=True, blank=True)
 
 class Payment(models.Model):
+    owner = models.ForeignKey(Owner, on_delete=models.PROTECT, null=True, editable=False)
     customer = models.ForeignKey(Customer, on_delete=models.PROTECT)
     amount = models.DecimalField(max_digits=18, decimal_places=2)
     payment_mode = models.IntegerField(choices=((1, "Cheque"), (2, "Cash"), (3,"Bank Transfer"), (4, "Internet Payment"), (5, "Transport"), (6, "Bank Deposit"), (7, "Goods Returned"), (8, "Discount")))
@@ -217,6 +278,7 @@ class Term(models.Model):
         ]
 
 class OpeningBalance(models.Model):
+    owner = models.ForeignKey(Owner, on_delete=models.PROTECT, null=True, editable=False)
     customer = models.ForeignKey(Customer, on_delete=models.CASCADE)
     amount = models.DecimalField("Opening Balance", max_digits=18, decimal_places=2)
     term = models.ForeignKey(Term, on_delete=models.CASCADE)
@@ -230,11 +292,15 @@ class OpeningBalance(models.Model):
             super(OpeningBalance, self).save(*args, **kwargs)
         else:
             if self.amount == 0:
-                self.amount = self.customer.remaining_pay()
+                self.amount = self.customer.remaining_pay(owner_id=self.owner_id)
             super(OpeningBalance, self).save(*args, **kwargs)
 
     class Meta:
-        unique_together=('customer', 'term')
+        unique_together=('owner', 'customer', 'term')
+        constraints = [
+            models.UniqueConstraint(fields=["customer", "term"], condition=Q(owner__isnull=True),
+                                    name="unique_unassigned_customer_term"),
+        ]
 
     @property
     def term_start(self):
@@ -245,12 +311,12 @@ class OpeningBalance(models.Model):
         return self.term.end_date
 
     def invoices(self):
-        return self.customer.posted_invoices().filter(
+        return self.customer.posted_invoices(self.owner_id).filter(
                 date__range=[self.term.start_date, self.term.end_date]
             )
 
     def payments(self):
-        return self.customer.payment_set.filter(
+        return self.customer.payment_set.filter(owner_id=self.owner_id).filter(
                 (Q(date__range=[self.term.start_date, self.term.end_date]) & Q(term__isnull = True)) | Q(term = self.term)
             )
 
@@ -259,9 +325,7 @@ class OpeningBalance(models.Model):
     @property
     def closing_due(self):
         return sum(self.invoices().values_list("to_pay", flat=True)) - \
-            sum(self.customer.payment_set.filter(
-                (Q(date__range=[self.term.start_date, self.term.end_date]) & Q(term__isnull = True)) | Q(term = self.term)
-            ).values_list('amount', flat=True)) + \
+            self.total_pay + \
             self.amount
 
     @property
@@ -274,17 +338,15 @@ class OpeningBalance(models.Model):
 
     @property
     def total_pay(self):
-        return sum(self.customer.payment_set.filter(
-            (Q(date__range=[self.term.start_date, self.term.end_date]) & Q(term__isnull = True)) | Q(term = self.term)
-        ).values_list('amount', flat=True))
+        return sum(self.payments().values_list('amount', flat=True))
 
     def payments_until(self, end_date):
-        return self.customer.payment_set.filter(
+        return self.customer.payment_set.filter(owner_id=self.owner_id).filter(
             (Q(date__range=[self.term.start_date, end_date]) & Q(term__isnull = True)) | Q(term = self.term)
         ).values_list('amount', flat=True)
 
     def sales_until(self, end_date):
-        return self.customer.posted_invoices().filter(
+        return self.customer.posted_invoices(self.owner_id).filter(
                 date__range=[self.term.start_date, end_date]
             ).values_list("to_pay", flat=True)
 
