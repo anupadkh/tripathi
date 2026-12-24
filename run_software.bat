@@ -35,6 +35,7 @@ git push
 echo ==========================
 echo Starting Django server
 echo ==========================
+python manage.py migrate
 python manage.py runserver
 
 pause
