@@ -25,7 +25,7 @@ class Warehouse(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.owner} / {self.name} ({self.code})"
+        return f"{self.name}"
 
     @property
     def default_section(self):

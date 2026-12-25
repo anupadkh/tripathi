@@ -3,6 +3,10 @@ db.sqlite3
 db2.sqlite3
 test_*.sqlite3
 migration-check*.sqlite3
+migrated-*.sqlite3
+tripathi-demo.sqlite3
+backup-*.sqlite3
+.sqlite-migration-*/
 __pycache__/
 .env
 *.pyc
