@@ -98,7 +98,7 @@ class LegacyLineSerializer(serializers.Serializer):
 
 
 def stock_selection(invoice, row, day, old_line):
-    rate_refetched = row.pop("rate_refetched")
+    row.pop("rate_refetched")
     code = row.get("warehouse_code", old_line.warehouse_code if old_line else "")
     row["warehouse_code"] = code
     selections = row.pop("allocations", None)
@@ -118,12 +118,7 @@ def stock_selection(invoice, row, day, old_line):
     )
     if len(sections) != len(selections):
         raise serializers.ValidationError("Use distinct sections belonging to this company.")
-    if rate_refetched or not old_line or old_line.warehouse_code != code or invoice.date != day:
-        rate = item_type.rate_on(day)
-        if rate:
-            row["rate"] = Decimal(str(rate.rate)).quantize(Decimal(".0001"), rounding=ROUND_HALF_UP)
-        elif not row["rate"] and not row["calculated_rate"]:
-            raise serializers.ValidationError(f"Enter a rate for {code}.")
+    # Catalogue prices prefill the form. The submitted rate is the agreed sale price.
     row["unit"] = item_type.item.unit
     return [(item_type, sections[entry["section"]], entry["quantity"]) for entry in selections]
 

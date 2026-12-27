@@ -17,7 +17,7 @@ from django.views.decorators.http import require_safe
 from rest_framework.exceptions import ValidationError
 import nepali_datetime
 from .models import *
-from .services import save_legacy_invoice
+from .services import save_legacy_invoice, can_unpost_legacy_invoice, unpost_profile
 from .ownership import for_owner, require_owner
 import json
 # from nepali_date import NepaliDate
@@ -128,6 +128,7 @@ def index(request, id=None, cs_id=None):
         'invoice': invoice, 'user': request.user, 'owner': invoice.owner,
         'items': invoice.items_set.all() if invoice.pk else [], 'customer': customer,
         'unsaved': can_write and not invoice.is_posted,
+        'can_unpost': can_unpost_legacy_invoice(invoice) and bool(unpost_profile(request.user, invoice.owner_id)),
         'has_invoice_notes': has_invoice_notes(invoice.notes),
         'due': customer.arthik_remaining_pay(end_date=invoice.date, owner_id=invoice.owner_id),
     }

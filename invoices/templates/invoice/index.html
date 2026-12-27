@@ -6,10 +6,10 @@
 		<link rel="stylesheet" href="{% static 'style.css' %}">
 		<link rel="license" href="https://www.opensource.org/licenses/mit-license/">
 		<link href="{% static 'nepali.datepicker.v5.0.6.min.css' %}" rel="stylesheet" type="text/css"/>
-		<script src="{% static 'run.js' %}?v=3"></script>
+		<link rel="stylesheet" href="{% static 'invoice/catalogue.css' %}?v=4">
 		{% if unsaved %}
-		<script src="{% static 'invoice/catalogue.js' %}?v=3" defer></script>
-		<link rel="stylesheet" href="{% static 'invoice/catalogue.css' %}?v=3">
+		<script src="{% static 'run.js' %}?v=3"></script>
+		<script src="{% static 'invoice/catalogue.js' %}?v=5" defer></script>
 		{% endif %}
 		<script src="{% static 'nepali.datepicker.v5.0.6.min.js' %}" type="text/javascript"></script>
 	</head>
@@ -38,6 +38,10 @@
 			window.onload = function() {
 				{% if unsaved %}
 				document.getElementById('nepali-datepicker').NepaliDatePicker({onSelect: convert});
+				{% else %}
+				document.querySelectorAll('[contenteditable]').forEach(element => element.contentEditable = 'false');
+				document.querySelectorAll('input').forEach(element => element.readOnly = true);
+				document.querySelectorAll('.add, .cut').forEach(element => element.hidden = true);
 				{% endif %}
 			}
 			function beforeSubmit(){
@@ -75,6 +79,9 @@
 				{% if unsaved %} <button style="color:red; background-color: black; padding: 5px;" onclick="beforeSubmit();" type="button">Save & Print</button> <span>Max Items in Bill: 20</span> {% endif %}
 				{% if invoice.is_posted and perms.invoices.view_invoice %}
 					<a href="{% url 'invoices:grouped_bill' id=id %}">Print grouped bill</a>
+				{% endif %}
+				{% if can_unpost %}
+					<a href="{% url 'admin:invoices_invoice_unpost' id %}">Unpost to edit rates</a>
 				{% endif %}
 			</form>
 			<!-- <span><img alt="" src="http://www.jonathantneal.com/examples/invoice/logo.png"><input type="file" accept="image/*"></span> -->
