@@ -132,6 +132,12 @@ def index(request, id=None, cs_id=None):
         'has_invoice_notes': has_invoice_notes(invoice.notes),
         'due': customer.arthik_remaining_pay(end_date=invoice.date, owner_id=invoice.owner_id),
     }
+    subtotal = sum((item.price or 0 for item in context["items"]), Decimal("0"))
+    taxable = sum((item.price or 0 for item in context["items"] if item.taxable), Decimal("0"))
+    context["subtotal"] = subtotal
+    context["taxable_amount"] = taxable - (
+        (invoice.discount or 0) * taxable / subtotal if subtotal else 0
+    )
     bill_date = invoice.date or timezone.localdate()
     context['bill_date_ad'] = bill_date.isoformat()
     context['bill_date_bs'] = NepDate.date.from_datetime_date(bill_date).isoformat()
